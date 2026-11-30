@@ -44,6 +44,45 @@ describe("Jira reconciliation", () => {
     ]);
   });
 
+  it("marks a failing project stale, keeps its watermark, and carries on with the next", async () => {
+    const watermark = { workspace_id: WS, source_tool: "jira", resource_id: "BAD", last_event_id: "e-old", last_state_at: "2026-10-01T00:00:00Z", last_success_at: "2026-10-01T00:00:01Z", source_stale: false };
+    fake = fakeSupabase({
+      tables: {
+        integration_apps: [{ workspace_id: WS, provider: "jira", criteria_field: null }],
+        nodes: [],
+        checkpoints: [watermark],
+      },
+      rpc: {
+        ingest_jira_issue: (args) => {
+          const key = (args.p_issue as { key: string }).key;
+          if (key.startsWith("BAD")) throw new Error("ingest exploded");
+          return { kind: "ticket", nodeId: `node-${key}` };
+        },
+      },
+    });
+    const result = await reconcileJiraWorkspace(WS, {
+      search: async () => [issue("BAD-1", "2026-10-19T10:00:00.000+0000"), issue("BAD-2", "2026-10-19T10:30:00.000+0000"), issue("UNI-2", "2026-10-19T11:00:00.000+0000")],
+    });
+    expect(result.errors).toEqual([{ projectKey: "BAD", error: expect.stringContaining("ingest exploded") }]);
+    expect(result.replayed.map((r) => r.key)).toEqual(["UNI-2"]);
+    expect(fake.tables.checkpoints).toEqual([
+      { ...watermark, source_stale: true, stale_reason: expect.stringContaining("ingest exploded"), stale_since: expect.any(String) },
+      expect.objectContaining({ resource_id: "UNI", source_stale: false }),
+    ]);
+  });
+
+  it("clears a stale project once a pass over it succeeds with nothing new", async () => {
+    fake = fakeSupabase({
+      tables: {
+        integration_apps: [{ workspace_id: WS, provider: "jira", criteria_field: null }],
+        nodes: [{ id: "t1", workspace_id: WS, type: "Ticket", external_id: "UNI-1", version: "2026-10-19T10:00:00.000+0000", valid_to: null }],
+        checkpoints: [{ workspace_id: WS, source_tool: "jira", resource_id: "UNI", last_event_id: "e1", source_stale: true, stale_reason: "x", stale_since: "2026-10-19T00:00:00Z" }],
+      },
+    });
+    await reconcileJiraWorkspace(WS, { search: async () => [issue("UNI-1", "2026-10-19T10:00:00.000+0000")] });
+    expect(fake.tables.checkpoints[0]).toMatchObject({ source_stale: false, stale_reason: null, stale_since: null, last_event_id: "e1" });
+  });
+
   it("leaves checkpoints alone when the graph already has every update", async () => {
     fake = fakeSupabase({
       tables: {

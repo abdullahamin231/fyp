@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { flushPendingInApp, inboxFor } from "@/lib/data/notification-delivery";
 import { fakeSupabase } from "@/test/fake-supabase";
 import { figmaEventActors, githubPullRequestActors, jiraIssueActors } from "./actors";
 import { ensurePersonForProviderActor, mergePersonIdentity, setPersonRole, syncRoleEdges } from "./people";
@@ -134,6 +135,59 @@ describe("mergePersonIdentity", () => {
     const fake = world();
     await ensurePersonForProviderActor(fake.client as never, WS, ada);
     await expect(mergePersonIdentity(fake.client as never, WS, fake.tables.person_identities[0]!.id as string, "nowhere")).rejects.toThrow(/Target person not found/);
+  });
+});
+
+describe("mergePersonIdentity and earlier notifications", () => {
+  const note = (id: string, finding_id: string, recipient_id: string, delivery_status: string) => ({ id, finding_id, recipient_id, channel: "in_app", delivery_status });
+  const finding = (id: string) => ({ id, annotation: id, severity: "low", created_at: "2026-11-01T00:00:00Z" });
+
+  async function holder() {
+    const fake = world({
+      nodes: [{ id: "keep", workspace_id: WS, type: "Person", external_id: "user:auth-1", valid_to: null, payload: { userId: "auth-1" } }],
+      notifications: [],
+      findings: [finding("f1"), finding("f2")],
+    });
+    const { personNodeId } = await ensurePersonForProviderActor(fake.client as never, WS, ada);
+    const identityId = fake.tables.person_identities[0]!.id as string;
+    return { fake, vacated: personNodeId, merge: () => mergePersonIdentity(fake.client as never, WS, identityId, "keep") };
+  }
+
+  it("moves sent and pending notifications into the target member's inbox", async () => {
+    const { fake, vacated, merge } = await holder();
+    fake.tables.notifications.push(note("n1", "f1", vacated, "sent"), note("n2", "f2", vacated, "pending"));
+    expect(await merge()).toEqual({ moved: 2, duplicatesDeleted: 0 });
+    expect(fake.tables.notifications.map((row) => row.recipient_id)).toEqual(["keep", "keep"]);
+    await flushPendingInApp(fake.client as never);
+    expect((await inboxFor(fake.client as never, "auth-1")).map((item) => item.id).sort()).toEqual(["n1", "n2"]);
+  });
+
+  it("deletes the vacated copy when the target already holds a live row, and moves the rest", async () => {
+    const { fake, vacated, merge } = await holder();
+    fake.tables.notifications.push(note("held", "f1", "keep", "sent"), note("dup", "f1", vacated, "sent"), note("n2", "f2", vacated, "sent"));
+    // The fake does not enforce the unique index, so make that one move collide the way Postgres would.
+    const client = fake.client as unknown as { from: (table: string) => Record<string, unknown> };
+    const realFrom = client.from.bind(client);
+    client.from = (table) => {
+      const query = realFrom(table);
+      if (table !== "notifications") return query;
+      const update = (query.update as (v: Record<string, unknown>) => { eq: (c: string, v: string) => unknown }).bind(query);
+      query.update = (value: Record<string, unknown>) => ({
+        eq: (column: string, id: string) =>
+          id === "dup" ? Promise.resolve({ data: null, error: { code: "23505", message: "duplicate" } }) : update(value).eq(column, id),
+      });
+      return query;
+    };
+    expect(await merge()).toEqual({ moved: 1, duplicatesDeleted: 1 });
+    expect(fake.tables.notifications.map((row) => [row.id, row.recipient_id])).toEqual([["held", "keep"], ["n2", "keep"]]);
+  });
+
+  it("moves nothing while the vacated node still carries another identity", async () => {
+    const { fake, vacated, merge } = await holder();
+    fake.tables.person_identities.push({ id: "other", workspace_id: WS, person_node_id: vacated, tool: "github", external_account_id: "9" });
+    fake.tables.notifications.push(note("n1", "f1", vacated, "sent"));
+    expect(await merge()).toEqual({ moved: 0, duplicatesDeleted: 0 });
+    expect(fake.tables.notifications[0]!.recipient_id).toBe(vacated);
   });
 });
 

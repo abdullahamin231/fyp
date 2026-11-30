@@ -25,6 +25,20 @@ export async function deliverInApp(db: SupabaseClient, findingId: string): Promi
   return (data ?? []).length;
 }
 
+/**
+ * Reconciliation: send every in-app notification still pending, whichever call
+ * stranded it. For a service-role client, since it spans workspaces. Returns
+ * how many.
+ */
+export async function flushPendingInApp(db: SupabaseClient): Promise<number> {
+  const { data, error } = await db.from("notifications")
+    .update({ delivery_status: "sent" })
+    .eq("channel", "in_app").eq("delivery_status", "pending")
+    .select("id");
+  if (error) fail("flush in-app notifications", error);
+  return (data ?? []).length;
+}
+
 /** The recipient's inbox showed these: record it. Only `sent` rows move, so a replay is harmless. */
 export async function markDelivered(db: SupabaseClient, notificationIds: string[], now = new Date()): Promise<void> {
   if (notificationIds.length === 0) return;

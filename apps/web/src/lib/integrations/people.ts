@@ -161,20 +161,21 @@ export async function setPersonRole(
  *
  * The vacated node is never deleted: `audit_log.actor_id` references it, and a
  * review trail must keep naming whoever it named at the time. Role edges held
- * by the vacated node move to the target so routing follows the identity.
+ * by the vacated node move to the target so routing follows the identity, and
+ * a retiring node's notifications move with them so the inbox does too.
  */
 export async function mergePersonIdentity(
   db: SupabaseClient,
   workspaceId: string,
   identityId: string,
   targetPersonNodeId: string,
-): Promise<void> {
+): Promise<MovedNotifications> {
   const identity = await db.from("person_identities").select("id, person_node_id, tool")
     .eq("workspace_id", workspaceId).eq("id", identityId).maybeSingle();
   if (identity.error) fail("load the identity", identity.error);
   if (!identity.data) throw new Error("Identity not found in this workspace");
   const { person_node_id: vacated, tool } = identity.data as { person_node_id: string; tool: string };
-  if (vacated === targetPersonNodeId) return;
+  if (vacated === targetPersonNodeId) return { moved: 0, duplicatesDeleted: 0 };
 
   const target = await db.from("nodes").select("id")
     .eq("workspace_id", workspaceId).eq("type", "Person").eq("id", targetPersonNodeId).is("valid_to", null).maybeSingle();
@@ -208,7 +209,9 @@ export async function mergePersonIdentity(
     if (retired.error) fail("retire a duplicate edge", retired.error);
   }
 
+  let notifications: MovedNotifications = { moved: 0, duplicatesDeleted: 0 };
   if (retiring) {
+    notifications = await moveNotifications(db, vacated, targetPersonNodeId);
     const node = await db.from("nodes").select("payload").eq("id", vacated).maybeSingle();
     if (node.error) fail("load the vacated person", node.error);
     const retire = await db.from("nodes")
@@ -216,6 +219,35 @@ export async function mergePersonIdentity(
       .eq("id", vacated);
     if (retire.error) fail("retire the vacated person", retire.error);
   }
+  return notifications;
+}
+
+export interface MovedNotifications {
+  moved: number;
+  duplicatesDeleted: number;
+}
+
+/**
+ * Repoint one row at a time. Where the target already holds a live row for the
+ * same finding and channel (23505, 00045), the vacated copy is deleted: it
+ * would otherwise sit on a retired node nobody reads.
+ */
+async function moveNotifications(db: SupabaseClient, from: string, to: string): Promise<MovedNotifications> {
+  const held = await db.from("notifications").select("id").eq("recipient_id", from);
+  if (held.error) fail("load the person's notifications", held.error);
+  const result: MovedNotifications = { moved: 0, duplicatesDeleted: 0 };
+  for (const { id } of (held.data ?? []) as { id: string }[]) {
+    const move = await db.from("notifications").update({ recipient_id: to }).eq("id", id);
+    if (!move.error) {
+      result.moved++;
+      continue;
+    }
+    if (move.error.code !== "23505") fail("move a notification", move.error);
+    const removed = await db.from("notifications").delete().eq("id", id);
+    if (removed.error) fail("delete a duplicate notification", removed.error);
+    result.duplicatesDeleted++;
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------

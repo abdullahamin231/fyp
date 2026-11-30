@@ -69,6 +69,21 @@ describe("GitHub reconciliation", () => {
       },
     });
     expect(results).toEqual([{ repo: "acme/shop", open: 0, replayed: [], error: "GitHub /repos/acme/shop/pulls returned 404" }]);
+    expect(fake.tables.checkpoints).toEqual([
+      expect.objectContaining({ source_tool: "github", resource_id: "acme/shop", source_stale: true, stale_reason: "GitHub /repos/acme/shop/pulls returned 404" }),
+    ]);
+
+    await reconcileGithubWorkspace(WS, { openPullRequests: async () => [] });
+    expect(fake.tables.checkpoints[0]).toMatchObject({ source_stale: false, stale_reason: null, stale_since: null });
+  });
+
+  it("still reports the original failure when staleness cannot be recorded", async () => {
+    fake = fakeSupabase({ tables: { analysis_targets: [{ workspace_id: WS, repo_full_name: "acme/shop" }] }, errors: { checkpoints: "permission denied" } });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const results = await reconcileGithubWorkspace(WS, { openPullRequests: async () => { throw new Error("outage"); } });
+    expect(results[0]!.error).toBe("outage");
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining("permission denied"));
+    logged.mockRestore();
   });
 });
 

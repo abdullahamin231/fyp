@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fakeSupabase } from "@/test/fake-supabase";
+import { inboxFor, markDelivered } from "./notification-delivery";
 import { rerouteUnroutableAround, routeAndDeliver, routeFinding, type RouteRule } from "./route-finding";
 
 const rule = { roles: ["developer" as const, "designer" as const], channels: ["slack" as const, "in_app" as const], hops: 1 };
@@ -106,6 +107,102 @@ describe("routeFinding (FR-14)", () => {
       errors: { routing_outcomes: "permission denied" },
     });
     await expect(routeFinding(fake.client as never, "f1", rule)).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("routing durability (FR-14)", () => {
+  const inApp: RouteRule = { roles: ["developer"], channels: ["in_app"], hops: 1 };
+  const assigned = () =>
+    world({
+      tables: {
+        findings: [{ id: "f1", subject_node_id: "pr1", annotation: "a", severity: "low", created_at: "2026-11-01T00:00:00Z" }],
+        nodes: [person("ada", "developer", { userId: "u-ada" })],
+        edges: [edge("ada", "pr1", "ASSIGNED_TO")],
+      },
+    });
+
+  /** The fake enforces no index, so reject live duplicates the way 00045 would. */
+  function withLiveIdentity(fake: ReturnType<typeof world>) {
+    const client = fake.client as unknown as { from: (table: string) => Record<string, unknown> };
+    const realFrom = client.from.bind(client);
+    const key = (row: Record<string, unknown>) => `${row.finding_id}|${row.recipient_id}|${row.channel}`;
+    client.from = (table) => {
+      const query = realFrom(table);
+      if (table !== "notifications") return query;
+      const insert = (query.insert as (v: unknown) => unknown).bind(query);
+      query.insert = (value: Record<string, unknown> | Record<string, unknown>[]) => {
+        const live = new Set(fake.tables.notifications!.filter((row) => row.delivery_status !== "delivered").map(key));
+        return [value].flat().some((row) => live.has(key(row)))
+          ? Promise.resolve({ data: null, error: { code: "23505", message: "duplicate" } })
+          : insert(value);
+      };
+      return query;
+    };
+    return fake;
+  }
+
+  /** A second attempt that passed the guard before the first one wrote its rows. */
+  function blindToQueued(fake: ReturnType<typeof world>) {
+    const client = fake.client as unknown as { from: (table: string) => Record<string, unknown> };
+    const realFrom = client.from.bind(client);
+    client.from = (table) => {
+      const query = realFrom(table);
+      if (table !== "notifications") return query;
+      const select = (query.select as (v: string) => unknown).bind(query);
+      // Only the guard's read is blinded; `update(…).select("id")` keeps working.
+      let writing = false;
+      const update = (query.update as (v: unknown) => unknown).bind(query);
+      query.update = (value: unknown) => { writing = true; return update(value); };
+      query.select = (columns: string) =>
+        columns === "id" && !writing ? { eq: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) } : select(columns);
+      return query;
+    };
+    return fake;
+  }
+
+  it("delivers rows stranded between queueing and delivery on the next call", async () => {
+    const fake = assigned();
+    await routeFinding(fake.client as never, "f1", inApp); // stops before delivery
+    expect(await inboxFor(fake.client as never, "u-ada")).toEqual([]);
+
+    expect(await routeAndDeliver(fake.client as never, "f1", inApp)).toBeNull();
+    expect(fake.tables.notifications).toEqual([expect.objectContaining({ delivery_status: "sent" })]);
+    expect(await inboxFor(fake.client as never, "u-ada")).toEqual([expect.objectContaining({ findingId: "f1", status: "sent" })]);
+  });
+
+  it("keeps one live row, without an error, when two attempts race", async () => {
+    const fake = blindToQueued(withLiveIdentity(assigned()));
+    await routeAndDeliver(fake.client as never, "f1", inApp);
+    expect(await routeAndDeliver(fake.client as never, "f1", inApp)).toMatchObject({ outcome: "routed" });
+    expect(fake.tables.notifications).toHaveLength(1);
+  });
+
+  it("still queues the other recipients when one is already queued", async () => {
+    const fake = blindToQueued(withLiveIdentity(assigned()));
+    fake.tables.nodes!.push(person("grace", "developer"));
+    fake.tables.edges!.push(edge("grace", "pr1", "OWNS"));
+    fake.tables.notifications!.push({ id: "n-held", finding_id: "f1", recipient_id: "ada", channel: "in_app", delivery_status: "pending" });
+    await routeAndDeliver(fake.client as never, "f1", inApp);
+    expect(fake.tables.notifications!.map((row) => [row.recipient_id, row.delivery_status]).sort()).toEqual([["ada", "sent"], ["grace", "sent"]]);
+  });
+
+  // The guard returns null for any existing row, delivered ones included, so no
+  // caller re-notifies a reopened finding today.
+  it("does not itself re-notify a finding whose notification was delivered", async () => {
+    const fake = withLiveIdentity(assigned());
+    await routeAndDeliver(fake.client as never, "f1", inApp);
+    await markDelivered(fake.client as never, [fake.tables.notifications![0]!.id as string]);
+    expect(await routeAndDeliver(fake.client as never, "f1", inApp)).toBeNull();
+    expect(fake.tables.notifications).toHaveLength(1);
+  });
+
+  // What 00045 allows: an insert that gets past the guard is not rejected.
+  it("lets a delivered notification's slot be taken again by an attempt past the guard", async () => {
+    const fake = blindToQueued(withLiveIdentity(assigned()));
+    await routeAndDeliver(fake.client as never, "f1", inApp);
+    await markDelivered(fake.client as never, [fake.tables.notifications![0]!.id as string]);
+    await routeAndDeliver(fake.client as never, "f1", inApp);
+    expect(fake.tables.notifications!.map((row) => row.delivery_status)).toEqual(["delivered", "sent"]);
   });
 });
 

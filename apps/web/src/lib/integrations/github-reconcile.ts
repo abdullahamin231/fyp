@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
+import { tryClearSourceStale, tryMarkSourceStale } from "./checkpoints";
 import { asRecord, text } from "./common";
 import { githubDeliveryEventId } from "./events";
 import { openPullRequests } from "./github";
@@ -35,6 +36,7 @@ export async function reconcileGithubWorkspace(
 
   const results: ReconcileResult[] = [];
   for (const { repo_full_name: repo } of (targets.data ?? []) as { repo_full_name: string }[]) {
+    const source = { workspaceId, provider: "github" as const, resource: { provider: "github" as const, repositoryFullName: repo } };
     try {
       const prs = await list(repo);
       const nodes = await db
@@ -64,9 +66,12 @@ export async function reconcileGithubWorkspace(
         });
         replayed.push({ number, head, outcome });
       }
+      await tryClearSourceStale(db, source);
       results.push({ repo, open: prs.length, replayed });
     } catch (error) {
-      results.push({ repo, open: 0, replayed: [], error: error instanceof Error ? error.message : String(error) });
+      const message = error instanceof Error ? error.message : String(error);
+      await tryMarkSourceStale(db, { ...source, reason: message });
+      results.push({ repo, open: 0, replayed: [], error: message });
     }
   }
   return results;

@@ -101,7 +101,7 @@ export async function mergePersonAction(workspaceSlug: string, identityId: strin
 
     const fromPersonNodeId = found.person_node_id;
     const artefacts = await artefactsOf(db, fromPersonNodeId);
-    await mergePersonIdentity(db, workspaceId, identityId, targetNodeId);
+    const notifications = await mergePersonIdentity(db, workspaceId, identityId, targetNodeId);
     await recordAudit(client, {
       actorId,
       action: "person_identity_merged",
@@ -112,6 +112,7 @@ export async function mergePersonAction(workspaceSlug: string, identityId: strin
         accountId: found.external_account_id,
         fromPersonNodeId,
         toPersonNodeId: targetNodeId,
+        notifications,
       },
     });
     await reroute(db, artefacts);

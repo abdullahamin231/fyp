@@ -47,6 +47,8 @@ the remote project (applied via the Supabase MCP `apply_migration`). Order:
 | `00041_person_identities.sql` | `person_identities`, `integration_connections.connected_account_id`, default role on existing Person nodes |
 | `00042_audit_watch_actions.sql` | `audit_action` gains `artefact_watched`, `artefact_unwatched` |
 | `00043_audit_person_actions.sql` | `audit_action` gains `person_role_changed`, `person_identity_merged` |
+| `00044_checkpoint_stale_reason.sql` | `checkpoints.stale_reason`, `checkpoints.stale_since` (FR-16) |
+| `00045_notification_identity.sql` | One live notification per `(finding_id, recipient_id, channel)`, a partial unique index scoped to `pending` and `sent` |
 
 The live project applied these by hand under timestamped versions, so the file
 numbers only govern fresh setups. `apps/worker/test/migrations.test.ts` applies
@@ -108,6 +110,39 @@ merge is saved but its audit row is rejected.
    Wrap 00040 and 00041 in `begin; … commit;` (they cannot be re-run once
    applied). Run 00042 and 00043 on their own. Do not use `supabase db push`.
 4. Run the query again: every column should be true.
+
+### Deploying 00044–00045 to the existing live project
+
+**Not yet applied to the live project.** An authorised operator applies them,
+**before** the web app and poll loop that use them are deployed. Without 00044
+every checkpoint write fails, because the new code writes the two columns.
+Without 00045 nothing rejects a duplicate notification.
+
+1. See what is already there. This only reads; run it in the SQL editor:
+
+   ```sql
+   select
+     (select count(*) from information_schema.columns
+       where table_schema = 'public' and table_name = 'checkpoints'
+         and column_name in ('stale_reason', 'stale_since')) = 2 as m00044,
+     to_regclass('public.notifications_live_identity_uidx') is not null as m00045;
+   ```
+
+2. Before 00045, look for live duplicates. This only reads:
+
+   ```sql
+   select finding_id, recipient_id, channel, count(*)
+   from public.notifications
+   where delivery_status in ('pending','sent')
+   group by 1,2,3 having count(*) > 1;
+   ```
+
+   It must return no rows. If it returns any, **stop and report the result**.
+   Do not delete rows: which copy survives is a team decision.
+
+3. Apply each file whose column is false, in number order, **one file per run**,
+   wrapped in `begin; … commit;`. Do not use `supabase db push`.
+4. Run the first query again: both columns should be true.
 
 Schema highlights:
 
