@@ -25,9 +25,9 @@ verdict gate and the API binding were built, and Jira and Figma were exercised
 live alongside GitHub (Chapter~6, Section~\ref{sec:ch6-iter2}); their graph
 outcome was captured on 27~November (Chapter~8,
 Section~\ref{sec:live-integration}). What remains of construction is specific and
-divides by phase. FYP-1 still owes the evaluators for Rules~1 and~3 and a
-scheduled re-check so that Rule~2's grace period works, together with the frozen
-evaluation set, the demonstration of both hard gates and of degraded mode, and
+divides by phase. FYP-1 still owes the evaluator for Rule~3 and a live check of
+the Rule~1 evaluator and the scheduled rule re-check added on 1~December,
+together with the frozen evaluation set, the demonstration of both hard gates and of degraded mode, and
 the scenarios T1--T11. FYP-2 takes Slack delivery of routed findings (role-edge
 derivation and in-application routing, which satisfy the FR-14 acceptance check,
 were built after 16~November), the commit-pinned \texttt{SATISFIES} anchor and
@@ -47,11 +47,11 @@ and the link-suggestion tier stays deferred. The guarantees do not depend on the
 outcome, because the deterministic provenance gate, not a trained model, carries
 them.
 
-\paragraph{Rule~1 is pulled forward.} Rule~1 (design-version drift) is the first
+\paragraph{Rule~1 was pulled forward.} Rule~1 (design-version drift) is the first
 rule of the proposal's MVP. Its inputs, the \texttt{DesignArtifact} and
-\texttt{DesignConstraint} nodes, exist in the graph, and the Rule~2 evaluator is
-a working template, so Rule~1 is moved into current work rather than left in
-Iteration~3.
+\texttt{DesignConstraint} nodes, already existed in the graph, and the Rule~2
+evaluator was a working template, so its evaluator was written on 1~December. It
+has not yet been verified on live data.
 
 \subsection*{Frozen --- recorded so it cannot creep back}
 
@@ -172,8 +172,8 @@ Iteration 3 & The bounded verifier, the verdict gate, deterministic rules and
   notification routing end to end; the front end bound to the real API &
   Scenario matrix T1--T11 passing, degraded mode demonstrated, hard gates 1 and
   2 enforced & Partial: the packet, verifier, gate and API binding exist and
-  are tested; routing delivers in the application only; Rules~1 and~3 are not
-  built; Slack delivery is deferred to FYP-2 \\
+  are tested; routing delivers in the application only; Rule~3 is not built and
+  Rule~1 is not verified live; Slack delivery is deferred to FYP-2 \\
 Iteration 4 & Evaluation: benchmark against every baseline, the adaptation
   experiment with its pre-committed go/no-go rule, the crossover workflow study
   & Per-class results reported whether favourable or not; provisional targets
@@ -194,11 +194,11 @@ changed, a report note drafted, and any GenAI assistance logged at its level.
         review.
   \item \textbf{Slice A} --- the replay harness, and the staleness and outage
         scenarios run end to end against the application.
-  \item \textbf{Slice B} --- the evaluators for Rules~1 and~3 and incremental
-        dispatch in FYP-1; requirement anchors with re-anchoring and policy P4
+  \item \textbf{Slice B} --- the Rule~3 evaluator and incremental dispatch in
+        FYP-1; requirement anchors with re-anchoring and policy P4
         in FYP-2.
-  \item \textbf{Slice C} --- the local model container and a scheduled re-check
-        for Rule~2 in FYP-1; Slack delivery in FYP-2.
+  \item \textbf{Slice C} --- the local model container in FYP-1; Slack delivery
+        in FYP-2.
   \item \textbf{Integrate} --- the scenario set T1--T11 as end-to-end tests, plus
         the degraded-mode pass with the model server switched off.
 \end{enumerate}

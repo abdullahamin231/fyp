@@ -12,7 +12,12 @@
  *                         pinned to the delivery's base/head commit pair
  *                      -> role edges (people.ts): Jira assignee/reporter, PR author/assignees
  *                         -> Person nodes, written before Rule 2 so findings can route (FR-14)
+ *   GitHub PR merge    -> IMPLEMENTS edge to each design constraining a tracked ticket,
+ *                         carrying the design version at that moment (Rule 1)
  *   either             -> Rule 2, workflow-state inconsistency, on the affected links
+ *
+ * Both rules have a grace period, so the poll loop also sweeps them: a finding
+ * can become due while nothing is arriving.
  *
  * Everything here runs with the service-role client inside the webhook request,
  * so a provider event shows up as graph changes, findings and queued
@@ -24,8 +29,9 @@ import { asRecord, text } from "./common";
 import { guessCategory, jiraIssueSync } from "./jira-issue";
 import { pullRequestCommits, type GithubCommit } from "./github";
 import type { FigmaRef } from "./figma-design";
-import { linkFigmaRefs, watchReferencedFiles } from "./figma-sync";
+import { insertEdge, linkFigmaRefs, watchReferencedFiles } from "./figma-sync";
 import { getProviderToken } from "./tokens";
+import { selectInChunks } from "@/lib/data/chunk";
 import { rerouteUnroutableAround, routeAndDeliver } from "@/lib/data/route-finding";
 import { githubPullRequestActors, jiraIssueActors } from "./actors";
 import { syncRoleEdges } from "./people";
@@ -262,7 +268,8 @@ export interface PullRequestOutcome {
 /**
  * Everything a pull-request delivery does, for a webhook and a reconciliation
  * replay alike: read the PR's commits (best effort, with the workspace token),
- * link it, evaluate Rule 2, and queue verification for the linked criteria.
+ * link it, record the design a merge was built against, evaluate the rules, and
+ * queue verification for the linked criteria.
  */
 export async function processPullRequestDelivery(
   db: SupabaseClient,
@@ -288,12 +295,20 @@ export async function processPullRequestDelivery(
 
   const linking = await linkPullRequestFromGithub(db, workspaceId, deliveryId, payload, input.rawHash, input.receivedAt, commits);
   const outcome: PullRequestOutcome = { linking, commitsRead };
+  // Only the merge delivery itself: a later delivery about a merged PR would record a later
+  // design version as the one it was built against. Written first, because a redelivery is a
+  // duplicate event and would not get here again.
+  const mergedAt = payload.action === "closed" && pr.merged === true ? text(pr.merged_at) : null;
+  if (linking.prNodeId && mergedAt) await recordDesignAtMerge(db, linking.prNodeId, mergedAt);
   if (linking.prNodeId) {
     const { actors, assigneesKnown } = githubPullRequestActors(payload);
     const sync = await syncRoleEdges(db, workspaceId, linking.prNodeId, actors, assigneesKnown, "github:pr-assignee");
     if (sync.created > 0) await rerouteUnroutableAround(db, linking.prNodeId);
   }
-  if (linking.prNodeId) outcome.findingsCreated = await evaluateWorkflowRule(db, linking.prNodeId);
+  if (linking.prNodeId) {
+    outcome.findingsCreated = await evaluateWorkflowRule(db, linking.prNodeId);
+    if (mergedAt) outcome.findingsCreated += await evaluateDesignDriftRule(db, linking.prNodeId);
+  }
   const action = text(payload.action) ?? "unknown";
   if (linking.prNodeId && VERIFIABLE_ACTIONS.has(action) && linking.keys) {
     outcome.verification = await enqueueVerificationForTickets(db, {
@@ -310,18 +325,26 @@ export async function processPullRequestDelivery(
 // Rule 2: workflow-state inconsistency (FR-12)
 // ---------------------------------------------------------------------------
 
-/** Grace period used for Rule 2 until a scheduled re-check exists (see evaluateWorkflowRule). */
-const RULE_2_GRACE_HOURS = 0;
+/** Links read per request by the rule sweeps. */
+const SWEEP_BATCH = 200;
 
 type NodeRow = { id: string; type: string; external_id: string; status: string | null; last_modified: string; payload: Record<string, unknown> };
+
+/** How a ticket and a pull request disagree about the state of the work, if they do. */
+function workflowCase(pr: Pick<NodeRow, "status">, ticket: Pick<NodeRow, "status" | "payload">): "merged_not_done" | "done_not_merged" | null {
+  const category = String(ticket.payload?.statusCategory ?? guessCategory(ticket.status) ?? "");
+  if (pr.status === "merged" && category !== "done") return "merged_not_done";
+  if (category === "done" && pr.status === "open") return "done_not_merged";
+  return null;
+}
 
 /**
  * For every active TRACKS link touching `nodeId`, check whether the ticket and
  * the pull request disagree about the state of the work:
  *   A. the PR is merged but the ticket is not Done
  *   B. the ticket is Done but the PR is still open
- * Each case produces at most one finding per link (idempotency key, FR-15).
- * The grace period is RULE_2_GRACE_HOURS (0) for now; see the note in the body.
+ * Each case produces at most one finding per link (idempotency key, FR-15),
+ * once it has stood for the rule record's grace period.
  */
 export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): Promise<number> {
   // The latest version decides, including whether the rule is paused: filtering
@@ -329,11 +352,8 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
   const rule = await db.from("rules").select("id, version, grace_period_hours, severity, active, notify").eq("id", "RULE_2").order("version", { ascending: false }).limit(1).maybeSingle();
   if (rule.error) throw new Error(`rules: ${rule.error.message}`);
   if (!rule.data?.active) return 0;
-  // Fixed for now: the RULE_2 record specifies a grace period (4 h), but nothing
-  // re-evaluates later yet, so a finding could never appear after the event.
-  // Until a scheduled re-check exists, findings are raised as soon as the
-  // inconsistency is observed. Restore `rule.data.grace_period_hours` then.
-  const graceHours = RULE_2_GRACE_HOURS;
+  // A finding delayed by the grace period is reachable because the poll loop runs sweepWorkflowRule.
+  const graceHours = rule.data.grace_period_hours ?? 0;
 
   const links = await db
     .from("edges")
@@ -351,18 +371,10 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
     const ticket = (nodes.data as NodeRow[]).find((n) => n.type === "Ticket");
     if (!pr || !ticket) continue;
 
-    const ticketCategory = String(ticket.payload?.statusCategory ?? guessCategory(ticket.status) ?? "");
     const ticketStatus = ticket.status ?? "unknown";
-    let kase: "merged_not_done" | "done_not_merged" | null = null;
-    let since = "";
-    if (pr.status === "merged" && ticketCategory !== "done") {
-      kase = "merged_not_done";
-      since = pr.last_modified;
-    } else if (ticketCategory === "done" && pr.status === "open") {
-      kase = "done_not_merged";
-      since = ticket.last_modified;
-    }
+    const kase = workflowCase(pr, ticket);
     if (!kase) continue;
+    const since = kase === "merged_not_done" ? pr.last_modified : ticket.last_modified;
     if ((Date.now() - new Date(since).getTime()) / 3_600_000 < graceHours) continue;
 
     const annotation =
@@ -393,5 +405,242 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
     // FR-14: every finding is routed or recorded as unroutable, never silent. Idempotent on replay.
     if (findingId) await routeAndDeliver(db, findingId, rule.data.notify);
   }
+  return created;
+}
+
+/**
+ * Re-evaluate Rule 2 for every workspace link that could now be past its grace
+ * period. Each batch of links arrives with both endpoints, so a workspace whose
+ * links all agree costs one request. Returns the number of findings created.
+ */
+export async function sweepWorkflowRule(db: SupabaseClient, workspaceId: string): Promise<number> {
+  type End = Pick<NodeRow, "id" | "type" | "status" | "payload">;
+  const tickets = new Set<string>();
+  for (let from = 0; ; from += SWEEP_BATCH) {
+    const links = await db
+      .from("edges")
+      .select("id, from_node:nodes!edges_from_id_fkey!inner(id, type, status, payload, workspace_id), to_node:nodes!edges_to_id_fkey!inner(id, type, status, payload)")
+      .eq("type", "TRACKS")
+      .eq("link_state", "active")
+      .eq("from_node.workspace_id", workspaceId)
+      .order("id")
+      .range(from, from + SWEEP_BATCH - 1);
+    if (links.error) throw new Error(`edges (rule 2 sweep): ${links.error.message}`);
+    const rows = (links.data ?? []) as unknown as { from_node: End; to_node: End }[];
+    for (const row of rows) {
+      const ends = [row.from_node, row.to_node];
+      const pr = ends.find((n) => n.type === "PullRequest");
+      const ticket = ends.find((n) => n.type === "Ticket");
+      if (pr && ticket && workflowCase(pr, ticket)) tickets.add(ticket.id);
+    }
+    if (rows.length < SWEEP_BATCH) break;
+  }
+  let created = 0;
+  for (const ticketId of tickets) created += await evaluateWorkflowRule(db, ticketId);
+  return created;
+}
+
+// ---------------------------------------------------------------------------
+// Rule 1: design drift after a merge (FR-12)
+// ---------------------------------------------------------------------------
+
+const DESIGN_TYPES = ["DesignArtifact", "DesignConstraint"];
+/** Link provenance that may support a rule finding (FR-05). */
+const DECISIVE_SOURCES = ["observed", "derived"];
+
+/**
+ * Design nodes only hold the current version, so what a merge was built against
+ * has to be written down when it happens: `pull request -IMPLEMENTS-> design`,
+ * for every design that constrains a ticket the pull request tracks.
+ *
+ * The edge is a historical fact. An existing one (active or dismissed) is left
+ * exactly as it is, so `metadata.designVersion` never changes after the write.
+ */
+async function recordDesignAtMerge(db: SupabaseClient, prNodeId: string, mergedAt: string): Promise<void> {
+  const tracks = await db.from("edges").select("to_id")
+    .eq("from_id", prNodeId).eq("type", "TRACKS").eq("link_state", "active").in("source_class", DECISIVE_SOURCES);
+  if (tracks.error) throw new Error(`edges (rule 1, tracked tickets): ${tracks.error.message}`);
+  const ticketIds = ((tracks.data ?? []) as { to_id: string }[]).map((e) => e.to_id);
+  if (ticketIds.length === 0) return;
+
+  const constrains = await db.from("edges").select("from_id")
+    .in("to_id", ticketIds).eq("type", "CONSTRAINS").eq("link_state", "active").in("source_class", DECISIVE_SOURCES);
+  if (constrains.error) throw new Error(`edges (rule 1, constraining designs): ${constrains.error.message}`);
+  const designs = await selectInChunks<{ id: string; version: string | null }>(
+    "nodes (rule 1, designs)",
+    ((constrains.data ?? []) as { from_id: string }[]).map((e) => e.from_id),
+    (chunk) => db.from("nodes").select("id, version").in("id", chunk).in("type", DESIGN_TYPES).is("valid_to", null),
+  );
+
+  for (const design of designs) {
+    if (!design.version) continue;
+    await insertEdge(db, {
+      from_id: prNodeId,
+      to_id: design.id,
+      type: "IMPLEMENTS",
+      source_class: "derived",
+      confidence: 1,
+      resolver: "pr-merge:design-at-merge",
+      metadata: { designVersion: design.version, mergedAt },
+    });
+  }
+}
+
+type DriftNode = {
+  id: string;
+  workspace_id: string;
+  type: string;
+  external_id: string;
+  version: string | null;
+  status: string | null;
+  payload: Record<string, unknown> | null;
+};
+
+/**
+ * For every active IMPLEMENTS link between a pull request and a design touching
+ * `nodeId` (either end), raise a finding when the design has moved on since the
+ * merge, the grace period has passed, the Figma file is current and the
+ * constraint's content actually differs. One finding per (link, changed content).
+ *
+ * The rule record's `delta.changeKind` guard (formatting-only or generated code
+ * changes) is NOT applied: ingestion has no changed-file data. The design-side
+ * content hash is the check against cosmetic edits instead.
+ *
+ * A drifted pair that cannot be judged is skipped and counted in a warning.
+ */
+export async function evaluateDesignDriftRule(db: SupabaseClient, nodeId: string): Promise<number> {
+  const rule = await db.from("rules").select("id, version, grace_period_hours, severity, active, notify").eq("id", "RULE_1").order("version", { ascending: false }).limit(1).maybeSingle();
+  if (rule.error) throw new Error(`rules: ${rule.error.message}`);
+  if (!rule.data?.active) return 0;
+  const graceHours = rule.data.grace_period_hours ?? 0;
+
+  const links = await db
+    .from("edges")
+    .select("id, from_id, to_id, source_class, metadata")
+    .eq("type", "IMPLEMENTS")
+    .eq("link_state", "active")
+    .or(`from_id.eq.${nodeId},to_id.eq.${nodeId}`);
+  if (links.error) throw new Error(`edges (rule 1): ${links.error.message}`);
+  const rows = (links.data ?? []) as { from_id: string; to_id: string; source_class: string; metadata: Record<string, unknown> | null }[];
+  const nodes = await selectInChunks<DriftNode>(
+    "nodes (rule 1)",
+    rows.flatMap((link) => [link.from_id, link.to_id]),
+    (chunk) => db.from("nodes").select("id, workspace_id, type, external_id, version, status, payload").in("id", chunk),
+  );
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+
+  const skipped = { noRecordedVersion: 0, sourceNotCurrent: 0, wholeFileLink: 0, missingSnapshot: 0 };
+  let created = 0;
+  for (const link of rows) {
+    const ends = [byId.get(link.from_id), byId.get(link.to_id)];
+    const pr = ends.find((n) => n?.type === "PullRequest");
+    const design = ends.find((n) => n && DESIGN_TYPES.includes(n.type));
+    // The analyser also writes IMPLEMENTS, from a pull request to code symbols and tests.
+    if (!pr || !design) continue;
+    if (pr.status !== "merged" || !DECISIVE_SOURCES.includes(link.source_class)) continue;
+    const builtAgainst = text(link.metadata?.designVersion);
+    const mergedAt = text(link.metadata?.mergedAt);
+    if (!builtAgainst || !mergedAt) {
+      skipped.noRecordedVersion++;
+      continue;
+    }
+    if (!design.version || design.version === builtAgainst) continue;
+    // Written so that an unreadable timestamp does not pass.
+    if (!((Date.now() - Date.parse(mergedAt)) / 3_600_000 >= graceHours)) continue;
+
+    // No checkpoint row means freshness was never observed, which is not CURRENT either.
+    const checkpoint = await db.from("checkpoints").select("source_stale")
+      .eq("workspace_id", design.workspace_id).eq("source_tool", "figma").eq("resource_id", String(design.payload?.fileKey ?? ""))
+      .maybeSingle();
+    if (checkpoint.error) throw new Error(`checkpoints (rule 1): ${checkpoint.error.message}`);
+    if (!checkpoint.data || (checkpoint.data as { source_stale: boolean }).source_stale) {
+      skipped.sourceNotCurrent++;
+      continue;
+    }
+
+    // A whole-file snapshot is hashed by its version id, so it cannot tell a real change from a cosmetic one.
+    if (design.type !== "DesignConstraint") {
+      skipped.wholeFileLink++;
+      continue;
+    }
+    const snapshots = await db.from("artifact_snapshots").select("version, content_hash")
+      .eq("node_id", design.id).in("version", [builtAgainst, design.version]);
+    if (snapshots.error) throw new Error(`artifact_snapshots (rule 1): ${snapshots.error.message}`);
+    const hashes = new Map(((snapshots.data ?? []) as { version: string; content_hash: string }[]).map((s) => [s.version, s.content_hash]));
+    const before = hashes.get(builtAgainst);
+    const after = hashes.get(design.version);
+    if (!before || !after) {
+      skipped.missingSnapshot++;
+      continue;
+    }
+    if (before === after) continue;
+
+    // Keyed on the content, not the version: Figma gives every frame a new version whenever
+    // anything in the file changes, and the same drift must not be reported again.
+    const idempotencyKey = `RULE_1:${rule.data.version}:${pr.id}:${design.id}:${after}`;
+    const ins = await db.from("findings").insert({
+      subject_node_id: design.id,
+      origin: "rule",
+      rule_id: rule.data.id,
+      rule_version: rule.data.version,
+      kind: "design_version_drift",
+      idempotency_key: idempotencyKey,
+      annotation: `Design "${text(design.payload?.name) ?? design.external_id}" changed after ${pr.external_id} was merged on ${mergedAt}: built against Figma version ${builtAgainst}, now ${design.version}.`,
+      severity: rule.data.severity,
+    }).select("id").single();
+    let findingId: string | undefined;
+    if (!ins.error) {
+      created++;
+      findingId = (ins.data as { id: string }).id;
+    } else if (ins.error.code === "23505") {
+      // Replay: the finding exists, but an earlier attempt may have died before routing it.
+      const existing = await db.from("findings").select("id").eq("idempotency_key", idempotencyKey).maybeSingle();
+      if (existing.error) throw new Error(`findings (rule 1): ${existing.error.message}`);
+      findingId = (existing.data as { id: string } | null)?.id;
+    } else throw new Error(`findings (rule 1): ${ins.error.message}`);
+    // FR-14: every finding is routed or recorded as unroutable, never silent. Idempotent on replay.
+    if (findingId) await routeAndDeliver(db, findingId, rule.data.notify);
+  }
+  if (Object.values(skipped).some((count) => count > 0)) {
+    console.warn(JSON.stringify({ message: "rule 1 skipped drifted pairs", nodeId, ...skipped }));
+  }
+  return created;
+}
+
+/** Rule 1 for those of `designIds` that an earlier merge was recorded against. */
+export async function evaluateDesignDriftFor(db: SupabaseClient, designIds: string[]): Promise<number> {
+  const links = await selectInChunks<{ to_id: string }>("edges (rule 1)", designIds, (chunk) =>
+    db.from("edges").select("to_id").eq("type", "IMPLEMENTS").eq("link_state", "active").in("to_id", chunk));
+  let created = 0;
+  for (const designId of new Set(links.map((link) => link.to_id))) created += await evaluateDesignDriftRule(db, designId);
+  return created;
+}
+
+/**
+ * Re-evaluate Rule 1 for every workspace design that has moved on from a version
+ * some merge recorded, so a pair that crosses its grace period with no further
+ * activity is still caught. Returns the number of findings created.
+ */
+export async function sweepDesignDriftRule(db: SupabaseClient, workspaceId: string): Promise<number> {
+  const moved = new Set<string>();
+  for (let from = 0; ; from += SWEEP_BATCH) {
+    const links = await db
+      .from("edges")
+      .select("id, metadata, design:nodes!edges_to_id_fkey!inner(id, type, version, workspace_id)")
+      .eq("type", "IMPLEMENTS")
+      .eq("link_state", "active")
+      .eq("design.workspace_id", workspaceId)
+      .in("design.type", DESIGN_TYPES)
+      .order("id")
+      .range(from, from + SWEEP_BATCH - 1);
+    if (links.error) throw new Error(`edges (rule 1 sweep): ${links.error.message}`);
+    const rows = (links.data ?? []) as unknown as { metadata: Record<string, unknown> | null; design: { id: string; version: string | null } }[];
+    for (const row of rows) {
+      if (row.design.version !== row.metadata?.designVersion) moved.add(row.design.id);
+    }
+    if (rows.length < SWEEP_BATCH) break;
+  }
+  let created = 0;
+  for (const designId of moved) created += await evaluateDesignDriftRule(db, designId);
   return created;
 }

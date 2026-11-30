@@ -125,6 +125,9 @@ test -f docker-compose.yml || echo absent # → absent (NFR-08)
 The web tests use an in-memory database stand-in, and the verifier tests a stub model. No
 live provider, live database or real model run is behind any status.
 
+The notes for FR-05 and FR-12 to FR-16 were updated on 2026-12-01 against `7beb47e`
+(`npm test --workspace @unify/web` → 243 passed). No status changed.
+
 ## Worksheet §5 mapping
 
 `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5 asks for six columns. All six are in

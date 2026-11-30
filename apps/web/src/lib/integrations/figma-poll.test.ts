@@ -10,6 +10,7 @@ vi.mock("./tokens", () => ({
 }));
 
 const { pollFigmaWorkspace } = await import("./figma-poll");
+const { sweepDesignDriftRule } = await import("./pipeline");
 
 const WS = "ws-1";
 const KEY = "abcdefghij1234";
@@ -97,5 +98,73 @@ describe("Figma source staleness (FR-16)", () => {
     await pollFigmaWorkspace(WS);
     expect(fake.tables.checkpoints).toEqual([expect.objectContaining({ resource_id: KEY, source_stale: true })]);
     expect(fake.tables.checkpoints[0]!.last_event_id).toBeUndefined();
+  });
+});
+
+describe("Figma baseline poll", () => {
+  /** A newly watched file, with the Figma history the test sets. */
+  function watch() {
+    fake = fakeSupabase({
+      tables: {
+        figma_watched_files: [{ id: "w1", workspace_id: WS, file_key: KEY, last_seen_version_id: null }],
+        rules: [{ id: "RULE_1", version: 1, grace_period_hours: 24, severity: "high", active: true, notify: { channels: ["in_app"], roles: ["designer"], hops: 2 } }],
+        nodes: [],
+        edges: [],
+        checkpoints: [],
+        findings: [],
+        notifications: [],
+        routing_outcomes: [],
+      },
+      defaults: { edges: { link_state: "active", valid_to: null } },
+      unique: { findings: ["idempotency_key"] },
+    });
+  }
+
+  function history(latest: "v1" | "v2", words: string) {
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.endsWith("/versions")) {
+        const versions = [{ id: "v1", created_at: "2026-11-01T00:00:00Z" }];
+        if (latest === "v2") versions.unshift({ id: "v2", created_at: "2026-11-02T00:00:00Z" });
+        return new Response(JSON.stringify({ versions }));
+      }
+      return new Response(JSON.stringify({
+        name: "Shop",
+        document: { children: [{ name: "Page", children: [{ id: "1:2", type: "FRAME", name: "Cart", children: [{ type: "TEXT", name: "Label", characters: words }] }] }] },
+      }));
+    });
+  }
+
+  const frame = () => fake.tables.nodes!.find((n) => n.type === "DesignConstraint")!;
+
+  it("records the baseline version and snapshots every design node at it, once", async () => {
+    watch();
+    history("v1", "Discount code");
+    expect((await pollFigmaWorkspace(WS))[0]).toMatchObject({ status: "baselined" });
+    const [event] = fake.tables.events!;
+    expect(event).toMatchObject({ source_tool: "figma", vendor_delivery_id: expect.stringContaining("v1") });
+    expect(fake.tables.artifact_snapshots!.map((s) => [s.node_id, s.version, s.source_event_id])).toEqual(
+      fake.tables.nodes!.map((n) => [n.id, "v1", event!.event_id]),
+    );
+
+    // Watching the same file again baselines at the same version.
+    fake.tables.figma_watched_files![0]!.last_seen_version_id = null;
+    await pollFigmaWorkspace(WS);
+    expect(fake.tables.events).toHaveLength(1);
+    expect(fake.tables.artifact_snapshots).toHaveLength(2);
+  });
+
+  it("lets Rule 1 judge a merge made against the baseline version", async () => {
+    watch();
+    history("v1", "Discount code");
+    await pollFigmaWorkspace(WS);
+    fake.tables.nodes!.push({ id: "pr", workspace_id: WS, type: "PullRequest", external_id: "acme/shop#3", status: "merged", payload: {} });
+    fake.tables.edges!.push({
+      id: "built", from_id: "pr", to_id: frame().id, type: "IMPLEMENTS", source_class: "derived", link_state: "active",
+      metadata: { designVersion: "v1", mergedAt: "2026-11-01T12:00:00Z" },
+    });
+    history("v2", "Promo code");
+    await pollFigmaWorkspace(WS);
+    await sweepDesignDriftRule(fake.client as never, WS);
+    expect(fake.tables.findings).toEqual([expect.objectContaining({ kind: "design_version_drift", subject_node_id: frame().id })]);
   });
 });

@@ -4,6 +4,7 @@ import { asRecord } from "./common";
 import type { PayloadActor } from "./actors";
 import { designArtifactId, designConstraintId, type DesignNodeSpec, type FigmaRef } from "./figma-design";
 import { syncRoleEdges, type SourceVersion } from "./people";
+import { evaluateDesignDriftFor } from "./pipeline";
 
 /**
  * Writes the projected design nodes for one file version and links tickets
@@ -18,7 +19,8 @@ export interface DesignSyncResult {
   linked: number;
 }
 
-async function insertEdge(db: SupabaseClient, edge: Record<string, unknown>): Promise<boolean> {
+/** Insert an edge; false when an active or dismissed edge already holds its (from, to, type) slot. */
+export async function insertEdge(db: SupabaseClient, edge: Record<string, unknown>): Promise<boolean> {
   const { error } = await db.from("edges").insert(edge);
   if (!error) return true;
   if (error.code === "23505") return false;
@@ -94,6 +96,8 @@ export async function syncFigmaDesign(
     const sync = await syncRoleEdges(db, workspaceId, artifactId, actors, false, "figma:version-author", source);
     if (sync.created > 0) await rerouteUnroutableAround(db, artifactId);
   }
+  // Rule 1: drift appears when the design moves, so earlier merges are checked against this version.
+  await evaluateDesignDriftFor(db, [...ids.values()]);
 
   const current = await db
     .from("nodes")

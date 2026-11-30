@@ -30,20 +30,21 @@ association is a provenance-carrying edge, and a verification design in which
 the model is bounded on both sides --- retrieval decides what it may see, and a
 deterministic gate decides whether what it produced may be shown.
 
-As of 30~November 2026 the committed system ingests from GitHub, Jira and Figma,
+As of 1~December 2026 the committed system ingests from GitHub, Jira and Figma,
 builds the evidence graph, analyses code changes, assembles context packets, runs
-the bounded verifier and its gate, evaluates Rule~2, routes findings with
+the bounded verifier and its gate, evaluates Rules~1 and~2, routes findings with
 in-application delivery, and presents them on a reviewer surface bound to the
-database. Not built are the evaluators for Rules~1 and~3, Slack delivery, the
-commit-pinned \texttt{SATISFIES} anchor and policy P4, the scheduled re-check
-that Rule~2's grace period needs, and the single-host deployment. Of the 34
+database. Not built are the Rule~3 evaluator, Slack delivery, the commit-pinned
+\texttt{SATISFIES} anchor and policy P4, and the single-host deployment. The
+Rule~1 evaluator and the scheduled rule re-check are not yet verified live. Of
+the 34
 requirements in FYP-1 scope, the traceability matrix marks 2 implemented, 28
 partially implemented and 4 designed (Chapter~4).
 
 \section{Testing and Validation Status}
 
-On 30~November the contracts suite (123 tests), the worker suite (120) and the
-web suite (209) passed, as did the typechecks, the web lint and the web
+On 1~December the contracts suite (123 tests), the worker suite (120) and the
+web suite (243) passed, as did the typechecks, the web lint and the web
 production build. A workflow runs typechecks, lint and tests on pull requests.
 These tests use a stub model, and the web tests an in-memory database stand-in;
 the three providers have also been exercised live by hand (Chapter~8).
@@ -67,8 +68,8 @@ Chapter~2 is documented rather than demonstrated under controlled conditions.
 
 \section{Remaining Work and Continuation into FYP-2}
 
-The rest of FYP-1 builds the evaluators for Rules~1 and~3 and the scheduled
-re-check for Rule~2, freezes the evaluation set before any component is tuned
+The rest of FYP-1 builds the Rule~3 evaluator, verifies Rules~1 and~2 against
+live sources, freezes the evaluation set before any component is tuned
 against it, demonstrates both hard gates and degraded mode, and runs the
 end-to-end scenarios. FYP-2, planned in Chapter~10, is mainly measurement. Its
 construction is Slack delivery, the \texttt{SATISFIES} anchor with policy P4 and

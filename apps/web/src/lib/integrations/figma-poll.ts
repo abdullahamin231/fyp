@@ -114,6 +114,29 @@ async function versionsSince(token: string, fileKey: string, mark: string | null
 }
 
 /**
+ * Record one version as a normalised event and a delivery, and return the event's
+ * id. Replaying a version returns the event already stored for it.
+ */
+async function recordVersionEvent(workspaceId: string, fileKey: string, version: FigmaVersion, receivedAt: Date): Promise<string | null> {
+  const payload = {
+    event_type: "FILE_VERSION_UPDATE",
+    file_key: fileKey,
+    version_id: version.id,
+    id: `figma:poll:${fileKey}:${version.id}`,
+    timestamp: version.created_at,
+    user: { id: version.user?.id ?? null, handle: version.user?.handle ?? null },
+    label: version.label ?? null,
+    description: version.description ?? null,
+  };
+  // Polling calls Figma directly, so there is no inbound request to verify.
+  const events = await upsertNormalizedEvents(admin(), workspaceId, "figma",
+    figmaAdapter.normalise(payload, receivedAt, new Headers()), rawHash(Buffer.from(JSON.stringify(payload))));
+  const eventId = events[0]?.eventId ?? null;
+  await persistDelivery({ workspaceId, provider: "figma", deliveryId: payload.id, eventId, payload });
+  return eventId;
+}
+
+/**
  * Fetch the file at `version` and write its design nodes. The version asked for
  * is the version the nodes are labelled with; a different one is an error, never
  * a fallback to current content.
@@ -155,7 +178,10 @@ async function pollFile(workspaceId: string, token: string, file: WatchedFile): 
       if (!versions[0]) throw new Error("Figma returned no versions to use as a high-water mark");
       // First poll, or the mark fell out of the history Figma still returns:
       // baseline at the newest version rather than import (or loop over) history.
-      const design = await projectDesign(workspaceId, token, file.file_key, versions[0], null);
+      // That one version is still recorded: its snapshot needs an event, and without
+      // the snapshot Rule 1 cannot compare a later design against a merge made now.
+      const eventId = await recordVersionEvent(workspaceId, file.file_key, versions[0], new Date());
+      const design = await projectDesign(workspaceId, token, file.file_key, versions[0], eventId);
       const { error } = await admin().from("figma_watched_files").update({
         last_seen_version_id: versions[0].id,
         file_name: design.fileName,
@@ -171,30 +197,8 @@ async function pollFile(workspaceId: string, token: string, file: WatchedFile): 
     const receivedAt = new Date();
     const ingestedEventIds: string[] = [];
     for (const version of [...newer].reverse()) {
-      const payload = {
-        event_type: "FILE_VERSION_UPDATE",
-        file_key: file.file_key,
-        version_id: version.id,
-        id: `figma:poll:${file.file_key}:${version.id}`,
-        timestamp: version.created_at,
-        user: { id: version.user?.id ?? null, handle: version.user?.handle ?? null },
-        label: version.label ?? null,
-        description: version.description ?? null,
-      };
-      // Polling calls Figma directly, so there is no inbound request to verify.
-      const events = await upsertNormalizedEvents(admin(), workspaceId, "figma",
-        figmaAdapter.normalise(payload, receivedAt, new Headers()), rawHash(Buffer.from(JSON.stringify(payload))));
-      const event = events[0];
-      await persistDelivery({
-        workspaceId,
-        provider: "figma",
-        deliveryId: payload.id,
-        eventId: event?.eventId ?? null,
-        payload,
-      });
-      if (event) {
-        ingestedEventIds.push(event.eventId);
-      }
+      const eventId = await recordVersionEvent(workspaceId, file.file_key, version, receivedAt);
+      if (eventId) ingestedEventIds.push(eventId);
     }
 
     const newestVersionId = newer.length > 0 ? newer[0].id : file.last_seen_version_id;
