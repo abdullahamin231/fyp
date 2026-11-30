@@ -2,9 +2,11 @@
  * Local poll loop: on an interval, polls every watched Figma file (the same
  * `pollFigmaWorkspace` as the "Poll now" button) and reconciles every
  * GitHub-connected workspace's open pull requests and every Jira-connected
- * workspace's recently updated issues against the graph, and makes any
- * stranded in-app notification visible, from a machine with the app's
- * environment (`.env`: Supabase URL, secret key, INTEGRATION_ENCRYPTION_KEY).
+ * workspace's recently updated issues against the graph, makes any stranded
+ * in-app notification visible, and re-checks the rules that have a grace period
+ * (Rules 1 and 2), from a machine with the app's environment (`.env`: Supabase
+ * URL, secret key, INTEGRATION_ENCRYPTION_KEY). While it is not running, a
+ * finding that becomes due between events is not raised.
  *
  * Vercel Hobby only allows daily cron jobs, so the scheduled half lives here
  * instead of in `vercel.json`. `/api/cron/figma-poll` still exists for a Pro
@@ -13,15 +15,15 @@
  *   terminal:  cd apps/web && npm run poll   (add -- --once for a single pass)
  *   interval:  POLL_INTERVAL_MS=60000 (default)
  *
- * One loop per workspace-set is enough: it walks every workspace with at least
- * one watched file. Ctrl-C stops it; a crash exits non-zero so a supervisor can
- * restart it.
+ * One loop per workspace-set is enough: it walks every workspace. Ctrl-C stops
+ * it; a crash exits non-zero so a supervisor can restart it.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { flushPendingInApp } from "../src/lib/data/notification-delivery.js";
 import { figmaWatchedWorkspaces, pollFigmaWorkspace } from "../src/lib/integrations/figma-poll.js";
 import { githubConnectedWorkspaces, reconcileGithubWorkspace } from "../src/lib/integrations/github-reconcile.js";
 import { jiraConnectedWorkspaces, reconcileJiraWorkspace } from "../src/lib/integrations/jira-reconcile.js";
+import { sweepDesignDriftRule, sweepWorkflowRule } from "../src/lib/integrations/pipeline.js";
 import { admin } from "../src/lib/supabase/admin.js";
 
 // Same convention as the wire-up scripts: read whichever env file exists.
@@ -86,11 +88,7 @@ async function inAppPass(): Promise<void> {
   }
 }
 
-async function pass(): Promise<void> {
-  await githubPass();
-  await jiraPass();
-  // Before the early return below: it does not depend on a watched Figma file.
-  await inAppPass();
+async function figmaPass(): Promise<void> {
   const workspaces = await figmaWatchedWorkspaces();
   if (workspaces.length === 0) {
     log("no watched Figma files yet — add one on the workspace page");
@@ -114,6 +112,36 @@ async function pass(): Promise<void> {
       log("poll failed", { workspace: workspace.slug, error: error instanceof Error ? error.message : String(error) });
     }
   }
+}
+
+/** Raises the findings whose grace period ran out while nothing arrived. */
+async function rulesPass(): Promise<void> {
+  const db = admin();
+  const { data, error } = await db.from("workspaces").select("id, slug");
+  if (error) {
+    log("rule sweep failed", { error: error.message });
+    return;
+  }
+  const sweeps = [["RULE_1", sweepDesignDriftRule], ["RULE_2", sweepWorkflowRule]] as const;
+  for (const workspace of (data ?? []) as { id: string; slug: string }[]) {
+    for (const [rule, sweep] of sweeps) {
+      try {
+        const findings = await sweep(db, workspace.id);
+        if (findings > 0) log("rule sweep raised findings", { workspace: workspace.slug, rule, findings });
+      } catch (error) {
+        log("rule sweep failed", { workspace: workspace.slug, rule, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  }
+}
+
+async function pass(): Promise<void> {
+  await githubPass();
+  await jiraPass();
+  await inAppPass();
+  await figmaPass();
+  // Last: the rules read what the passes above have just ingested, including staleness.
+  await rulesPass();
 }
 
 log("figma poll loop started", { intervalMs: INTERVAL_MS, once: ONCE });

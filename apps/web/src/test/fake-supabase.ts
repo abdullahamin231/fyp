@@ -7,7 +7,9 @@
  * Supported: select (column list ignored, `{ count, head }` honoured), eq, neq,
  * in, is, gte, lte, like, ilike, filter (cs), or (comma-joined `col.op.value` terms with op
  * in/eq/ilike), order, limit, range, maybeSingle, single, insert, update,
- * delete, upsert, rpc, auth.getUser.
+ * delete, upsert, rpc, auth.getUser. One kind of embed is resolved,
+ * `alias:table!<this table>_<column>_fkey!inner(...)`, with `alias.column`
+ * filters on it.
  */
 
 type Row = Record<string, unknown>;
@@ -29,6 +31,10 @@ export interface FakeOptions {
   rpc?: Record<string, (args: Record<string, unknown>) => unknown>;
   /** Force an error for a table, e.g. `{ audit_log: "permission denied" }`. */
   errors?: Record<string, string>;
+  /** Column defaults applied to new rows, as the database would. */
+  defaults?: Record<string, Row>;
+  /** Unique columns per table: a colliding `insert` fails with 23505. */
+  unique?: Record<string, string[]>;
 }
 
 function ilikeMatch(value: unknown, pattern: string, flags = "is"): boolean {
@@ -44,8 +50,8 @@ function ilikeMatch(value: unknown, pattern: string, flags = "is"): boolean {
 }
 
 function readPath(row: Row, column: string): unknown {
-  if (!column.includes("->")) return row[column];
-  const [head, ...rest] = column.split(/->>?/);
+  if (!column.includes("->") && !column.includes(".")) return row[column];
+  const [head, ...rest] = column.split(/->>?|\./);
   let value: unknown = row[head];
   for (const key of rest) value = (value as Row | null | undefined)?.[key];
   return value;
@@ -106,10 +112,15 @@ export function fakeSupabase(options: FakeOptions = {}) {
       if (error) return { data: null, error: { message: error, code: "XX000" }, count: null };
       const rows = (tables[table] ??= []);
       const match = (row: Row) => predicates.every((p) => p(row));
+      const unique = options.unique?.[table];
+      const collides = (row: Row) => Boolean(unique) && rows.some((other) => unique!.every((column) => other[column] === row[column]));
 
       if (op === "insert" || op === "upsert") {
         const list = (Array.isArray(payload) ? payload : [payload]) as Row[];
         const inserted: Row[] = [];
+        if (op === "insert" && list.some(collides)) {
+          return { data: null, error: { message: `duplicate key in ${table}`, code: "23505" }, count: null };
+        }
         for (const row of list) {
           const existing = op === "upsert" && conflictColumns.length > 0
             ? rows.find((candidate) => conflictColumns.every((column) => candidate[column] === row[column]))
@@ -117,7 +128,7 @@ export function fakeSupabase(options: FakeOptions = {}) {
           if (existing) {
             if (!ignoreDuplicates) { Object.assign(existing, row); inserted.push(existing); }
           } else {
-            const added = { id: `${table}-${rows.length + 1}`, ...row };
+            const added = { id: `${table}-${rows.length + 1}`, ...options.defaults?.[table], ...row };
             rows.push(added);
             inserted.push(added);
           }
@@ -134,7 +145,7 @@ export function fakeSupabase(options: FakeOptions = {}) {
         tables[table] = rows.filter((row) => !match(row));
         return finish(hit);
       }
-      let out = rows.filter(match);
+      let out = embed(rows).filter(match);
       for (const { column, ascending } of [...order].reverse()) {
         out = [...out].sort((a, b) => {
           const left = String(a[column] ?? "");
@@ -146,6 +157,19 @@ export function fakeSupabase(options: FakeOptions = {}) {
       if (range) out = out.slice(range[0], range[1] + 1);
       if (limit !== undefined) out = out.slice(0, limit);
       return finish(out, total);
+    }
+
+    /** `!inner`: attach the referenced row under its alias, dropping rows that have none. */
+    function embed(rows: Row[]): Row[] {
+      const joins = [...(columns ?? "").matchAll(new RegExp(`(\\w+):(\\w+)!${table}_(\\w+)_fkey!inner\\(`, "g"))];
+      return joins.reduce(
+        (out, [, alias, target, column]) =>
+          out.flatMap((row) => {
+            const found = (tables[target!] ?? []).find((candidate) => candidate.id === row[column!]);
+            return found ? [{ ...row, [alias!]: found }] : [];
+          }),
+        rows,
+      );
     }
 
     function finish(out: Row[], total = out.length) {
