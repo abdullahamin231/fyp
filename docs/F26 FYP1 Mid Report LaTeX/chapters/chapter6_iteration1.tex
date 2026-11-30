@@ -452,8 +452,9 @@ the Rule~2 evaluator does not consult freshness. Before this change nothing in
 the application ever set the flag, so no ingestion failure had ever led to a
 \texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
 only in tests that supplied the stale state directly. The new behaviour is
-covered by automated tests against an in-memory database; it needs database
-migration \texttt{00044} and has not been run against the live project.
+covered by automated tests against an in-memory database. The database
+migration it needs, \texttt{00044}, is applied to the live project, but the
+behaviour has not been verified there.
 
 \paragraph{Vendor delivery semantics differ, and the design accounts for it.}
 Jira's delivery is documented as best-effort: roughly five retries with
