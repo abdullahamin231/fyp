@@ -1,7 +1,7 @@
 % =============================================================================
 % Chapter 8 -- Testing and Early Validation         (owner: Mishal Fatima)
 % All results below were produced by running the commands shown, on the
-% reporting commit (last refreshed 11 October 2026). Where a measurement has not been produced yet, the section
+% reporting commit or on the date stated (last refreshed 30 November 2026). Where a measurement has not been produced yet, the section
 % carries a PENDING marker instead of an estimate.
 % Reference: docs/dataset/08_integrity_report.md (138 checks, 0 failures).
 % =============================================================================
@@ -15,8 +15,9 @@ behind them. The verification pipeline, the deterministic linker, the change
 analyser and the ingestion logic are each covered by automated tests, several of
 them against the project's real database schema; the dataset pilot has been
 double-annotated, adjudicated and given to external reviewers. What is still
-missing is a run of the whole system against live GitHub, Jira and Figma
-sources, and that limit is stated wherever it applies.
+missing is an automated run of the whole system against live GitHub, Jira and
+Figma sources, and any measurement of the real model; those limits are stated
+wherever they apply.
 
 % ---------------------------------------------------------------------------
 \section{Testing Strategy}
@@ -30,9 +31,9 @@ only the layers that can honestly be exercised now are reported:
         are the cheapest tests that exist, they run on every change, and they
         enforce the domain vocabulary (a fifth verdict value, or a status with no
         label mapping, is a compile error rather than a run-time surprise).
-  \item \textbf{Build reproducibility}: a production build must complete and
-        pre-render every route, because a demo depends on it and because a
-        broken route fails here rather than on stage.
+  \item \textbf{Build reproducibility}: a production build must complete for
+        every route, because a demo depends on it and because a broken route
+        fails here rather than on stage.
   \item \textbf{Component and integration tests}: \texttt{vitest} suites for
         the shared contracts (including the ingestion engine, the rule records
         and the verdict gate) in \texttt{packages/\allowbreak{}contracts}, and
@@ -58,7 +59,7 @@ only the layers that can honestly be exercised now are reported:
 
 Two layers of the plan are declared but not yet runnable, and are listed as
 such rather than implied: comparative baselines with a real local model (the
-verifier's model client is a deterministic stub, and no local model has been
+verifier tests use a deterministic stub, and the configured model has not been
 evaluated), and automated system-level acceptance tests against live sources.
 GitHub, Jira and Figma have each been exercised live as manual integration
 checks, reported in Section~\ref{sec:live-integration}.
@@ -84,16 +85,16 @@ Build & Production compilation and static generation of all routes &
 Unit (contracts) & Schema and behaviour tests for the shared Zod contracts
   (event envelope, graph, rules, packets, verdicts, findings) &
   \texttt{npm test} in \texttt{packages/\allowbreak{}contracts} & Running; 123 of
-  123 pass (17 November) \\
+  123 pass (30 November) \\
 Unit + integration (worker) & Packet assembly, bounded verifier loop, gate
   end to end with a stub model; linking and publishing against PGlite with the
   project's migrations; the analyser on throwaway git repositories &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 114 of 114
-  pass (17 November) \\
+  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 120 of 120
+  pass (30 November) \\
 Unit + integration (web) & Integration pipeline, rule evaluation and web
   library code &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 98 of 98 pass
-  (17 November) \\
+  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 209 of 209 pass
+  (30 November) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
   \texttt{npm run analyse:\allowbreak{}evaluate} & Complete; 11 of 11 changed
@@ -119,8 +120,9 @@ Performance & Latency and memory measurement & -- & Analyser time only
   (median 0.3\,s per case); model not measured \\
 \hline\end{longtable}
 
-There is no CI pipeline in the repository yet: none of the commands above runs
-automatically on a pull request. That is defect D-02 below.
+A CI workflow added on 13 October runs the typechecks, the web lint and the
+tests on pull requests. The dataset scripts and the production build are not part
+of it (D-02).
 
 % ---------------------------------------------------------------------------
 \begin{landscape}
@@ -135,13 +137,13 @@ automatically on a pull request. That is defect D-02 below.
 \hline\textbf{ID} & \textbf{Method and data} & \textbf{Expected result} &
   \textbf{Actual result} & \textbf{Evidence} \\
 \hline\endhead
-TC-01 & \texttt{npm run typecheck} over \texttt{apps/web} (re-run 11 Oct on
-  the current code) & No type errors, exit code 0 & Exit code 0, no
-  diagnostics (9\,s) & Command output \\
-TC-02 & \texttt{npm run lint} over \texttt{apps/web} (re-run 11 Oct) & No
-  findings, exit code 0 & Exit code 0, no findings (14\,s) & Command output \\
-TC-03 & \texttt{npm run build}; full production build (re-run 11 Oct) & Build
-  succeeds; every route emitted & Succeeded on 11 Oct: 23 routes emitted, 18 pre-rendered as static pages and 5 server-rendered on demand & Build log \\
+TC-01 & \texttt{npm run typecheck} over \texttt{apps/web} (re-run 30 Nov) & No
+  type errors, exit code 0 & Exit code 0 & Command output \\
+TC-02 & \texttt{npm run lint} over \texttt{apps/web} (re-run 30 Nov) & No
+  findings, exit code 0 & Exit code 0 & Command output \\
+TC-03 & \texttt{npm run build}; full production build (re-run 30 Nov) & Build
+  succeeds; every route emitted & Succeeded: 24 page routes (5 static, 19
+  server-rendered) and 11 route handlers & Build log \\
 TC-04 & The conflict-detail route \texttt{conflicts/[id]} after the mock data
   was removed & Built as a server-rendered route that reads findings from the
   database, with no fabricated records & As expected: \texttt{/conflicts} and \texttt{/conflicts/[id]} are built as server-rendered routes (marked as dynamic), together with \texttt{/links} and the two auth routes; no detail page is generated from fixed data & Build log \\
@@ -164,17 +166,17 @@ TC-07 & \texttt{python3 -m pytest tests/\allowbreak{}} in \texttt{unify\_poc} & 
 TC-08 & Type-level check: assign a non-vocabulary string to a
   \texttt{Verdict} & Compile error & Compile error by construction
   (\texttt{VERDICTS} is a const tuple) & \texttt{src/\allowbreak{}lib/\allowbreak{}types.\allowbreak{}ts} \\
-TC-09 & \texttt{npm test} in \texttt{packages/\allowbreak{}contracts}; ten suites
-  over the shared contracts & All tests pass & 123 of 123 pass (17 November,
-  commit \texttt{30a75e7}) & Command output \\
+TC-09 & \texttt{npm test} in \texttt{packages/\allowbreak{}contracts}; twelve
+  suites over the shared contracts & All tests pass & 123 of 123 pass (30
+  November, commit \texttt{acb7268}) & Command output \\
 TC-10 & Key extraction: PR titles, branch names and commit messages with and
   without keys, including \texttt{feature/\allowbreak{}UNI-123-login},
   \texttt{[UNI-7]}, \texttt{uni-123}, \texttt{XUNI-1}, \texttt{UNI-0123},
   \texttt{UTF-8}, \texttt{SHA-256} & Real keys found once each with where they
-  occurred; lookalikes rejected & 6 of 6 pass; \texttt{UTF-8}, \texttt{SHA-256}
+  occurred; lookalikes rejected & 7 of 7 pass; \texttt{UTF-8}, \texttt{SHA-256}
   and \texttt{ISO-8601} are accepted without the project allow-list and
   rejected with it &
-  \texttt{apps/\allowbreak{}worker/\allowbreak{}test/\allowbreak{}extract-keys.\allowbreak{}test.\allowbreak{}ts} \\
+  \texttt{packages/\allowbreak{}contracts/\allowbreak{}test/\allowbreak{}jira-keys.\allowbreak{}test.\allowbreak{}ts} \\
 TC-11 & Normal case: PR whose title, branch and commit name an ingested ticket
   (\texttt{UNI-123}) & One \texttt{TRACKS} edge, \texttt{observed},
   confidence 1.0, resolver \texttt{explicit-\allowbreak{}reference}, state \texttt{active}
@@ -240,10 +242,11 @@ TC-22 & Hand-off from analyser to packet: real analyser output placed in a
 \section{Test Results}
 \label{sec:test-results}
 
-\paragraph{Front end.} The typecheck and lint were re-run on 11 October on the
-current code, after the mock data was removed and the reviewer screens were
-wired to the database, and both pass. The production build also succeeds: 23 routes, 18 pre-rendered and 5 server-rendered, the conflict and link screens among the latter because they now read from Supabase instead of committed mock files. The \texttt{url.parse()}
-deprecation warning recorded earlier as D-05 did not appear in this run.
+\paragraph{Front end.} The typecheck, lint and production build pass on
+30 November. The build emits 24 page routes, 5 static and 19 server-rendered, and
+11 route handlers; the reviewer screens read from Supabase. The
+\texttt{url.parse()} deprecation warning recorded earlier as D-05 was not
+reproduced on 11 October.
 
 \paragraph{Dataset.} The integrity report committed at
 \texttt{docs/\allowbreak{}dataset/\allowbreak{}08\_\allowbreak{}integrity\_\allowbreak{}report.\allowbreak{}md} records 15 cases checked, 138
@@ -269,23 +272,24 @@ link downgrades the verdict (FR-05), and an unreachable model abstains instead
 of returning a clean result. These tests use the stub model; no real local
 model has been evaluated yet.
 
-\paragraph{Contracts and ingestion.} The shared contracts suite passed 115 of
-115 tests when this paragraph was first written (12 October), and passes 123 of
-123 on 17 November; it includes Haaniah's ingestion engine with a mock vendor: a
-redelivered event changes nothing, out-of-order deliveries converge, a missed
-delivery is reconciled as a system event, and an outage marks checkpoints stale
-(TC-21). The engine has since been connected to live sources
-(Section~\ref{sec:live-integration}).
+\paragraph{Contracts and ingestion.} The shared contracts suite passed 123 of
+123 tests on 30 November; it includes Haaniah's ingestion engine with a mock
+vendor: a redelivered event changes nothing, out-of-order deliveries converge, a
+missed delivery is reconciled as a system event, and an outage marks checkpoints
+stale (TC-21). That engine is in memory. The application has its own ingestion
+path, which has been run against live sources
+(Section~\ref{sec:live-integration}) and whose staleness handling is covered by
+web tests.
 
-\paragraph{Linking.} The 16 linking tests pass against the same migrations as
-the hosted Supabase project, covering the normal, no-key, unknown-key and
-duplicate-delivery cases used in the demonstration (TC-10 to TC-15). An earlier
+\paragraph{Linking.} The linking tests run against the project's migrations and
+cover the normal, no-key, unknown-key and duplicate-delivery cases (TC-10 to
+TC-15). An earlier
 version of the linker named an index condition that did not match migration
 00010, and these tests caught it. With migration 00015 applied to the hosted
-project, \texttt{npm run demo:\allowbreak{}linking -- -{}-live} played the same
-five events through \texttt{supabase-js} on 11 October and produced the same
-outcomes as the local run. No real GitHub webhook has been fed through it yet
-(D-09).
+project, a demonstration script (since removed) played the same five events
+through \texttt{supabase-js} on 11 October and produced the same outcomes as the
+local run. No committed evidence shows a real GitHub pull request passing through
+the linker (D-09).
 
 \paragraph{Change analyser.} On the 15 pilot cases the analyser reported every
 changed file (29/29) and every changed test (14/14), found every changed named
@@ -525,41 +529,32 @@ precision on the labelled oracle sample) are a later and stricter step.
 \hline\endfirsthead
 \hline\textbf{Group} & \textbf{Requirements} & \textbf{Evidence and limit} \\
 \hline\endhead
-Demonstrated by component tests, on the real schema or real repositories
-  & FR-04 (explicit ticket keys), FR-06, FR-25
-  & Linker against the project's migrations and live on Supabase (TC-10 to
-    TC-15); analyser on the 15 pilot cases and on test repositories, symbol
-    cards with every FR-25 field (TC-17 to TC-19). Design URLs and manual links
-    (rest of FR-04) are not implemented; Python is tested on synthetic
-    repositories only. \\
-Demonstrated end to end with a stub model
-  & FR-05, FR-08, FR-09, FR-10, FR-16 (downgrade half), FR-28 (threshold
-    check)
-  & Packet assembly is deterministic and budgeted; the loop is bounded and logs
-    each pass; the gate rejects fabricated citations (T10), ineligible links
-    and stale sources (TC-20), and holds a verdict resting on a link below
-    the workspace's confidence band. No real model has been run. \\
-Demonstrated in the ingestion engine with a mock vendor
-  & FR-02, FR-16 (marking half)
-  & Redelivery, out-of-order delivery, reconciliation of a missed delivery and
-    stale checkpoints (TC-21), plus duplicate PR events in the linker. These
-    cases do not use live sources; one manual live reconciliation of a Jira
-    edit is recorded in Section~\ref{sec:live-integration}. \\
-Implemented, not yet covered by automated tests
-  & FR-11 (presentation), FR-17, FR-18
-  & The reviewer screens read findings, links and verification passes from the
-    database, and link confirm/reject and finding transitions are wired with
-    an audit record. No automated front-end tests yet (D-04). \\
-Records exist, behaviour not yet implemented
-  & FR-12, FR-19
-  & Rules 1--3 are versioned, schema-validated records seeded into the database;
-    evaluating them against events, and editing them, is not implemented. \\
-Not yet implemented
-  & FR-01, FR-03, FR-07, FR-13 to FR-15, FR-20 to FR-24, FR-26, FR-27, FR-29,
-    rest of FR-28
-  & Live webhook adapters, the snapshot store, criterion splitting, incremental
-    re-evaluation, routing, anchors and re-anchoring, documentation scoring,
-    automatic link confirmation and the remaining configuration work. \\
+Acceptance check passes in tests
+  & FR-08, FR-10
+  & Packets are byte-identical for identical inputs with omissions listed; the
+    gate rejects fabricated citations (T10). Stub model only. \\
+Partly implemented: linking and analysis
+  & FR-04, FR-06, FR-25
+  & Explicit keys, design URLs and manual links (TC-10 to TC-15 and web tests);
+    analyser on the pilot cases (TC-17 to TC-19). Link precision and
+    whole-repository indexing are outstanding. \\
+Partly implemented: ingestion and reliability
+  & FR-01 to FR-03, FR-07, FR-15, FR-16
+  & Three adapters, reconciliation, snapshots, criterion nodes and stale marking
+    are tested against in-memory and embedded databases; the live runs are
+    manual (Section~\ref{sec:live-integration}). \\
+Partly implemented: verification, rules and routing
+  & FR-05, FR-09, FR-11 to FR-14, FR-28
+  & Bounded loop, Rule~2 only, in-application routing, gate thresholds. No Slack
+    delivery and no real model run. \\
+Partly implemented: reviewer actions and records
+  & FR-17 to FR-22
+  & Stored findings, audited transitions, versioned rule edits, disputes, audit
+    export and requirement nodes; each lacks part of its acceptance check. \\
+Not implemented
+  & FR-23, FR-24, FR-26, FR-27, FR-29
+  & Re-anchoring, policy P4, comment checks, documentation scoring and
+    state-map proposal; all FYP-2 scope. \\
 Data-side validation complete for the pilot
   & Dataset protocol (panel requirement)
   & Integrity checks pass on all 15 cases; blind double annotation
@@ -568,9 +563,10 @@ Data-side validation complete for the pilot
     audit pending. \\
 \hline\end{longtable}
 
-No requirement from Chapter~4 is declared \emph{met} in this report: the
-groups above record what the code and tests demonstrate today, and the formal
-acceptance checks are run in FYP-II against live sources.
+No requirement from Chapter~4 is declared \emph{accepted} in this report:
+acceptance needs the check to pass on a frozen evaluation commit, and none has
+been frozen. The groups above record what the code and tests demonstrate on
+30 November.
 
 % ---------------------------------------------------------------------------
 \section{Edge and Failure Cases}
@@ -596,9 +592,10 @@ taken, not a fix that has been applied.
 
 \paragraph{Executable demo cases: deterministic linking.}
 The linking demonstration (\texttt{npm run demo:\allowbreak{}linking} in
-\texttt{apps/\allowbreak{}worker}) plays five pull-request events through the real
-linker against the project's schema and prints each outcome and the resulting
-\texttt{edges} table. Each case is also an automated test (TC-11 to TC-15):
+\texttt{apps/\allowbreak{}worker}, since removed) played five pull-request events
+through the real linker against the project's schema and printed each outcome
+and the resulting \texttt{edges} table. Each case remains an automated test
+(TC-11 to TC-15):
 \begin{itemize}
   \item \emph{Normal.} \texttt{UNI-123} in the title, branch and a commit: one
         \texttt{TRACKS} edge. The three places are recorded as provenance.
@@ -660,15 +657,16 @@ D-01 & \texttt{unify\_poc} test module cannot be collected: package layout and
   repository walkthrough) & Abdullah & Restore the modules from git history and
   make the suite pass, or delete the orphan before the evaluation tag. \\
 D-02 & No CI: typecheck, lint, build and dataset checks run only when someone
-  runs them. & Medium & Abdullah & Add a workflow running the three front-end
-  commands and the integrity script on every pull request; require one other
-  member's review. \\
+  runs them. & Medium & Abdullah & \textbf{Partly closed 13 Oct:} a pull-request
+  workflow runs typechecks, lint and tests. Remaining: the build, the integrity
+  script and required review. \\
 D-03 & Agreement measurement blocked: annotator A's sheet had no verdicts. &
   Medium (blocked a panel requirement) & Abdullah & \textbf{Closed 9 Oct:}
   annotation completed; $\kappa = 0.90$; adjudicated. \\
 D-04 & No automated tests in \texttt{apps/web}; correctness rests on types, lint
-  and the build. & Medium & Abdullah & Add component tests for the criterion
-  result and resolution dock first, then the link-eligibility rules. \\
+  and the build. & Medium & Abdullah & \textbf{Partly closed:} a web suite added
+  from 14 Oct covers library, action and integration code. Remaining: component
+  tests for the criterion result and resolution dock. \\
 D-05 & Advisory: Node emitted a \texttt{url.parse()} deprecation warning during
   build and lint, originating in framework dependencies. & Low & Abdullah &
   \textbf{Not reproduced 11 Oct} on the current dependencies; keep watching. \\
@@ -687,11 +685,11 @@ D-08 & External review pilot inconclusive ($\alpha = 0.64$ against a gate of
 D-09 & No real GitHub webhook has been fed through the linker; on the
   hosted database it has only been exercised by the scripted demo events. &
   Medium & Mishal & \textbf{Partly closed 11 Oct:} 00015 applied on Supabase
-  and the live demo run produced the expected outcomes. Remaining: add the
-  webhook endpoint and repeat TC-11 to TC-15 with real pull requests. \\
+  and the live demo run produced the expected outcomes; the webhook endpoint
+  now exists. Remaining: repeat TC-11 to TC-15 with real pull requests. \\
 D-10 & The contracts typecheck reports 6 errors in
   \texttt{rule-\allowbreak{}meta.\allowbreak{}test.\allowbreak{}ts} (the tests themselves pass). &
-  Low & Abdullah & Fix the possibly-undefined accesses in the test file. \\
+  Low & Abdullah & \textbf{Closed:} the typecheck passes on 30 Nov. \\
 D-11 & The packet builder walks two hops from a criterion, which reaches a pull
   request and its commit but not the analyser's \texttt{CodeSymbol} and
   \texttt{TestCase} nodes one hop further. & Medium & Abdullah, Mishal &
@@ -699,9 +697,9 @@ D-11 & The packet builder walks two hops from a criterion, which reaches a pull
   fixture links the pull request to its symbol and the criterion to its test. \\
 \hline\end{longtable}
 
-Three of the eleven defects (D-03, D-07, D-11) are closed, D-05 was not
-reproduced and D-09 is partly closed; the rest remain open with owners.
-Every open defect can be reproduced from the commands above.
+Four of the eleven defects (D-03, D-07, D-10, D-11) are closed, D-02, D-04 and
+D-09 are partly closed, D-05 was not reproduced, and D-01, D-06 and D-08 remain
+open with owners.
 
 % ---------------------------------------------------------------------------
 \section{Current Validation Status}
@@ -715,25 +713,26 @@ Every open defect can be reproduced from the commands above.
 \hline\textbf{Area} & \textbf{Current evidence} & \textbf{Limitation} &
   \textbf{Next validation action} \\
 \hline\endhead
-Functional correctness & Typecheck and lint pass on the current web code;
-  contracts 123, worker 114 and web 98, 335 passing with no failures (17
-  November 2026, commit \texttt{30a75e7}); the
-  analyser matches the pilot cases (TC-17); the linker ran live on Supabase.
+Functional correctness & Typechecks, web lint and web build pass; contracts 123,
+  worker 120 and web 209, 452 passing with no failures (30 November 2026, commit
+  \texttt{acb7268}); the analyser matches the pilot cases (TC-17); the linker ran
+  live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;
-    Rules 1 and 3 are records with no evaluator.
-  & Front-end tests (D-04); webhook and adapters (D-09); scenario matrix
+    Rules 1 and 3 are records with no evaluator; the 30 November changes have
+    not run against the live project.
+  & Component tests (D-04); real pull requests (D-09); scenario matrix
     T1--T11 against live sources \\
 Performance / resource use & Analyser: median 0.3\,s, max 4\,s per pilot
   case, against a 60\,s target (NFR-07).
   & Model inference is not measured yet.
-  & Run the local-inference spike (Chapter~3) and record latency, memory and
-    quantisation \\
+  & Measure latency, memory and quantisation on the recorded hardware
+    (Section~\ref{sec:ch6-model-runtime}) \\
 Model / algorithm quality & The gate and loop behave as specified with a
   deterministic stub model, including T10.
   & No real model has been evaluated, so no verdict accuracy is reported.
-  & Selection protocol first, then per-class verdict metrics on the frozen gold
-    set \\
+  & Repeat agreement (hard gate 2), then per-class verdict metrics on the frozen
+    gold set \\
 Evaluation data & 138 integrity checks pass on 15 cases from 3 repositories;
   annotation manual and dataset card written.
   & Blind double annotation done ($\kappa = 0.90$) and adjudicated; external
@@ -754,18 +753,18 @@ Security / privacy & No external requests at run time: fonts are downloaded
   request, in a throwaway checkout.
   & The claims that matter most (read-only scopes, token handling, egress
     inspection) belong to the adapters, which are now connected but not yet
-    reviewed for these claims. At-rest encryption of tokens is turned off for
-    now and is planned to be restored; until then the suite asserts the
-    pass-through, which is a smaller claim.
+    reviewed for these claims. At-rest encryption of tokens is turned off during
+    testing and is planned for early December 2026; until then the suite asserts
+    the pass-through, which is a smaller claim.
   & Egress-inspection test and credential handling review of the connected
     adapters \\
 \hline\end{longtable}
 
-The summary position is this: the components built in this iteration (the
-verification pipeline and gate, the linker, the change analyser and the
-ingestion engine) are each covered by automated tests, and the linker and
-analyser have been checked against the real database and real repositories.
-What is not yet measured is the system against live sources and a real model;
+The summary position is this: the verification pipeline and gate, the linker, the
+change analyser, ingestion and routing are each covered by automated tests, and
+the linker and analyser have been checked against the real database and real
+repositories. What is not yet measured is the system against live sources and a
+real model;
 those remain acceptance criteria rather than results. Chapter~10 sequences the
 work that turns the right-hand columns of the table above into the left-hand
 ones.

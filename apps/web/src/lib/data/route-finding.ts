@@ -58,6 +58,29 @@ async function neighbourhood(db: SupabaseClient, nodeId: string, hops: number): 
   return { seen, nodeEdges };
 }
 
+interface QueuedNotification {
+  finding_id: string;
+  recipient_id: string;
+  channel: NotificationChannel;
+  delivery_status: "pending";
+}
+
+/**
+ * Insert the batch. If a concurrent attempt already queued one of the rows
+ * (23505 on the live-identity index, 00045), insert one at a time so the others
+ * still land. Not an upsert: the index is partial, and PostgREST cannot send
+ * the predicate ON CONFLICT would need to match it.
+ */
+async function queueNotifications(db: SupabaseClient, rows: QueuedNotification[]): Promise<void> {
+  const batch = await db.from("notifications").insert(rows);
+  if (!batch.error) return;
+  if (batch.error.code !== "23505") fail("queue notifications", batch.error);
+  for (const row of rows) {
+    const { error } = await db.from("notifications").insert(row);
+    if (error && error.code !== "23505") fail("queue notifications", error);
+  }
+}
+
 /**
  * Resolve and record the routing of one finding (FR-14): load only the
  * neighbourhood the hop bound allows, resolve the notify set, then either queue
@@ -122,19 +145,20 @@ export async function routeFinding(
     return resolution;
   }
 
-  const { error } = await db.from("notifications").insert(
-    resolution.recipients.flatMap((recipient) =>
-      recipient.channels.map((channel) => ({ finding_id: findingId, recipient_id: recipient.userId, channel, delivery_status: "pending" })),
-    ),
-  );
-  if (error) fail("queue notifications", error);
+  await queueNotifications(db, resolution.recipients.flatMap((recipient) =>
+    recipient.channels.map((channel) => ({ finding_id: findingId, recipient_id: recipient.userId, channel, delivery_status: "pending" as const })),
+  ));
   // The finding found its recipients: the earlier unroutable record no longer describes it.
   const cleared = await db.from("routing_outcomes").delete().eq("finding_id", findingId);
   if (cleared.error) fail("clear the unroutable outcome", cleared.error);
   return resolution;
 }
 
-/** Route a finding and, when it reaches someone, make its in-app notifications available. */
+/**
+ * Route a finding and make its pending in-app notifications available. A `null`
+ * result means "no new routing decision", not "nothing was delivered": rows an
+ * earlier call queued and never delivered are sent here.
+ */
 export async function routeAndDeliver(
   db: SupabaseClient,
   findingId: string,
@@ -142,7 +166,7 @@ export async function routeAndDeliver(
   options: { retry?: boolean } = {},
 ): Promise<NotifyResolution | null> {
   const resolution = await routeFinding(db, findingId, rule, options);
-  if (resolution?.outcome === "routed") await deliverInApp(db, findingId);
+  await deliverInApp(db, findingId);
   return resolution;
 }
 

@@ -10,8 +10,10 @@
 Iteration~1 set out to establish the foundations on which every later component
 depends and to retire the two external unknowns that could still change the
 architecture (Chapter~3): vendor access to the three source systems, and local
-inference on the team's hardware. The first is closed; the second remains open
-(Section~\ref{sec:ch6-outcome}). Three members each owned one part of that
+inference on the team's hardware. The first is closed. The second was still open
+when the iteration ended (Section~\ref{sec:ch6-outcome}); the model and hardware
+were recorded afterwards (Section~\ref{sec:ch6-model-runtime}), and latency and
+memory use remain unmeasured. Three members each owned one part of that
 objective, and each part has something its owner alone defends.
 
 \section{Selected Use Cases and Features}
@@ -22,7 +24,9 @@ function level (FR-06, FR-25), owned by Mishal; source ingestion with
 idempotency, ordering and reconciliation (FR-01, FR-02, FR-16) and deterministic
 rules held as versioned records (FR-12), owned by Haaniah; and the verification
 pipeline with the provenance gate and the reviewer surface (FR-10, FR-11,
-FR-17, FR-18), owned by Abdullah. Requirement numbering follows Chapter~4.
+FR-17, FR-18), owned by Abdullah. Requirement numbering follows Chapter~4. Test
+counts in the module sections are those recorded on the dates stated; current
+counts are in Chapter~8.
 
 \section{Design}
 
@@ -59,7 +63,8 @@ way is stored as \texttt{TRACKS}, \texttt{source\_class = observed},
 confidence 1.0, resolver \texttt{explicit-reference}, which makes it eligible
 to support a decisive finding under FR-05.
 
-\paragraph{Finding the keys.} \texttt{extract-keys.ts} is a pure function with
+\paragraph{Finding the keys.} Key extraction
+(\texttt{packages/\allowbreak{}contracts/\allowbreak{}src/\allowbreak{}jira-keys.ts}) is a pure function with
 no database access. Its pattern is:
 {\small
 \begin{verbatim}
@@ -210,8 +215,9 @@ ingested) is reported as skipped, never invented.
 \subsubsection{Demonstration evidence}
 
 \paragraph{Linking, live.} With migration 00015 applied to the hosted Supabase
-project, \texttt{npm run demo:\allowbreak{}linking -- -{}-live} plays five
-pull-request events through the real function. Output on 11 October:
+project, \texttt{npm run demo:\allowbreak{}linking -- -{}-live} played five
+pull-request events through the real function. The script was removed later with
+the demonstration tooling (commit \texttt{50af6e1}). Output on 11 October:
 {\small
 \begin{verbatim}
 1. Key in title, branch and commit -> UNI-123: linked
@@ -253,22 +259,22 @@ the repository's own regression test run for P01, both changed lines (one in
 \texttt{clearErrors}, one in \texttt{setError}) were executed by the test,
 which is the coverage line on the card above.
 
-\paragraph{Tests.} 16 tests cover the linker against an in-process Postgres
+\paragraph{Tests.} On 11 October, 16 tests covered the linker against an in-process Postgres
 loaded with the real migrations, including a failure injected after the event
 insert (nothing is kept) and a check that the anonymous and authenticated
-roles cannot call the function. 20 tests cover the analyser: 18 on small
+roles cannot call the function. 20 tests covered the analyser: 18 on small
 throwaway git repositories (nested symbols, added and deleted symbols,
 callers, tests, dynamic sites, Python, coverage, publishing) and 2 that run its
 real output through Abdullah's production evidence provider and packet
 builder. With the pull request known, the analyser links the pull request to
 every changed symbol and test file (\texttt{IMPLEMENTS}), and those links are
 what bring symbol cards and tests into a packet; without them only the diff
-hunks arrive. The worker suite passes 76 of 76.
+hunks arrive. The worker suite passed 76 of 76 on that date.
 
 \subsubsection{Limitations}
 \begin{itemize}
-  \item No GitHub webhook endpoint yet: the linker has run on the hosted
-        database only with scripted demo events.
+  \item A GitHub webhook endpoint now exists, but no committed evidence shows a
+        real pull request passing through the linker (D-09).
   \item JSON and other configuration files are not parsed into symbols (the
         P06-S3 miss).
   \item Only relative imports are resolved when deciding callers and
@@ -310,10 +316,10 @@ best-effort basis, and occasionally do not deliver them at all.
 
 \subsubsection{The normalised event envelope}
 
-Every adapter produces the same record, defined once in
-\texttt{packages/\allowbreak{}contracts} so that the database, the tests, the
-diagrams and this chapter cannot drift apart. Four of its fields carry the
-reliability guarantees and are worth stating individually.
+Every adapter produces the same record. Its schema is defined in
+\texttt{packages/\allowbreak{}contracts}; the web adapters produce a TypeScript type
+that mirrors it. Four of its fields carry the reliability guarantees and are
+worth stating individually.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.64\textwidth}}
 \caption{Envelope fields that the reliability layer depends on.}\label{tab:envelope-fields}\\
@@ -341,16 +347,17 @@ after the source record changes.
 \subsubsection{Source adapters}
 
 \paragraph{One interface, three implementations.} Each adapter exposes
-\texttt{verify}, \texttt{normalise} and \texttt{poll}. The interface is defined
+\texttt{verify} and \texttt{normalise}; polling and reconciliation are separate
+modules. The interface is defined
 by the \emph{role} a source plays --- design intent, work item, change --- not
 by the product that currently fills it, so adding a fourth source is one
 adapter written against the existing contract and changes no layer above it.
 
 \paragraph{\texttt{normalise} is a pure function.} It takes a payload and
 returns envelopes. No database, no clock, no environment. This is a deliberate
-seam rather than a style preference: it is what lets the same function be
-driven by a live webhook and by a recorded payload from the replay harness, so
-the harness tests the production code path rather than a parallel one. It also
+seam rather than a style preference: it is what would let the same function be
+driven by a live webhook and by a recorded payload, so that a replay tests the
+production code path rather than a parallel one. It also
 means a payload that maps to nothing returns an empty list rather than throwing,
 because the vendor must still receive a success response or it will retry.
 
@@ -362,8 +369,9 @@ Both digests are computed over the \emph{raw} bytes of the body: a payload that
 has been parsed into an object and re-serialised produces a different digest
 even though it represents the same data, and the failure is silent --- the
 signature simply does not match, with nothing in the payload to indicate why.
-Verification therefore runs on the raw buffer before any parsing, in all three
-adapters.
+Verification of those two therefore runs on the raw buffer before any parsing.
+Figma instead carries a passcode inside the body, which is read from the buffer
+and compared in constant time before normalisation.
 The implementation consequence is that signature verification is a separate
 boundary from parsing: malformed JSON cannot be treated as an authenticated
 event, and a re-serialized object cannot be substituted for the signed bytes.
@@ -420,9 +428,9 @@ persisting would produce findings that cite evidence the system never stored.
 \paragraph{Three different outcomes that all mean ``nothing happened''.} A
 rejected event failed verification and was never trusted. A discarded event was
 already applied once. An ignored event was superseded by a newer version. These
-are counted separately rather than collapsed, because collapsing them would
-hide a real failure --- a rising rejection rate means a secret has rotated,
-while a rising duplicate rate is normal vendor behaviour.
+are kept distinct rather than collapsed, because collapsing them would hide a
+real failure --- a rising rejection rate means a secret has rotated, while a
+rising duplicate rate is normal vendor behaviour. No rates are collected yet.
 
 \paragraph{Stale sources (FR-16).} When a source cannot be reached beyond a
 configured threshold, its connected resources are marked
@@ -432,13 +440,30 @@ reviewer is told the system cannot establish current state. The alternative ---
 serving an old verdict as though it were current --- is the failure this
 project exists to prevent, so it is not available even as a fallback.
 
+\paragraph{What the application does (30~November 2026).} The paragraph above is
+the design; the application implements part of it. A failed Figma poll, or a
+failed GitHub or Jira reconciliation, marks the checkpoint of that repository,
+project or file as stale, with the reason and time, and the next successful pass
+over it clears the flag. A Jira failure that cannot be attributed to a project,
+such as a failed search, marks nothing. While any source in a workspace is
+stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
+There is no time threshold, findings already published are not downgraded, and
+the Rule~2 evaluator does not consult freshness. Before this change nothing in
+the application ever set the flag, so no ingestion failure had ever led to a
+\texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
+only in tests that supplied the stale state directly. The new behaviour is
+covered by automated tests against an in-memory database; it needs database
+migration \texttt{00044} and has not been run against the live project.
+
 \paragraph{Vendor delivery semantics differ, and the design accounts for it.}
 Jira's delivery is documented as best-effort: roughly five retries with
 exponential back-off over about thirty minutes, after which the event is lost,
 with no dead-letter queue. Its connection and response timeouts are fixed at
-five and twenty seconds, which is why the receiver persists and enqueues rather
-than doing any analysis inside the request. Ordering is not guaranteed under
-concurrency. Each of these is a reason the reconciliation path is not optional:
+five and twenty seconds, which is why the design has the receiver persist and
+enqueue. The current webhook route persists the delivery first and then runs
+linking and Rule~2 inside the request; only model verification is queued.
+Ordering is not guaranteed under concurrency. Each of these is a reason the
+reconciliation path is not optional:
 webhooks are treated as an optimisation over polling, never as the mechanism of
 record.
 
@@ -458,40 +483,23 @@ has mapped as an acceptable post-merge state. Without guards both rules would
 be technically correct and practically useless, because the finding that is
 always raised is the finding that is always dismissed.
 
-\subsubsection{The replay harness, kept permanently}
+\subsubsection{The replay harness}
 
-The mock vendor is not scaffolding awaiting removal. It is the conformance
-harness every adapter passes before it is given live credentials, and it is
-retained for a reason that does not expire: duplicate delivery, out-of-order
-arrival, an undelivered webhook and a prolonged outage cannot be produced on
-demand against a live service. The scenarios behind every reliability claim in
-this project are only testable through replay.
-
-It runs in two modes. In \emph{envelope} mode it emits envelopes directly into
-the reliability layer, which tests that layer in isolation and is how a new
-integration is exercised before its adapter exists. In \emph{payload} mode it
-replays recorded vendor payloads through the real \texttt{normalise}, which
-tests normalisation and reliability together on the production code path. Which
-driver feeds the pipeline is an environment setting; no adapter contains a
-branch on whether it is being tested.
+A mock vendor is kept because duplicate delivery, out-of-order arrival, an
+undelivered webhook and a prolonged outage cannot be produced on demand against
+a live service. What exists is an in-memory vendor double and ingestion engine
+in \texttt{packages/\allowbreak{}contracts/\allowbreak{}src/\allowbreak{}ingestion.ts}. The harness the
+design calls for --- one mode emitting envelopes into the reliability layer, and
+one replaying recorded vendor payloads through the real \texttt{normalise} ---
+has not been built.
 
 \subsubsection{Demonstration evidence}
 
-\paragraph{Reliability scenarios.} The controlled scenarios are implemented in
-the ingestion contract tests and replay harness. A fresh execution output was
-not committed at the reporting date, so this report does not claim a numeric
-pass count. The required observations are duplicate no-op, out-of-order final
-state convergence, reconciliation closure of a missing webhook, and
-\texttt{SOURCE\_STALE} followed by recovery.
-{\small
-\begin{verbatim}
-execution pending at reporting date; expected:
-duplicate -> no-op
-out-of-order -> final state unchanged
-missing webhook -> gap closed by reconciliation
-outage -> SOURCE_STALE then recovery
-\end{verbatim}
-}
+\paragraph{Reliability scenarios.} Four controlled scenarios pass (4 of 4,
+30~November): duplicate no-op, out-of-order final-state convergence,
+reconciliation of a missing webhook, and \texttt{SOURCE\_STALE} followed by
+recovery. They run against the in-memory engine, not the application's ingestion
+path.
 
 \paragraph{Live ingestion.} The three-provider OAuth and webhook routes are
 implemented in commit \texttt{c95df34}, with raw-body verification and
@@ -502,10 +510,10 @@ gap has since been narrowed: GitHub was exercised live on 12~October, Figma on
 13~November and Jira on 16~November, and a Jira and Figma graph outcome was
 captured on 27~November (Chapter~8, Section~\ref{sec:live-integration}).
 
-\paragraph{Rules firing on live data.} Rules~1--3 are implemented as versioned
-records in \texttt{048ceaa}. Their deterministic replay path is available, but
-the repository does not contain evidence of a rule firing against a live
-external vendor event. Live firing remains an integration-test gate.
+\paragraph{Rules firing on live data.} Rules~1--3 are versioned records
+(\texttt{048ceaa}); only Rule~2 has an evaluator. The repository does not
+contain evidence of a rule firing against a live external vendor event, which
+remains an integration-test gate.
 
 \paragraph{Tests.} The four reliability properties this design rests on are
 covered and passing, in
@@ -514,11 +522,11 @@ covered and passing, in
 deduplicates without changing state; out-of-order delivery converges to the
 same final state; a missed delivery is reconciled as a system event; and source
 checkpoints go stale after an outage and clear on recovery. That file is part
-of the contracts suite, which passes 115/115 on the evaluation commit
-(\S\ref{sec:ch6-repro}). What is tested there is the ingestion engine, not the
-HTTP layer: the adapters' signature verification and provider-specific payload
-handling are tested automatically only against fixtures, and the live-provider
-runs are manual, as in the limitation below.
+of the contracts suite, which passed 123 of 123 on 30~November. What is tested
+there is the ingestion engine, not the HTTP layer: the adapters' signature
+verification and provider-specific payload handling are tested automatically
+only against fixtures, and the live-provider runs are manual, as in the
+limitation below.
 
 \subsubsection{Limitations}
 \begin{itemize}
@@ -581,10 +589,9 @@ than being an isolated demonstration. The principal artefacts are
 \texttt{packages/contracts/src/gate.ts}. The corresponding database boundary
 is represented by migrations \texttt{00013\_verification\_queue.sql} and
 \texttt{00014\_verification\_vocab.sql}. The reviewer surface is connected to
-the conflict-detail components in the web application; a decisive,
-well-cited supported verdict is retained as evidence without creating an
-unnecessary queue item, while contradictions, partial results, abstentions
-and gate failures create review findings.
+the conflict-detail components in the web application; every published verdict,
+a supported one included, creates a finding, and severity carries the
+difference.
 
 \subsubsection{Technical implementation details}
 
@@ -635,9 +642,8 @@ why a result passed, was downgraded, or was rejected.
 \paragraph{Persistence and reviewer findings.}
 The persistence layer inserts the packet, pass records and gated verdict as
 append-only records. Re-verification creates a new packet/verdict pair rather
-than overwriting the evidence behind an earlier decision. The finding helper
-creates a review item when the verdict is not a clean supported result or
-when the verdict explicitly requires review. A newer live finding supersedes
+than overwriting the evidence behind an earlier decision. Each published
+verdict creates a finding. A newer live finding supersedes
 an older live finding for the same criterion, while a human-closed finding is
 not silently reopened.
 
@@ -677,7 +683,7 @@ claiming that a live hosted model is part of this iteration.
 Abdullah also produced five architecture diagrams covering the layered
 architecture, component relationships, data flow, verifier loop and autonomy
 ladder. They are stored under
-\texttt{docs/FYP1 Mid Report LaTeX/diagrams/} and were wired into Chapter~5.
+\texttt{docs/F26 FYP1 Mid Report LaTeX/diagrams/} and were wired into Chapter~5.
 The consolidated diagram build system renders the project diagrams from one
 directory, making the architecture artefacts reproducible alongside the
 implementation.
@@ -690,7 +696,8 @@ at the time of preparation. The focused end-to-end gate scenarios in
 \texttt{apps/worker/test/e2e-gate.test.ts} exercise:
 
 \begin{itemize}
-  \item a well-cited supported change, which passes without a reviewer finding;
+  \item a well-cited supported change, which passes and still appears in the
+        reviewer queue;
   \item fabricated citations, which are removed and downgraded;
   \item a decisive answer with no citations, which hard gate 1 rejects;
   \item stale and unknown freshness states;
@@ -732,12 +739,12 @@ case tests, and prepare the evaluation demonstration.
 Completed in Iteration~1, each with its evidence in the module section above:
 deterministic pull-request to issue linking and the change analyser (Mishal);
 the normalised event envelope, source adapters, the three reliability mechanisms,
-versioned rule records and the permanent replay harness (Haaniah); and the
+versioned rule records and the mock vendor in the contract tests (Haaniah); and the
 context packet, bounded verifier loop, provenance gate and reviewer surface
 (Abdullah). What the iteration did not deliver is recorded as a variance in
 Chapter~3: ingestion, linking and the local-inference spike were not complete at
-its close, and were finished in the work described in
-Section~\ref{sec:ch6-iter2}.
+its close. Ingestion and linking were extended in the work described in
+Section~\ref{sec:ch6-iter2}; the spike has still produced no measurements.
 
 \section{Technical Implementation Details}
 
@@ -762,7 +769,9 @@ rationale for each, and the alternatives rejected, are in Chapter~5.
 TypeScript throughout; a Next.js web application; a background worker; Zod-backed
 shared contracts; Supabase (PostgreSQL) with migrations as the only schema
 authority; Vitest for tests; GitHub Actions for continuous integration. The
-model boundary is a typed client interface exercised by a deterministic stub.
+model boundary is a typed client interface: the verifier tests drive it with a
+deterministic stub, and the worker's configured provider is a local Ollama
+client (Section~\ref{sec:ch6-model-runtime}).
 Section~\ref{sec:impl-verification} gives the details for the verification
 modules.
 
@@ -777,9 +786,10 @@ Chapter~8 and Section~\ref{sec:ch6-iter2}.
 \label{sec:ch6-outcome}
 
 The Iteration~1 objective was achieved for the deterministic foundation and
-source access; the local-inference hardware question remains unresolved. The
-module-level outcomes and their limitations are stated at the end of each module
-section.
+source access; the local-inference hardware question was unresolved when the
+iteration ended, and Section~\ref{sec:ch6-model-runtime} records what was
+settled afterwards. The module-level outcomes and their limitations are stated
+at the end of each module section.
 
 \paragraph{Known limitation: Rule~2 has no grace period.} Rule~2 is evaluated
 with a grace period of zero hours (\texttt{RULE\_2\_GRACE\_HOURS = 0} in the
@@ -798,11 +808,13 @@ The three modules above can be brought up and re-run from a clean machine.
 Everything below was taken from the repository at the evaluation commit
 \texttt{ce0ae2c} (12 October 2026); where a step could not be executed in the
 reporting environment it is marked as such rather than described as done.
+Commands, configuration and migrations below were updated on 30~November.
 
 \subsection{Prerequisites}
 
 \begin{itemize}
-\item \textbf{Node.js 20 or later (LTS) with npm.} The repository is a single
+\item \textbf{Node.js 24 with npm}, the version the CI workflow and setup script
+  use. The repository is a single
   npm workspace root: \texttt{packages/contracts}, \texttt{apps/worker} and
   \texttt{apps/web} are the three workspaces listed in the root
   \texttt{package.json}.
@@ -816,8 +828,8 @@ reporting environment it is marked as such rather than described as done.
   TypeScript build.
 \end{itemize}
 
-No global tooling is required beyond these. There is no CI pipeline in the
-repository yet (defect D-02), so the commands below are the whole procedure.
+No global tooling is required beyond these. A CI workflow added on 13~October
+runs the typechecks, web lint and tests on pull requests.
 
 \subsection{Install}
 
@@ -836,8 +848,9 @@ contract change never needs a manual rebuild step.
 
 \subsection{Configuration}
 
-The worker and the web app read their configuration from \texttt{.env} files
-at the workspace root. The variable names, and what each one is for:
+The worker and the web app read their configuration from \texttt{.env} files in
+\texttt{apps/worker} and \texttt{apps/web}. The main variable names, and what
+each one is for:
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
 \toprule
@@ -847,7 +860,7 @@ at the workspace root. The variable names, and what each one is for:
 \texttt{SUPABASE\_URL} & Worker: REST endpoint of the evidence store \\
 \texttt{SUPABASE\_SERVICE\_ROLE\_KEY} & Worker: the only key permitted to
   write to the graph, per NFR-09 \\
-\texttt{SUPABASE\_SECRET\_KEY} & Worker: server-side management operations \\
+\texttt{SUPABASE\_SECRET\_KEY} & Web app and poll loop: server-side key \\
 \texttt{NEXT\_PUBLIC\_SUPABASE\_URL} & Web app: browser-side client endpoint \\
 \texttt{NEXT\_PUBLIC\_SUPABASE\_ANON\_KEY} & Web app: browser-side key; RLS,
   not the key itself, is the boundary \\
@@ -858,20 +871,19 @@ at the workspace root. The variable names, and what each one is for:
 browser bundle by Next.js and are therefore not secrets. The two worker keys
 are secrets and must never be committed; the repository carries no
 \texttt{.env} file, and the integration credentials for GitHub, Jira and
-Figma are stored encrypted at rest (AES-256-GCM) rather than in configuration
-(\S\ref{sec:ch9-security}).
+Figma are stored in the database rather than in configuration, in plain text for
+now (\S\ref{sec:ch9-security}).
 
 \subsection{Database}
 
 The schema is \texttt{supabase/migrations/} and is the source of truth: apply
-the files in numeric order, \texttt{00001} through \texttt{00016}. They are
-idempotent-by-construction (each creates or alters a named object) and are
-meant to be applied to an empty database.
+the files in numeric order, \texttt{00001} through \texttt{00045}, to an empty
+database; a worker test applies the whole chain.
 
 \begin{verbatim}
 psql "$DATABASE_URL" -f supabase/migrations/00001_enums.sql
 psql "$DATABASE_URL" -f supabase/migrations/00002_tenancy.sql
-# ... through 00016_publish_analysis.sql
+# ... through 00045_notification_identity.sql
 \end{verbatim}
 
 \noindent The ordering matters in three places: \texttt{00003} needs the enum
@@ -893,33 +905,27 @@ All commands run from the repository root.
 \midrule
 \endhead
 \texttt{npm run build:contracts} & Contract package compiles \\
-\texttt{npm run test:contracts} & Contracts suite (115 tests) \\
+\texttt{npm run test:contracts} & Contracts suite (123 tests) \\
 \texttt{npm run typecheck --workspace @unify/worker} & Worker types, including
   tests \\
 \texttt{npm run typecheck --workspace @unify/web} & Web app types \\
 \texttt{npm run lint --workspace @unify/web} & Web app lint \\
 \texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
-  analyser (76 tests) \\
-\texttt{npm run demo:linking --workspace @unify/worker} & Linker against a
-  local database \\
-\texttt{npm run demo:linking --workspace @unify/worker -- --live} & Same five
-  outcomes against the hosted project \\
+  analyser, migrations (120 tests) \\
+\texttt{npm test --workspace @unify/web} & Web suite (209 tests) \\
 \texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
   the 15 pilot cases \\
 \bottomrule
 \end{longtable}
 
-\noindent \texttt{demo:linking} needs no configuration for the local path: it
-creates its own throwaway worktree and database. With \texttt{--live} it reads
-\texttt{SUPABASE\_URL} and \texttt{SUPABASE\_SERVICE\_ROLE\_KEY} and writes to
-the hosted project, so it should be run last and against a disposable
-workspace.
 
 \subsection{Verified output at the evaluation commit}
 
 Every command below was run in full on Node v24.14.1 with npm 9.2.0, against a
-clean install, on the evaluation commit. The table is the observed result, not
-an expectation.
+clean install, on the evaluation commit of 12~October. The table is the observed
+result of that date, not an expectation. On 30~November (commit
+\texttt{acb7268}) the contracts, worker and web suites passed (123, 120 and 209
+tests), as did all three typechecks, the web lint and the web build.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
 \toprule
@@ -963,11 +969,8 @@ a code defect: an incomplete install looks exactly like a broken module.
 
 Three gaps are recorded here rather than left for a reader to discover.
 
-\textbf{D-10 is still open.} The contracts typecheck reports six
-\texttt{Object is possibly 'undefined'} errors in
-\texttt{test/rule-meta.test.ts}. The tests themselves pass, which is why the
-suite is green while the typecheck is not: vitest does not typecheck. The
-fixes are local non-null assertions or guards in the test file.
+\textbf{D-10 is closed.} The six contracts typecheck errors recorded on
+12~October no longer occur: the typecheck passed on 30~November.
 
 \textbf{D-01 is still open.} \texttt{unify\_poc/}, the earlier Python
 proof-of-concept, cannot collect its own tests --- \texttt{ModuleNotFoundError:
@@ -1011,7 +1014,62 @@ recorded here rather than in a chapter of its own for report v2.0.
 \end{itemize}
 
 \paragraph{What was not built.} The Rule~2 evaluator is the only rule
-evaluator; Rules~1 and~3 are defined and seeded but have none. Role-aware
-routing, the commit-pinned \texttt{SATISFIES} anchor and policy P4 do not exist
-(Chapter~4). There is no local model and no link-suggestion producer. The
-Rule~2 grace period is zero (Section~\ref{sec:ch6-outcome}).
+evaluator; Rules~1 and~3 are defined and seeded but have none. The
+commit-pinned \texttt{SATISFIES} anchor and policy P4 do not exist
+(Chapter~4). This iteration ran no local model
+(Section~\ref{sec:ch6-model-runtime} records the later run), and there is no
+link-suggestion producer. The Rule~2 grace period is zero
+(Section~\ref{sec:ch6-outcome}).
+
+% ---------------------------------------------------------------------------
+\section{Model Runtime and Hardware}
+\label{sec:ch6-model-runtime}
+
+This section records what was settled about the model and its hardware after the
+two iterations above, as of 30~November 2026. It is a record of a choice, not a
+benchmark; a comparative claim needs the ablations planned for FYP-2. The same
+record is kept in \texttt{docs/model-runtime.md}.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
+\caption{Model, runtime settings and hardware.}\label{tab:model-runtime}\
+\toprule
+\textbf{Item} & \textbf{Value} \
+\midrule
+\endhead
+Model & Inkling~2 Mini \
+Ollama tag & \texttt{inkling-2-mini:26b-a5b} \
+Serving & Local Ollama HTTP API at a loopback address \
+Output format and temperature & JSON mode, temperature~0 \
+Model call timeout & 180\,s \
+Context packet budget & 8,000 tokens (estimated) \
+GPU & One NVIDIA A100, 40\,GB \
+\bottomrule
+\end{longtable}
+
+\noindent The settings are fixed in \texttt{apps/worker/src/config.ts} and
+\texttt{apps/worker/src/model/ollama.ts}. The hardware is the team's confirmed
+position. Abdullah Amin reported on 28~November that they had independently run
+and verified the model; neither the output of that run nor a GPU listing is
+committed. Two scripts set up a run:
+\texttt{apps/worker/scripts/colab-inkling-smoke.py}, which checks a JSON reply
+on a Colab GPU, and \texttt{scripts/setup-a100.sh}, for a GPU server.
+
+\paragraph{Not yet measured.} Latency per verification pass, throughput, GPU
+memory use and repeat agreement at temperature~0 (hard gate~2) have not been
+measured, and no figure is reported for them. The verifier tests described in
+this chapter use the deterministic stub, not this model.
+
+\paragraph{Variance from the plan.} Chapter~10 commits that no model is
+downloaded before the selection protocol and the hardware ceiling are recorded;
+in fact the model was selected and run first, and this record was written
+afterwards.
+
+\paragraph{Locality (NFR-11).} The configured provider sends model requests
+only to a loopback address. When the worker runs on a development machine, an
+SSH tunnel carries them to the team's GPU server, which is inside the deployment
+boundary so long as the team administers it. Model egress is therefore met by
+configuration, although no egress capture has been run. Storage locality is
+pending, since this build uses managed PostgreSQL and hosts the web application
+on Vercel; that part may change in FYP-2. The code also contains an
+\texttt{opencode} provider that is not selected, and selecting it would require
+this assessment to be repeated.

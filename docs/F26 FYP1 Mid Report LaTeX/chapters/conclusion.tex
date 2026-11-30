@@ -24,52 +24,57 @@ and the reason its claims have to be measured rather than asserted.
 
 Chapters~4 and~5 froze the baseline: twenty-nine functional requirements and
 fourteen non-functional requirements with an acceptance check attached to each,
-a ten-layer architecture with a deployment boundary that only the read-only
+a ten-layer architecture whose target deployment boundary only the read-only
 adapter and the outbound notification channel cross, a schema in which every
 association is a provenance-carrying edge, and a verification design in which
 the model is bounded on both sides --- retrieval decides what it may see, and a
 deterministic gate decides whether what it produced may be shown.
 
-What has been built in the first iteration is the reviewer surface: nineteen
-routes rendered against typed data that encodes the frozen label vocabulary, the
-design tokens ported from the exported screens, twelve committed diagrams, the
-requirements and design chapters, and the first validated package of evaluation
-data. The ingestion, evidence-graph and verification layers described in the
-design do not exist yet, and this report does not imply otherwise.
+As of 30~November 2026 the committed system ingests from GitHub, Jira and Figma,
+builds the evidence graph, analyses code changes, assembles context packets, runs
+the bounded verifier and its gate, evaluates Rule~2, routes findings with
+in-application delivery, and presents them on a reviewer surface bound to the
+database. Not built are the evaluators for Rules~1 and~3, Slack delivery, the
+commit-pinned \texttt{SATISFIES} anchor and policy P4, the scheduled re-check
+that Rule~2's grace period needs, and the single-host deployment. Of the 37
+requirements in FYP-1 scope, the traceability matrix marks 2 implemented, 30
+partially implemented and 5 designed (Chapter~4).
 
 \section{Testing and Validation Status}
 
-The artefacts that exist are checked and they pass: typecheck, lint and a
-production build that pre-renders every route; 138 integrity checks over the
-fifteen-case dataset pilot with zero failures; one of two blind annotation
-sheets complete, with the agreement statistic pending the second. Six defects
-are open with named owners, including a test module in the repository that
-cannot be collected and the absence of any CI. The claims that carry the
-project --- convergence under duplicate delivery, grounded verdicts, abstention
-quality, local inference cost --- remain design commitments with acceptance
-criteria attached, not measured results.
+On 30~November the contracts suite (123 tests), the worker suite (120) and the
+web suite (209) passed, as did the typechecks, the web lint and the web
+production build. A workflow runs typechecks, lint and tests on pull requests.
+These tests use a stub model, and the web tests an in-memory database stand-in;
+the three providers have also been exercised live by hand (Chapter~8).
+The fifteen-case dataset pilot passes its 138 integrity checks; blind double
+annotation and adjudication are complete, with $\kappa = 0.90$ against a gate of
+0.70. The external review is inconclusive ($\alpha = 0.64$ against 0.70) and the
+supervisor audit is pending. The claims that carry the project --- convergence
+under duplicate and out-of-order delivery, grounded verdicts from a real model,
+abstention quality and local inference cost --- are not yet established by
+measurement.
 
 \section{Risks Carried Forward}
 
-Three risks dominate. The hardware question is unanswered: no model has been
-downloaded, so the ceiling on verifier quality is unknown. The reliability and
-verification work has not started, which is why the iteration plan in
-Chapter~3 is reported with a declared variance instead of a completed status.
-And the comparable products have been read but not trialled, so the gap in
+Three risks dominate. The model is unmeasured: Inkling~2 Mini and its hardware
+are recorded (Section~\ref{sec:ch6-model-runtime}), but its latency, memory use,
+repeat agreement and verdict quality are not, so the ceiling on verifier quality
+is unknown. The system is not proven end to end: of the scenarios T1--T11 only
+T10 is recorded as run, and the reliability claims rest on component tests. And
+the comparable products have been read but not trialled, so the gap in
 Chapter~2 is documented rather than demonstrated under controlled conditions.
 
 \section{Continuation into FYP-2}
 
-The remaining plan in Chapter~10 is sequenced by dependency: contracts and CI
-first, then the ingestion reliability layer, then the graph and analyser, then
-the packet builder, verifier and gate, with the local-inference spike scheduled
-as early as a stable packet exists because its result bounds everything built
-after it. The evaluation set is frozen before any component is tuned against it,
-the two hard gates are enforced before any metric is reported, and the
-adaptation experiment will be reported under a rule written in advance, which
-means a negative result is an acceptable outcome.
+The remaining plan in Chapter~10 is mainly measurement. The construction left is
+the list above; after it, the end-to-end scenarios and the ablations are run and
+local inference is measured on the declared hardware. The evaluation set is
+frozen before any component is tuned against it, the two hard gates are enforced
+before any metric is reported, and the adaptation experiment will be reported
+under a rule written in advance, which means a negative result is an acceptable
+outcome.
 
-The project's position at this evaluation is therefore deliberate rather than
-defensive: a complete and defensible design, a working reviewer surface, an
-evaluated data protocol, and an honest statement of how much of the system
-remains to be built.
+The project's position at this evaluation is therefore: a defined design, a
+working pipeline whose automated tests rely on stand-ins, an annotated data
+pilot, and an explicit statement of what remains to be built and measured.

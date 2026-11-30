@@ -10,15 +10,6 @@ chapter 4's claim true:
 > repository and regenerated at each gate."
 > — `chapters/chapter4_requirements.tex`, §Requirements Traceability (since commit `33b00e7`)
 
-> **Audit caveat:** this README and several CSV row notes contain historical
-> implementation claims and do not describe the current repository. In
-> particular, the worker, Supabase-backed web data/actions, provider
-> integrations, and their tests now exist. Treat the status explanations and
-> shell-command examples below as a past snapshot until the CSV evidence and
-> generated matrix are reconciled against current code and acceptance criteria.
-> Do not use the historical `partially_implemented` row count as a current
-> completion measure.
-
 Applied to UNIFY itself, it doubles as a worked example of the product capability the
 project is building (requirement entities anchored to design and code, with provenance).
 
@@ -44,16 +35,17 @@ the CSV, the markdown and the LaTeX fragment can never disagree.
 The script fails loudly (non-zero exit) if any of the following is true, so a dropped or
 renumbered requirement cannot reach a gate unnoticed:
 
-- the header is not exactly the 14 columns below;
+- the header is not exactly the 15 columns below;
 - the file does not have exactly **43 data rows** (29 FR + 14 NFR);
 - any `requirement_id` is duplicated, or the ID set differs from FR-01..FR-29 + NFR-01..NFR-14;
 - any cell is empty (use `--` for a known gap, never an empty string);
 - `status` is not one of `designed | implemented | partially_implemented | not_started`;
+- `phase` is not one of `fyp1 | fyp2`;
 - `requirement_type` disagrees with the prefix (`FR-` = functional, `NFR-` = non_functional);
 - a `test_case` token is not one of T1..T11 (the scenarios defined in `TODO.md` §3.4);
 - `demo_step` is not one of the tokens listed below.
 
-Compile check for the LaTeX fragment (the fragment itself is not yet wired into chapter 4):
+Compile check for the LaTeX fragment (chapter 4 inputs it in §Requirements Traceability):
 
 ```sh
 mkdir -p /tmp/trace-tex
@@ -69,7 +61,8 @@ docker run --rm -v "$PWD":/work:ro -v /tmp/trace-tex:/t -w /t texlive/texlive:la
   pdflatex -interaction=nonstopmode -halt-on-error wrapper.tex
 ```
 
-Last verified 2026-10-09, both under `texlive/texlive:latest-medium`:
+Last verified 2026-10-09, both under `texlive/texlive:latest-medium`, before the `phase`
+column was added on 2026-11-30; the eight-column fragment has not been compiled:
 
 - standalone: compiles with `-halt-on-error`, no errors, no overfull boxes, 9 pages;
 - in context: `\input{../traceability/chapter4_table}` swapped in for the existing
@@ -90,36 +83,44 @@ Last verified 2026-10-09, both under `texlive/texlive:latest-medium`:
 | `requirement_type` | `functional` / `non_functional`. |
 | `design_element` | The design artefact that realises the requirement (ch5 sections, use cases UC-01..UC-06, ERD/domain-model constructs, named decisions). |
 | `design_figure` | The report figure label (`fig:…`) that draws it, or the diagram file path for diagrams not yet wired into a chapter, or `--`. |
-| `module` | Planned package path from chapter 4's traceability table (`ingestion/`, `store/`, …) or a module name from ch1's module list for NFRs. **All of these are plans** — see discrepancy D11. |
+| `module` | For rows with code, the directory holding it. For `designed` rows, the planned package path or ch1 module name, or `--` — see discrepancy D11. |
 | `code_artifact` | A real path in this repository, verified by inspection, or `--`. |
-| `test_case` | T1..T11 from `TODO.md` §3.4 where the scenario applies, else `--`. A T-ID means "scenario defined", **not** "test passing" — none of them exists yet (D9). |
+| `test_case` | T1..T11 from `TODO.md` §3.4 where the scenario applies, else `--`. A T-ID means "scenario defined", **not** "test passing" (D9). |
 | `demo_step` | Provisional demo token, or `--` (D10). |
+| `phase` | `fyp1` or `fyp2`: the delivery phase the row counts towards. See below. |
 | `status` | See below. |
-| `evidence_link` | A real path or commit hash backing the status (design artefact for `designed`, code path + commit for `partially_implemented`). Never invented. |
+| `evidence_link` | A real path or commit hash backing the status (design artefact for `designed`, code path + commit for `implemented` and `partially_implemented`; FR-16 cites a path only, as its code postdates `96cd206`). Never invented. |
 | `owner` | Full name; FR owners come from chapter 4's owner column (A/H/M), NFR owners are derived (D12). |
 | `notes` | Why a cell is `--`, what is missing for `partially_implemented`, and every inherited/agreed mapping. |
+
+### Phase and the completion denominator
+
+FR-22, FR-23, FR-24, FR-26, FR-27 and FR-29 are `fyp2`; the other 37 rows (23 FR and
+all 14 NFR) are `fyp1`. A completion figure must name its denominator: an FYP-1 figure is
+over the 37 `fyp1` rows. The generator prints the status counts per phase.
 
 ### Status vocabulary (and what backs it)
 
 | Value | Meaning |
 |---|---|
-| `implemented` | The acceptance check in ch4 §Acceptance Criteria passes on code in this repository. **Currently zero rows** — no row may use it until a command is run at the gate that demonstrates the check. |
-| `partially_implemented` | Repository code exists covering the requirement's principal interaction **and** it was inspected; the acceptance check is not met. Currently 5 rows, all reviewer-UI screens rendering typed mock data: FR-04, FR-11, FR-17, FR-18, FR-19 (files named in `code_artifact`, all from commit `7b411b1`; verified by reading each file — they use `apps/web/src/lib/mock/` and local component state, there is no API client). |
-| `designed` | Committed design exists (ch4/ch5 + a diagram or use case); no code implements it. 38 rows. |
+| `implemented` | The acceptance check in ch4 §Acceptance Criteria passes on code in this repository, shown by a test that was run. 2 rows: FR-08, FR-10. |
+| `partially_implemented` | Code for the requirement exists, but its acceptance check does not pass in full, or the repository does not show that it does. 31 rows; each note names the files or tests and what is missing. |
+| `designed` | Committed design exists (ch4/ch5 + a diagram or use case); no code implements the requirement. 10 rows. |
 | `not_started` | Neither design nor code. Currently zero rows — every requirement has at least its ch4 statement and acceptance check. |
 
 Honesty rule: **an `implemented`/`partially_implemented` claim must be reproducible by a
-command** (e.g. `git show 7b411b1 --stat`, `grep -rn fetch apps/web/src`,
-`python3 -m pytest unify_poc`). The commands behind the current statuses:
+command**. The statuses were restated on 2026-11-30 against `96cd206` plus the R03
+corrections, uncommitted at that date, with these commands:
 
 ```sh
-ls apps                                   # → web only: no apps/api, apps/worker, packages/, db/, docker-compose.yml
-test -f docker-compose.yml || echo absent # → absent (NFR-08 not implemented)
-grep -rln "fetch(" apps/web/src           # → no matches: the frontend never talks to a backend
-python3 -m pytest unify_poc               # → collection error: unify_poc/src/unify/ingestion/figma_api.py
-                                          #   imports .adapter/.normalizer, which are absent from the repo
-find apps/web/src -name '*.test.*'        # → no matches: no frontend tests
+npm run test:contracts                    # → 123 passed
+npm test --workspace @unify/web           # → 209 passed
+npm test --workspace @unify/worker        # → 120 passed
+test -f docker-compose.yml || echo absent # → absent (NFR-08)
 ```
+
+The web tests use an in-memory database stand-in, and the verifier tests a stub model. No
+live provider, live database or real model run is behind any status.
 
 ## Worksheet §5 mapping
 
@@ -140,6 +141,8 @@ ready-to-paste **"Worksheet §5 view"** table with exactly those six columns.
 ## Discrepancy register (proposal ↔ chapter 4 ↔ TODO ↔ worksheet)
 
 Recorded rather than silently resolved; rows needing a human decision are marked **[decide]**.
+All six marked items (D1, D2, D3, D5, D10, D12) are **still open** as of 2026-11-30: no
+team decision is recorded.
 
 - **D1 — NFR numbering exists only in ch4.** Proposal §15.2 is an *unnumbered*
   "Quality attribute / Measurable target" table with 11 rows; chapter 4 numbers
@@ -167,10 +170,9 @@ Recorded rather than silently resolved; rows needing a human decision are marked
   split"; ch4: "respecting the **repository-level** data split"; dataset README: "splits
   are by repository, never by example". The matrix follows ch4's wording (it matches the
   dataset protocol). **[decide]** whether the proposal text needs a correction note.
-- **D6 — TODO text is stale.** TODO §1.3 and TODO §5 both say ch4's traceability section
-  is "still a placeholder line" and "no matrix file exists yet". Since `33b00e7` chapter 4
-  contains a real `longtable`, and this directory is the missing matrix file. The TODO rows
-  should be ticked/rewritten by their owner — **not edited by this subagent**.
+- **D6 — TODO text is stale.** TODO §1.3 and §5 now record the matrix as done, but §5 still
+  counts "14 **[decide]** discrepancies"; six are marked. §5 also suggests swapping the
+  generated fragment into ch4, which has been done. For the TODO owner.
 - **D7 — worksheet columns.** Worksheet §5 specifies 6 columns; the task schema specifies
   14. The 14 are a strict superset (mapping above), so both are satisfied; if the group
   prefers the worksheet's exact 6, the markdown's "Worksheet §5 view" is the paste-in.
@@ -178,9 +180,9 @@ Recorded rather than silently resolved; rows needing a human decision are marked
   invented illustrative **FR-07** label that collides with the real FR-07. This matrix
   never references labels inside figures, only `fig:anchor`; the follow-up stays open for
   Mishal.
-- **D9 — T1..T11 are defined but nothing runs them.** They exist only in TODO §3.4 and
-  ch4's table. `chapter8_testing.tex` is a section stub and `appendix_test_cases.tex` is a
-  placeholder, so every `test_case` cell means "scenario specified", never "test passing".
+- **D9 — T1..T11 are mostly not run as scenarios.** TODO §3.4 ticks only T10
+  (`apps/worker/test/e2e-gate.test.ts`). A `test_case` cell means "scenario specified", not
+  "test passing"; a row's note names the tests that do run.
 - **D10 — demo steps are provisional.** No demo script exists (TODO §7 open) and the
   worksheet's §4 "Live demonstration plan" is an empty template, so there are no numbered
   demo steps to cite. The matrix uses three descriptive tokens derived from TODO §7's
@@ -189,11 +191,10 @@ Recorded rather than silently resolved; rows needing a human decision are marked
   FR-04, FR-06, FR-11, FR-17 (normal chain) and FR-02, FR-10, FR-15 (the two failure cases
   TODO §7 names: fabricated citation downgraded; duplicate event → no duplicate finding).
   **[decide]**: when the demo script numbers its steps, replace the tokens here.
-- **D11 — every module path is a plan.** ch4 calls them "the planned packages for the
-  mid-evaluation build"; the repository contains only `apps/web`. `ingestion/`, `store/`,
-  `resolution/`, `analyser/`, `verify/`, `conflicts/`, `notify/`, `ui/`, `graph/` do not
-  exist yet (verified with `ls apps`). The fragment's module column must not be read as
-  implemented code.
+- **D11 — planned package names were never created.** The code lives under `apps/web`,
+  `apps/worker`, `packages/contracts` and `supabase/migrations`, not under ch4's
+  `ingestion/`, `store/`, `verify/` and the rest. Rows with code now name the real path; a
+  `designed` row's module is still a plan.
 - **D12 — NFR owners are derived.** ch4's owner column exists only for FRs. NFR owners
   come from proposal §16 (technical ownership), TODO §1.1 and TODO §4; each is flagged in
   `notes`. **[decide]**: have Mishal (ch4 owner) confirm or overwrite them.
@@ -201,9 +202,9 @@ Recorded rather than silently resolved; rows needing a human decision are marked
   (`05_ingestion_sequence.tex`, `06_state_machines.tex`, `11_deployment.tex`) are not yet
   `\input` into any chapter (TODO §5), so those rows cite the file path with "(unwired)"
   instead of a `fig:` label.
-- **D14 — statuses vs ch4's acceptance table.** No row is `implemented`, which is
-  consistent with ch4 §Acceptance Criteria ("a requirement is accepted only when its check
-  passes on the evaluation commit"): no check currently passes anywhere in the repository.
+- **D14 — statuses vs ch4's acceptance table.** `implemented` here means the check passes in
+  the test suite on the working tree. ch4 accepts a requirement only on the evaluation
+  commit, which is not yet frozen, so FR-08 and FR-10 must be re-run at that commit.
 
 ## Known gaps (`--` cells)
 
@@ -213,8 +214,8 @@ on each run. Current counts out of 43 rows:
 | Column | `--` rows | Why |
 |---|---|---|
 | `design_figure` | 4 | FR-26 (comment–code contradiction), NFR-03 (dispatch equivalence), NFR-06 (metrics), NFR-07 (latency) — no diagram covers them. |
-| `module` | 6 | FR-20, FR-21 (no planned package); NFR-06, NFR-07 (not a single module); NFR-08, NFR-11 (deployment/infrastructure, not code). |
-| `code_artifact` | 38 | No code exists for those requirements — only the 5 reviewer-UI rows have inspected artefacts. |
+| `module` | 3 | NFR-06, NFR-07 (not a single module); NFR-08 (deployment/infrastructure, not code). |
+| `code_artifact` | 10 | The `designed` rows. |
 | `test_case` | 26 | No T1..T11 scenario applies (17 rows have a scenario). |
 | `demo_step` | 36 | Not in the normal/failure demo path described by TODO §7. |
 | `evidence_link` | 0 | Every row points at a real design artefact, code path or dataset file. |

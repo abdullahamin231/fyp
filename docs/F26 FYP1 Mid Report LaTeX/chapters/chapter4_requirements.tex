@@ -474,6 +474,11 @@ Each non-functional requirement has a measurable target. Targets marked
 \begin{itemize}
   \item \textbf{NFR-11 Locality.} No repository, ticket or design content leaves
         the deployment boundary, checked by egress inspection during testing.
+        The boundary is the deployment's own infrastructure: the hosts that its
+        operator controls and administers to run the web application, worker,
+        database and model server. A managed service run by a third party is
+        outside it. The requirement is assessed in two parts, model egress and
+        storage locality.
   \item \textbf{NFR-12 Grounding.} 100\% of \texttt{SUPPORTED} and
         \texttt{CONTRADICTED} findings carry valid provenance; unsupported
         confident assertions stay at or below 2\% on the gold test set.
@@ -592,8 +597,8 @@ NFR-01 & Sending the same delivery twice creates no second event, edge or
   finding; a reordered batch converges to the same final state & Controlled
   event suite, replayed in normal, duplicate and shuffled order &
   100\% of controlled tests & Partially measured: duplicate safety passes
-  (TC-14); out-of-order convergence belongs to the ingestion engine (TC-21),
-  not yet executed \\
+  (TC-14); out-of-order convergence passes only in the in-memory ingestion
+  engine (TC-21) \\
 NFR-02 & Events arriving before, during and after a simulated vendor outage
   are all present after recovery & Fault-injection harness with a paused
   delivery stream & Zero lost events & Not yet exercised by the harness; one
@@ -601,7 +606,8 @@ NFR-02 & Events arriving before, during and after a simulated vendor outage
   (Section~\ref{sec:live-integration}) \\
 NFR-03 & Incremental evaluation and a full rescan produce the same findings &
   Benchmark run of both modes over the same inputs & $\geq$ 99\% agreement &
-  Not yet measured; Rules 1--3 have not been evaluated \\
+  Not yet measured; only Rule~2 has an evaluator and no full-rescan mode
+  exists \\
 NFR-04 & With the model server stopped, ingestion and Rules 1--3 continue and
   affected criteria are marked verification-unavailable & Worker suite with
   the model client forced to fail & No criterion silently skipped & Behaviour
@@ -623,8 +629,9 @@ NFR-08 & The whole system, including the local model server, comes up on one
 NFR-09 & Each integration requests only read scopes; tokens are encrypted at
   rest and readable only by the API service & Scope inspection per provider,
   plus a role check against the database & Read-only, least privilege &
-  Met for the linker and analyser (service-role boundary, TC-15); provider
-  scope review still pending \\
+  Not met: tokens are stored in plain text for now (encryption planned for early
+  December 2026) and the default GitHub scope also grants write access. The
+  linker's service-role boundary is tested (TC-15) \\
 NFR-10 & Output that does not parse against the schema cannot influence
   anything, and instructions inside artifacts are never executed & Injected
   malformed model output and an artifact containing an instruction & Zero
@@ -633,8 +640,9 @@ NFR-10 & Output that does not parse against the schema cannot influence
 NFR-11 & No repository, ticket or design content leaves the deployment
   boundary & Egress inspection during a full run, with the model client
   pointed at a local address only & Zero external egress of artifact content &
-  Not yet inspected; the architecture keeps the model server local by
-  construction \\
+  Model egress: satisfied by configuration, not yet inspected. Storage
+  locality: pending (managed PostgreSQL, web application on Vercel); may change
+  in FYP-2 \\
 NFR-12 & Every \texttt{SUPPORTED} or \texttt{CONTRADICTED} finding carries
   resolvable provenance & Gate check on each decisive verdict, over the gold
   set & 100\% provenance; unsupported confident assertions $\leq$ 2\% &
@@ -654,7 +662,9 @@ NFR-14 & Re-running the same packet with the same pinned model and settings
 \noindent Four of these --- NFR-05, NFR-06, NFR-08 and NFR-11 --- need
 something the committed system does not yet have: a user session, counters, a
 cold start and an egress capture. They are listed in Chapter~9 as remaining
-validation rather than treated as satisfied by the design.
+validation rather than treated as satisfied by the design. For NFR-11, model
+egress rests on the configured local model client alone until the capture is
+taken, and storage locality is not met by the FYP-1 build.
 
 % ---------------------------------------------------------------------------
 \section{Requirements Traceability}
@@ -674,18 +684,23 @@ renumbered or left with an empty cell. It is regenerated at each gate, so this
 table cannot drift from the file it comes from. The generator's run also reports
 which cells are still gaps.
 
-Three cautions apply to every row. First, a status of \emph{partially
-implemented} means code for the requirement exists in the repository, but its acceptance check below does not yet pass in full; eight rows
-carry it on 11 October (FR-04, FR-06, FR-25 and FR-28 from the linker,
-analyser and gate; FR-11, FR-17, FR-18 and FR-19 from the reviewer
-interface), no row is marked \emph{implemented}, and every other row is
-\emph{designed}, with module paths that are plans.
+Three cautions apply to every row. First, the statuses were restated on
+30~November 2026 and supersede the dated status paragraphs earlier in this
+chapter. A status of \emph{partially implemented} means code for the requirement
+exists in the repository, but its acceptance check below does not yet pass in
+full, or is not shown to. Thirty-one rows carry it (FR-01 to FR-07, FR-09,
+FR-11 to FR-22, FR-25, FR-28, NFR-01, NFR-02, NFR-04 and NFR-09 to NFR-14).
+Two rows are marked \emph{implemented}, FR-08 and FR-10, on tests that use a
+stub model. The remaining ten are \emph{designed}, and their
+module paths are plans. The phase column gives the denominator of any completion
+figure: 37 rows are FYP-1 scope and six (FR-22, FR-23, FR-24, FR-26, FR-27 and
+FR-29) are FYP-2 scope.
 Second, a dash in the test column means no T1--T11 scenario applies, not that the
-requirement is verified: those scenarios are specified but no harness runs them
-yet. Third, the demo-step column is provisional and must be renumbered once the
-demo script exists. Fourteen discrepancies between this matrix, the proposal and
-chapter~4 are recorded rather than silently resolved in
-\texttt{docs/traceability/README.md} and need a decision from the team.
+requirement is verified; a scenario named there is specified, and of the eleven
+only T10 is recorded as run. Third, the demo-step column is provisional and must
+be renumbered once the demo script exists. Six discrepancies between this matrix,
+the proposal and chapter~4, recorded in
+\texttt{docs/traceability/README.md}, still need a decision from the team.
 
 \begin{landscape}
 \input{../traceability/chapter4_table}

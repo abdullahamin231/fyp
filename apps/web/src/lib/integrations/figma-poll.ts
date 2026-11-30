@@ -3,7 +3,7 @@ import { upsertNormalizedEvents } from "./events";
 import { figmaAdapter } from "./adapters";
 import { figmaEventActors } from "./actors";
 import { rawHash } from "./common";
-import { recordCheckpoint } from "./checkpoints";
+import { recordCheckpoint, tryClearSourceStale, tryMarkSourceStale } from "./checkpoints";
 import { persistDelivery } from "./server";
 import { getProviderToken, ReconnectRequired } from "./tokens";
 import { projectFigmaFile } from "./figma-design";
@@ -113,7 +113,11 @@ async function versionsSince(token: string, fileKey: string, mark: string | null
   return { versions: out, foundMark: mark === null };
 }
 
-/** Fetch the file at its current version and write its design nodes. */
+/**
+ * Fetch the file at `version` and write its design nodes. The version asked for
+ * is the version the nodes are labelled with; a different one is an error, never
+ * a fallback to current content.
+ */
 async function projectDesign(
   workspaceId: string,
   token: string,
@@ -121,7 +125,14 @@ async function projectDesign(
   version: FigmaVersion,
   eventId: string | null,
 ) {
-  const file = await figmaGet(token, `${FIGMA}/files/${encodeURIComponent(fileKey)}?depth=3`);
+  const file = await figmaGet(
+    token,
+    `${FIGMA}/files/${encodeURIComponent(fileKey)}?depth=3&version=${encodeURIComponent(version.id)}`,
+  );
+  // Confirmation only: when Figma names no version, the query parameter is the binding.
+  if (typeof file.version === "string" && file.version !== version.id) {
+    throw new Error(`Figma returned version ${file.version} when version ${version.id} was requested`);
+  }
   const sync = await syncFigmaDesign(
     admin(), workspaceId, fileKey, projectFigmaFile(fileKey, file, version.id), eventId,
     figmaEventActors({ user: version.user ?? null }),
@@ -132,6 +143,11 @@ async function projectDesign(
 
 async function pollFile(workspaceId: string, token: string, file: WatchedFile): Promise<FilePollResult> {
   const now = new Date().toISOString();
+  const source = {
+    workspaceId,
+    provider: "figma" as const,
+    resource: { provider: "figma" as const, fileKey: file.file_key },
+  };
   try {
     const { versions, foundMark } = await versionsSince(token, file.file_key, file.last_seen_version_id);
 
@@ -147,6 +163,7 @@ async function pollFile(workspaceId: string, token: string, file: WatchedFile): 
         last_poll_error: null,
       }).eq("id", file.id).eq("workspace_id", workspaceId);
       if (error) throw new Error(`Could not baseline Figma file: ${error.message}`);
+      await tryClearSourceStale(admin(), source);
       return { fileKey: file.file_key, status: "baselined", versionsIngested: 0, newestVersionId: versions[0].id, design: design.sync };
     }
 
@@ -195,15 +212,14 @@ async function pollFile(workspaceId: string, token: string, file: WatchedFile): 
     // freshness (§8.4) is computed from these rows, not from webhook deliveries.
     if (newer.length > 0 && ingestedEventIds.length > 0) {
       await recordCheckpoint(admin(), {
-        workspaceId,
-        provider: "figma",
-        resource: { provider: "figma", fileKey: file.file_key },
+        ...source,
         // The normalised event id — `checkpoints.last_event_id` references
         // `events(event_id)`, so it must name a row that exists.
         eventId: ingestedEventIds[ingestedEventIds.length - 1]!,
         eventTime: newer[0]!.created_at,
       });
     }
+    await tryClearSourceStale(admin(), source);
     return {
       fileKey: file.file_key,
       status: newer.length > 0 ? "ingested" : "up_to_date",
@@ -217,6 +233,7 @@ async function pollFile(workspaceId: string, token: string, file: WatchedFile): 
       last_polled_at: now,
       last_poll_error: message,
     }).eq("id", file.id).eq("workspace_id", workspaceId);
+    await tryMarkSourceStale(admin(), { ...source, reason: message });
     return { fileKey: file.file_key, status: "error", versionsIngested: 0, newestVersionId: file.last_seen_version_id, error: message };
   }
 }
@@ -239,6 +256,12 @@ export async function pollFigmaWorkspace(workspaceId: string): Promise<FilePollR
     for (const file of files) {
       await admin().from("figma_watched_files").update({ last_polled_at: now, last_poll_error: error })
         .eq("id", file.id).eq("workspace_id", workspaceId);
+      await tryMarkSourceStale(admin(), {
+        workspaceId,
+        provider: "figma",
+        resource: { provider: "figma", fileKey: file.file_key },
+        reason: error,
+      });
       results.push({ fileKey: file.file_key, status: "error", versionsIngested: 0, newestVersionId: file.last_seen_version_id, error });
     }
     return results;

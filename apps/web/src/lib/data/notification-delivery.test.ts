@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fakeSupabase } from "@/test/fake-supabase";
-import { deliverInApp, inboxFor, markDelivered } from "./notification-delivery";
+import { deliverInApp, flushPendingInApp, inboxFor, markDelivered } from "./notification-delivery";
 
 const note = (id: string, channel: string, delivery_status: string, finding_id = "f1", recipient_id = "p1") => ({ id, finding_id, recipient_id, channel, delivery_status });
 
@@ -34,6 +34,18 @@ describe("in-app delivery (FR-14)", () => {
     const fake = world([note("n1", "in_app", "pending")]);
     await deliverInApp(fake.client as never, "f1");
     expect(await deliverInApp(fake.client as never, "f1")).toBe(0);
+  });
+
+  it("flushes stranded in-app rows across findings and leaves Slack pending", async () => {
+    const fake = world([
+      note("n1", "in_app", "pending", "f1"),
+      note("n2", "in_app", "pending", "f2", "p2"),
+      note("n3", "slack", "pending"),
+      note("n4", "in_app", "delivered"),
+    ]);
+    expect(await flushPendingInApp(fake.client as never)).toBe(2);
+    expect(fake.tables.notifications!.map((row) => row.delivery_status)).toEqual(["sent", "sent", "pending", "delivered"]);
+    expect(await flushPendingInApp(fake.client as never)).toBe(0);
   });
 
   it("records delivery with a timestamp, and only for rows that were sent", async () => {
