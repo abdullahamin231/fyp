@@ -85,10 +85,17 @@ choice, not a benchmark; the choice and its order of events are recorded in
            worker, PostgreSQL, Redis and the local model server with their
            labelled interfaces; GitHub, Jira and Figma enter through the
            adapter, Slack leaves through notification routing. Dashed boxes
-           are dev-only artefacts (\texttt{tools/mock-vendor},
-           \texttt{packages/contracts}) that exist for testing and contract
-           discipline, not at runtime.}
+           are development-only artefacts (the planned
+           \texttt{tools/mock-vendor}, and \texttt{packages/contracts}) for
+           testing and contract discipline, not for runtime.}
   {fig:components}
+
+The figure and this section describe the target deployment. The FYP-1 build
+differs from it: the web application's route handlers are the backend interface,
+the verification queue is a PostgreSQL table with no Redis, nothing is
+containerised, the database is managed by Supabase, the web application is
+hosted on Vercel, and the \texttt{tools/mock-vendor} tool shown in the figure has
+not been built.
 
 The model server is a separate container for two reasons that are worth stating
 explicitly, because the separation looks like over-engineering at this scale. It
@@ -101,10 +108,11 @@ verification is reported as unavailable. It is never silently skipped, because
 an absent verdict that looks like a clean result is worse than a declared
 outage.
 
-Two artefacts in the figure are marked as development-only. The mock vendor
-replays recorded and synthetic event sequences against the adapter contract,
-which is how duplicate, out-of-order and outage behaviour is tested without
-depending on a live external service. The shared contracts package holds the
+Two artefacts in the figure are marked as development-only. The mock vendor is
+intended to replay recorded and synthetic event sequences against the adapter
+contract, so that duplicate, out-of-order and outage behaviour can be tested
+without a live external service; so far only an in-memory double in the
+contracts package exists. The shared contracts package holds the
 event envelope, the node and edge type definitions and the verdict schema as
 code, so that the three implementation streams compile against the same
 definitions rather than against prose in a document.
@@ -118,9 +126,12 @@ failure behaviour and the trust assumptions differ for each.
 notification where one is available and falls back to polling where it is not.
 Notification coverage is not uniform across the three bound products, and the
 design does not assume it is: the reconciliation mechanism exists precisely
-because a source may not notify on every state change that matters. All access
-is read-only and least-privilege. Credentials are held by one component and are
-encrypted at rest. Artifact content arriving through these interfaces is treated
+because a source may not notify on every state change that matters. The system
+only reads from the sources, and access is intended to be read-only and
+least-privilege, with credentials encrypted at rest. The current build stores
+them in plain text while integrations are tested (encryption is planned for
+early December 2026), and its default GitHub scope also grants write access.
+Artifact content arriving through these interfaces is treated
 as untrusted input throughout the system, including by the verifier, which never
 executes instructions found inside issue text, commit messages or design
 metadata.
@@ -152,10 +163,10 @@ Figure~\ref{fig:components} names the interfaces; this table states what each
 one actually commits to. The three inbound HTTP routes are
 \url{/api/webhooks/[provider]/[workspaceId]},
 \url{/api/integrations/[provider]/authorize} and its
-\url{.../callback}. Every payload below is a Zod schema exported from
-\texttt{packages/contracts}, the single package both the web app and the worker
-import, so a change to any of these shapes breaks the build of whichever side
-did not change with it rather than failing at runtime.
+\url{.../callback}. The schemas named below are exported from
+\texttt{packages/contracts}. The worker validates model output against them; the
+web application's ingestion still uses its own TypeScript event type, so not
+every shape is yet enforced by one shared schema.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}}
 \toprule
@@ -164,12 +175,13 @@ did not change with it rather than failing at runtime.
 \midrule
 \endhead
 Vendor webhook ingress
-  & \texttt{normalisedEventSchema}
+  & \texttt{NormalizedIntegrationEvent} (web), mirroring
+    \texttt{normalisedEventSchema}
   & Signature or passcode checked against the raw request body before
     normalisation; 10\,MiB body limit; unsupported event types filtered by the
     adapter
-  & Rejected before any parse or write; one immutable delivery receipt records
-    the rejection, so a rejected delivery is still evidence \\
+  & Rejected before any write; no delivery receipt is kept for a rejected
+    delivery \\
 OAuth onboarding
   & Signed, workspace-bound state parameter
   & State signature and workspace binding checked on the callback
@@ -183,8 +195,8 @@ Event $\rightarrow$ graph write
   & A duplicate delivery is a database no-op, not a second event; a failure on
     the edge insert rolls back the event and its node \\
 Queue $\rightarrow$ worker
-  & \texttt{contextPacketSchema}, enqueued through the
-    \texttt{enqueue\_verification} RPC
+  & A job for one criterion and commit pair, enqueued through the
+    \texttt{enqueue\_verification} RPC; the worker builds the packet
   & \texttt{packetManifestSchema} and \texttt{slotBudgetsSchema} bound the
     packet; every truncation is recorded in \texttt{slotManifestSchema}
   & An over-budget packet is truncated and the truncation logged, never
@@ -264,10 +276,9 @@ project rather than left unimplemented.
   {fig:autonomy-ladder}
 
 Every row of the register carries a deterministic fallback, which is what gives
-the system a defined degraded mode rather than an undefined one. The fallbacks
-are not hypothetical: a full evaluation pass is run with the model server
-switched off, and the resulting figures show which capabilities survive and
-which measurements drop.
+the system a defined degraded mode rather than an undefined one. A full
+evaluation pass with the model server switched off is planned, to show which
+capabilities survive and which measurements drop; it has not been run.
 
 \section{Design Evolution}
 
@@ -284,7 +295,7 @@ which feature was running. Summarisation left the committed scope entirely.
 There is no link-suggestion producer: linking is deterministic plus manual
 confirmation. The interface already presents inferred links and states
 the eligibility policy that governs them, but nothing generates them, and the
-suggestion tier is deferred behind the model decision described in Chapter~10.
+suggestion tier is deferred, as described in Chapter~10.
 
 \textbf{The unit of verification narrowed.} The proposal described a
 classifier producing an ordinal fidelity score for a change. That framing
@@ -525,4 +536,5 @@ and~\ref{fig:state-machines}: the
 convergence of duplicate and out-of-order delivery to a single final state, and
 the transition of a source into a stale condition when it cannot be reached,
 which downgrades every finding that depends on it rather than allowing stale
-data to be presented as current.
+data to be presented as current. That is the designed behaviour;
+Section~\ref{sec:impl-ingestion} records how much of it the application does.

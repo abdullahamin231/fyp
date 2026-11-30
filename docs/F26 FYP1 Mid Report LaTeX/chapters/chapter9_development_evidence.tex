@@ -7,7 +7,7 @@
 
 Work is reported by technical stream rather than by calendar week, because the
 three streams proceed in parallel and a chronological list would obscure which
-member is accountable for which evidence. Status as of \textbf{12 Oct 2026}.
+member is accountable for which evidence. Status as of \textbf{30 Nov 2026}.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
 \toprule
@@ -15,7 +15,8 @@ Work item & Owner & Status & Evidence \\
 \midrule
 \endhead
 Repository scaffold, continuous integration, container composition
-  & Abdullah & Complete & Monorepo and CI scaffold, \texttt{b09e05a} \\
+  & Abdullah & Partial & Monorepo scaffold, \texttt{b09e05a}; CI workflow,
+    \texttt{7db8bc1}; no container composition \\
 Shared contracts: event envelope, node and edge types, verdict schema
   & Abdullah & Complete & \texttt{packages/contracts} with unit tests, \texttt{9933a71} \\
 Database schema realised from the entity-relationship diagram
@@ -24,7 +25,9 @@ Source adapters for three systems, read-only authenticated access
   & Haaniah & Complete & Adapter implementations and webhook testing guide, \texttt{c95df34} \\
 Event reliability: idempotency, checkpointing, reconciliation, stale-source
   handling
-  & Haaniah & Complete & Replay harness and reliability implementation, \texttt{46d04f6} \\
+  & Haaniah & Partial & In-memory engine and mock vendor, \texttt{46d04f6};
+    reconciliation and stale marking in the application; end-to-end scenarios
+    outstanding \\
 Deterministic rules 1--3 as versioned records
   & Haaniah & Complete & Versioned rule records with triggers, guards and grace
     periods, \texttt{048ceaa} \\
@@ -39,12 +42,12 @@ Context packet, bounded verifier loop, verdict and provenance gate
     \texttt{a037d16}; three-hop hand-off, \texttt{9f9c78c} \\
 Reviewer interface: evidence case, link confirmation
   & Abdullah & Complete & Reviewer surface and empty-state wiring, \texttt{8c061fe} \\
-Diagram set (thirteen diagrams)
+Diagram set (twelve diagrams)
   & All & Complete & Committed source plus rendered output, one build script \\
 Pilot evaluation set, blind annotation, agreement measurement
   & All & Partial & Pilot cases across three repositories; two independent
-    annotation files; measured agreement. Adjudication and supervisor audit
-    outstanding \\
+    annotation files; measured agreement; adjudication complete. Supervisor
+    audit and freeze outstanding \\
 Mid report
   & All & Partial & Chapters~1--10 drafted; final owner review, compilation and
     supervisor-facing cleanup remain \\
@@ -62,9 +65,16 @@ from an unplanned one.
 Outstanding item & Owner & Closing condition \\
 \midrule
 \endhead
-Adjudication of outstanding annotation disagreements
-  & [Mishal] & Each disagreement resolved with a recorded rationale; annotation
-    manual frozen at version~1 \\
+Database migrations \texttt{00044} and \texttt{00045} on the live project
+  & To assign & Applied by an authorised operator before the matching code is
+    deployed, after the duplicate-notification check returns no rows \\
+Encryption of provider tokens at rest
+  & To assign & Tokens stored encrypted; planned for early December 2026 \\
+Local-model measurements
+  & Abdullah & Latency, memory and repeat agreement recorded with their
+    commands \\
+End-to-end scenarios T1--T9 and T11
+  & All & Each scenario runs automatically and its result is recorded \\
 Supervisor audit of the evaluation set
   & All & A sample of cases, all rare classes and all demonstration cases
     reviewed by the supervisor \\
@@ -140,7 +150,7 @@ Member & Contribution & Commit or PR & Review or test evidence \\
 \midrule
 \endhead
 Haaniah & Source adapters, three systems & \texttt{c95df34} & Implementation and webhook setup documentation; manual Jira and Figma captures of 27~November under \texttt{docs/\allowbreak{}evidence/}; automated live-provider tests remain to be run \\
-Haaniah & Event reliability layer & \texttt{46d04f6} & Replay/convergence implementation; final local suite result to be recorded after dependencies are installed \\
+Haaniah & Event reliability layer & \texttt{46d04f6} & Replay/convergence implementation; suite results in Chapter~8 \\
 Haaniah & Deterministic rules 1--3 & \texttt{048ceaa} & Versioned rule records and contract tests in the commit \\
 Haaniah & Sequence, state-machine and deployment diagrams & \texttt{c95df34} & Source and rendered diagrams retained in the repository \\
 Haaniah & Chapters~1, 2, 3, 5, 9 & \texttt{de5c1ff}, \texttt{45e5ed7} & Chapter revisions are in repository history; peer review is a remaining submission check \\
@@ -160,9 +170,10 @@ Abdullah & Chapters~6 (own subsection), 10; traceability matrix & \texttt{3555bc
 \section{Repository and Version Control Evidence}
 
 \paragraph{Repository.} The repository is
-\url{https://github.com/abdullahamin231/fyp.git}. The current evaluation
-candidate is \textbf{\texttt{45e5ed7}}, dated 12 Oct 2026; a final tag is
-still to be created after the clean-report gate.
+\url{https://github.com/abdullahamin231/fyp.git}. No evaluation tag has been
+created. The candidate recorded on 12 Oct 2026 was \texttt{45e5ed7}; later work,
+including the 30 November corrections (\texttt{acb7268}, \texttt{a10d57b}),
+follows it. A final tag is still to be created after the clean-report gate.
 
 \paragraph{Branching and review.} The history contains feature branches merged
 through pull requests as well as direct commits on the shared working branch.
@@ -370,8 +381,9 @@ Change analyser (\texttt{apps/worker/src/analyser/},
 Traceability matrix
   (\texttt{docs/traceability/}) & L3 &
   Built by a Claude Opus subagent run inside OpenCode &
-  Abdullah owns the 14-column schema, the status vocabulary and the 14 open
-  discrepancies, none of which were silently resolved &
+  Abdullah owns the column schema, the status vocabulary and the 14 recorded
+  discrepancies (six still awaiting a decision), none of which were silently
+  resolved &
   Generator hard-fails on wrong row count, duplicate or renumbered ID, invalid
   status or empty cell --- tested against four induced failures, all non-zero
   exit \\
@@ -461,17 +473,19 @@ Component & Purpose & Risk or limitation & Fallback \\
 \midrule
 \endhead
 Change-source API (GitHub) & Pull requests, commits, diffs & Rate limits;
-  availability outside our control & Replay harness; reconciliation polling \\
+  availability outside our control & Mock vendor in tests; reconciliation
+  polling \\
 Work-item API (Jira) & Issues, acceptance criteria, workflow transitions &
   Best-effort delivery with no dead-letter queue; large payloads & Checkpoint
   and reconciliation; body-size limit \\
 Design API (Figma) & Versioned design artifacts and constraints & Coarse event
   coverage; named-version granularity only & Reconciliation polling \\
-PostgreSQL & Events, snapshots, evidence graph, findings, audit & Single
-  storage dependency & Schema is portable; no vendor-specific features relied
-  on \\
-Redis & Job queue and locks & Loss of queued work on failure & Work is
-  reconstructable from the event log \\
+PostgreSQL (managed by Supabase in FYP-1) & Events, snapshots, evidence graph,
+  findings, audit, verification queue & Single storage dependency; the
+  application relies on Supabase authentication and client libraries & The
+  migrations also apply to an embedded PostgreSQL in tests \\
+Redis (target design only) & Job queue and locks; not used by the current build
+  & None yet & The queue is a PostgreSQL table \\
 Open-weight language model and serving runtime & Criterion verification &
   Hardware-bound; licence terms must be observed & Deterministic rules and
   unresolved-evidence reporting continue without it \\
@@ -480,8 +494,8 @@ TypeScript compiler and parser & Symbol extraction & Language-specific; does
   symbols \\
 Schema validation library & Contract definitions & Low & Zod contract tests;
   schemas remain the source of truth \\
-Test framework & Unit and integration tests & Low & Vitest and worker test
-  suites; final environment-dependent run remains an evaluation checklist item \\
+Test framework & Unit and integration tests & Low & Vitest suites, run by the CI
+  workflow on pull requests \\
 \LaTeX{} and Ti\emph{k}Z & Report and diagram production & Build environment
   differences & Committed source plus rendered output \\
 \bottomrule
@@ -518,7 +532,7 @@ Verifier produces fluent but ungrounded verdicts
     abstention \\
 Vendor interface access or rate limits
   & Low & Medium & Closed for all three sources during this iteration; the
-    replay harness remains as a fallback and as the only way to test outage
+    mock vendor remains as a fallback and as the only way to test outage
     behaviour \\
 Report and implementation diverge
   & Medium & Medium & Contracts defined once in code; diagrams generated from
@@ -529,15 +543,19 @@ Report and implementation diverge
 \section{Security and Privacy Considerations}
 \label{sec:ch9-security}
 
-\paragraph{Access is read-only throughout.} All three source integrations use
-read-only, least-privilege scopes. The system never writes to a connected tool.
-This is a design commitment rather than an unimplemented feature: there is no
-write path to remove later.
+\paragraph{The system only reads from the sources.} It never writes to a
+connected tool; this is a design commitment, and there is no write path to remove
+later. The Jira and Figma integrations request read scopes. The default GitHub
+scope (\texttt{repo}) also grants write access, so least privilege is not yet met
+for GitHub.
 
-\paragraph{Credentials.} Tokens are held by one component, encrypted at rest,
-and supplied through environment configuration rather than committed. A
-revocation path is documented. Webhook payloads are authenticated before they
-are parsed, using the signature scheme each vendor specifies.
+\paragraph{Credentials.} Provider tokens are stored in the database and read
+with the service-role key by the web application and the worker. They are held
+in plain text while integrations are being tested; encryption at rest is planned
+for early December 2026. Secrets for the deployment itself are supplied through
+environment configuration rather than committed. A revocation path is documented.
+Webhook payloads are authenticated before they are processed, using the scheme
+each vendor specifies.
 
 \paragraph{Artifact content and the deployment boundary.} The boundary is the
 deployment's own infrastructure (NFR-11). For model egress the requirement is
@@ -554,9 +572,9 @@ also needs the storage part.
 form because a finding cites evidence that must remain readable after the
 source record changes. They contain vendor event data, issue/design/PR
 metadata, references and hashes, but not OAuth access tokens, refresh tokens,
-webhook secrets or encryption keys. The connection table stores secret-bearing
-values only as encrypted ciphertext. A retained-payload secret scan remains a
-release check and has not been reported as a measured result here.
+webhook secrets or encryption keys. The connection table's secret-bearing columns
+are named for ciphertext but currently hold plain text. A retained-payload secret
+scan remains a release check and has not been reported as a measured result here.
 
 \paragraph{Untrusted input.} Work-item text, commit messages and design
 metadata are treated as data, never as instructions. The verifier does not act
@@ -597,7 +615,10 @@ Stated as limitations of the project at the mid stage, not as future work.
         documented, and Jira and Figma outcomes were captured in manual runs on
         27~November, but the repository does not yet contain a reproducible run
         against all three external provider accounts.
-  \item \textbf{The local-inference hardware question remains unresolved.}
-        No reproducible latency and memory measurement is committed yet, so
-        the final model choice and any interactive-latency claim are deferred.
+  \item \textbf{Provider tokens are not yet encrypted.} They are stored in plain
+        text during testing; encryption is planned for early December 2026.
+  \item \textbf{Local inference is not measured.} The model and hardware are
+        recorded (Section~\ref{sec:ch6-model-runtime}), but no reproducible
+        latency or memory measurement is committed, so any interactive-latency
+        claim is deferred.
 \end{itemize}

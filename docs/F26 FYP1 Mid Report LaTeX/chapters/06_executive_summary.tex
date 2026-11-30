@@ -30,7 +30,8 @@ downgraded, and the reason is recorded. The output vocabulary is closed ---
 supported, contradicted, partial, or insufficient evidence --- with freshness
 and review-required carried as separate fields. All inference runs on
 infrastructure the team operates; no repository, ticket or design content is
-transmitted to a hosted model interface.
+transmitted to a hosted model interface. Storage is not yet local: the current
+build uses a managed database and a hosted web application (NFR-11).
 
 \section*{Research position}
 
@@ -49,46 +50,49 @@ borrowed for authority.
 \section*{Status at this evaluation}
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\caption{Status of the iteration 1 deliverables at the mid evaluation.}\label{tab:exec-status}\\
+\caption{Status at the mid evaluation, 30 November 2026.}\label{tab:exec-status}\\
 \hline\textbf{Area} & \textbf{State} & \textbf{Evidence} \\
 \hline\endfirsthead
 \hline\textbf{Area} & \textbf{State} & \textbf{Evidence} \\
 \hline\endhead
 Requirements baseline & Complete & 29 functional and 14 non-functional
   requirements, acceptance check per requirement (Ch.~4) \\
-Design baseline & Complete & Layered architecture, components, data flow,
-  domain model, ERD, verifier loop, anchoring and autonomy-ladder diagrams
-  (Ch.~5) \\
-Reviewer surface & Complete against typed mock data & 19 routes; typecheck, lint
-  and production build pass; 29 static pages generated (Ch.~6) \\
-Evaluation-data pilot & Protocol working, annotation incomplete & 15 cases from
-  3 TypeScript/React repositories; 138 integrity checks, 0 failures; second
-  annotation sheet pending (Ch.~8) \\
-Ingestion, evidence graph, rules & Not started & Declared honestly in Ch.~6 and
-  Ch.~8; sequenced in Ch.~10 \\
-Verifier, gate, local model & Not started & No model downloaded; hardware risk
-  still open \\
-Process evidence & Maintained & 65 commits, 6 merged pull requests, per-member
-  artefacts recorded, GenAI register maintained (Ch.~9) \\
+Design baseline & Complete as a target design & Layered architecture,
+  components, data flow, domain model, ERD, verifier loop, anchoring and
+  autonomy-ladder diagrams (Ch.~5) \\
+Reviewer surface & Built, bound to the database & 24 page routes; typecheck,
+  lint and production build pass (Ch.~8) \\
+Ingestion and evidence graph & Built, partly validated & Three providers,
+  graph, linker and analyser; live runs are manual (Ch.~6, Ch.~8) \\
+Rules and routing & Partial & Only Rule~2 has an evaluator; in-application
+  delivery, no Slack (Ch.~4) \\
+Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
+  fabricated citations with a stub model (T10); Inkling~2 Mini and one A100
+  40\,GB recorded, no measurements (Ch.~6) \\
+Evaluation-data pilot & Pilot complete, not frozen & 15 cases from 3
+  TypeScript/React repositories; 138 integrity checks, 0 failures;
+  $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~8) \\
+Requirements met (FYP-1 scope) & 2 of 37 implemented & 30 partially implemented,
+  5 designed (Ch.~4) \\
+Process evidence & Maintained & 343 commits and 68 merged pull requests on
+  30~November; per-member artefacts and GenAI register (Ch.~9) \\
 \hline\end{longtable}
 
 \section*{Risks and what comes next}
 
-Three risks carry into the second year. Local inference has never been measured
-on this team's hardware, so the ceiling on verification quality is unknown and
-the spike is scheduled as early as a stable packet exists. The reliability and
-verification work has not started, which is reported as a declared variance
-against the iteration plan rather than glossed. And the comparable products have
-been read but not trialled, so that comparison rests on documentation until the
-dated trials are recorded.
+Three risks carry into the second year. Local inference has not been measured on
+the team's hardware, so the ceiling on verification quality is unknown. The
+system is not proven end to end: of the scenarios T1--T11 only T10 is recorded
+as run. And the comparable products have been read but not trialled, so that
+comparison rests on documentation until the dated trials are recorded.
 
-FYP-2 proceeds in dependency order: shared contracts, CI and containers; then
-ingestion reliability proven by replay tests; then the evidence graph, analyser
-and rules; then the packet builder, bounded verifier and provenance gate, with
-the front end bound to the real API and the mock layer removed. Evaluation data
-is frozen before any component is tuned against it, two hard gates (rejection of
-uncited verdicts, and run-to-run agreement) are enforced before any metric is
-reported, and the fine-tuning experiment is decided by a rule written in advance,
-so a negative result is reported as such. The frozen scope list in the team
-checklist --- no new integrations, no autonomous write-back, no hosted model in
-the committed system, no visual certification --- remains in force.
+FYP-2 is mainly measurement. The construction still outstanding is the
+evaluators for Rules~1 and~3, Slack delivery, the commit-pinned requirement
+anchor and policy P4, a scheduled re-check for Rule~2 and the single-host
+deployment. Evaluation data is frozen before any component is tuned against it,
+two hard gates (rejection of uncited verdicts, and run-to-run agreement) are
+enforced before any metric is reported, and the fine-tuning experiment is
+decided by a rule written in advance, so a negative result is reported as such.
+The frozen scope list in the team checklist --- no new integrations, no
+autonomous write-back, no hosted model in the committed system, no visual
+certification --- remains in force.

@@ -76,6 +76,10 @@ team checklist:
 \section{Remaining Modules and Features}
 \label{sec:remaining-modules}
 
+The table lists each package with its full contents as first planned. Much of
+that content now exists (Section~\ref{sec:remaining-scope} and the traceability
+matrix); what is left is the unbuilt part and its measurement.
+
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}}
 \caption{Modules and features remaining for FYP-2, with the planned approach.}\label{tab:remaining-modules}\\
 \hline\textbf{Package} & \textbf{Module} & \textbf{Contents} & \textbf{Owner} \\
@@ -123,7 +127,8 @@ End-to-end scenarios & \texttt{tests/} (all three) &
 Three research deliverables from the panel feedback also remain and are
 deliverables in their own right: the model-selection study with its resource
 budget table (no model may be downloaded before the protocol and the hardware
-are recorded); the three-loop analysis showing what the product manager does
+are recorded, an order that was not followed, as
+Section~\ref{sec:ch6-model-runtime} states); the three-loop analysis showing what the product manager does
 versus what the system does, with the intervention metrics that make the claim
 measurable; and the completed traceability matrix
 (requirement $\rightarrow$ design element $\rightarrow$ module $\rightarrow$ test
@@ -174,31 +179,22 @@ tests green, an evidence row on the board, the diagram updated if structure
 changed, a report note drafted, and any GenAI assistance logged at its level.
 
 \begin{enumerate}
-  \item \textbf{Bootstrap the foundation} --- scaffold the remaining workspace
-        (\texttt{apps/api}, \texttt{apps/worker},
-        \texttt{packages/contracts}, \texttt{db/migrations},
-        \texttt{fixtures/}, \texttt{tools/mock-vendor/}); write the Zod
-        contracts first (event envelope, node and edge types, rule schema,
-        context-packet schema, verdict schema) because the database, the tests,
-        the UI and this report all read from them; add
-        \texttt{docker-compose.yml} and CI with one other member's review
-        required.
-  \item \textbf{Slice A} --- normalisation, idempotency, checkpoints,
-        reconciliation, staleness and the version store, exercised by the
-        replay harness rather than by a live vendor.
-  \item \textbf{Slice B} --- the graph schema, deterministic linking with
-        provenance, the analyser for the committed language, symbol cards,
-        requirement anchors, then the rule set with incremental dispatch.
-  \item \textbf{Slice C} --- the packet builder and its manifest, the local model
-        container, the three-pass verifier, the gate, and the API binding that
-        removes the mock layer from the front end.
+  \item \textbf{Finish the foundation} --- add \texttt{docker-compose.yml}, extend
+        CI to the build and dataset checks, and require one other member's
+        review.
+  \item \textbf{Slice A} --- the replay harness, and the staleness and outage
+        scenarios run end to end against the application.
+  \item \textbf{Slice B} --- requirement anchors with re-anchoring, the
+        evaluators for Rules~1 and~3, policy P4 and incremental dispatch.
+  \item \textbf{Slice C} --- the local model container, Slack delivery and a
+        scheduled re-check for Rule~2.
   \item \textbf{Integrate} --- the scenario set T1--T11 as end-to-end tests, plus
         the degraded-mode pass with the model server switched off.
 \end{enumerate}
 
-The riskiest open question is scheduled as early as it can be: the local
-inference spike runs as soon as a contract-stable packet exists, because the
-hardware ceiling changes what the rest of Slice C is allowed to promise.
+The riskiest open question comes first: the model and hardware are recorded
+(Section~\ref{sec:ch6-model-runtime}), and measuring latency and memory on them
+decides what verification is allowed to promise.
 
 % ---------------------------------------------------------------------------
 \section{Testing and Validation Plan}
@@ -230,13 +226,12 @@ retrieval. Each answers a question the panel asked, and each is reported even if
 the answer is that the feature does not help.
 
 \paragraph{Dataset phases still to run.}
-Complete the annotation round and compute agreement (gate: Cohen's
-$\kappa \geq 0.70$ internally, otherwise revise the manual and re-pilot; the
-internal $\kappa = 0.90$ already passes it, whereas the external Krippendorff's
+The pilot annotation round and its adjudication are complete. The internal
+$\kappa = 0.90$ passes the gate of 0.70, whereas the external Krippendorff's
 $\alpha = 0.64$ against 0.70 is inconclusive and is \emph{not} gated by that
 rule, so the re-run of the external review is a separate condition that must be
-met before any case is frozen); adjudicate every
-disagreement; expand from the 15-case pilot toward a development set of 20--30
+met before any case is frozen. Then expand from the 15-case pilot toward a
+development set of 20--30
 cases and a gold oracle of 30--50, with a training pool of 200--500 for the
 adaptation experiment; run the audit and freeze phase (integrity report,
 supervisor audit of 10--20\% of the gold set plus all rare classes and all
@@ -259,10 +254,10 @@ during FYP-1, which hosts the web application on Vercel and the database on
 managed Supabase; bringing the single-host composition up is Slice A work and is
 what makes both criteria testable.
 
-The front end is already deployable as a static bundle today, which is what
-makes the mid-evaluation demonstration independent of any back-end availability.
-The migrations exist, numbered through \texttt{00039}. The composition file and
-the container definitions are part of Slice A's bootstrap and do not exist yet.
+The web application renders most pages on the server and needs its database, so
+the demonstration depends on that back end being available. The migrations
+exist, numbered through \texttt{00045}. The composition file and the container
+definitions are part of the remaining foundation work and do not exist yet.
 
 % ---------------------------------------------------------------------------
 \section{Tentative Timeline}
@@ -282,14 +277,14 @@ are to be read as measurement checkpoints over a system that exists.
 \hline\endfirsthead
 \hline\textbf{Period (relative)} & \textbf{Work} & \textbf{Checkpoint} \\
 \hline\endhead
-Weeks 1--2 & Bootstrap, contracts, CI, containers; annotation round completed
-  and agreement reported & Foundation reviewable; dataset pilot evidence closed \\
+Weeks 1--2 & Containers and CI completion; supervisor audit of the pilot
+  & Foundation reviewable; dataset pilot evidence closed \\
 Weeks 3--6 & Slice A end to end with the replay harness; Slice B graph and
   linking & Reliability scenarios T7 and T8 demonstrated \\
-Weeks 7--9 & Analyser, symbol cards, anchors, rules; local inference spike &
-  Hardware ceiling recorded; retrieval measured \\
-Weeks 10--12 & Slice C: packets, verifier, gate; API binding replaces the mock
-  layer & T1--T6, T9--T11 passing; T10 demonstrated as the failure case \\
+Weeks 7--9 & Anchors and remaining rules; local inference measurements &
+  Latency and memory recorded; retrieval measured \\
+Weeks 10--12 & Slice C: model container, Slack delivery, scheduled re-check
+  & T1--T6, T9--T11 passing; T10 demonstrated as the failure case \\
 Weeks 13--15 & Dataset expansion and freeze; benchmark against baselines;
   ablations & Frozen oracle; per-class results \\
 Weeks 16--18 & Adaptation experiment and its go/no-go decision; user study;

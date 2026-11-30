@@ -55,7 +55,8 @@ of \textbf{12 October 2026} and uses three values: \emph{Complete} where the nam
 evidence exists and has been reviewed by the two members who did not produce it,
 \emph{In progress} where work has started and partial evidence exists, and
 \emph{Planned} where the design decision is made and recorded but implementation
-has not begun.
+has not begun. Entries marked \emph{(30~Nov)} were corrected or updated on
+30~November 2026.
 
 % Status values reflect the current evidence available in the repository.
 
@@ -73,12 +74,12 @@ No. & Feedback & Action taken & Status & Evidence \\
   & Use cases and actor split, Ch.~4; intervention metrics in the NFRs.
     Design recorded; the intervention metrics are not yet measured \\
 2 & Research which model and what resources
-  & Selection protocol and candidate matrix written before any model was
-    downloaded. No model named on reputation; the protocol fixes the split,
-    schema, metrics and thresholds, and the choice is recorded with its version
-    and date.
+  & A selection protocol and candidate matrix were to be written before any model
+    was downloaded. That order was not followed: the model was selected and run
+    first. The choice, hardware and date are recorded. \emph{(30~Nov)}
   & In progress
-  & Model-selection protocol and candidate matrix, Ch.~5 \\
+  & Model record, Ch.~6; protocol, candidate matrix and resource measurements
+    outstanding \\
 3 & Add a traceability aspect
   & New \texttt{Requirement} entity and \texttt{SATISFIES} relation carrying a
     commit-pinned \texttt{CodeAnchor}, with re-anchoring by symbol, then content
@@ -113,15 +114,17 @@ No. & Feedback & Action taken & Status & Evidence \\
     tests; threshold published. A low-documentation cohort is retained and
     reported separately.
   & In progress
-  & Eligibility rubric and scoring script; repository catalogue with accepted
-    repositories recorded. Low-documentation cohort not yet assembled \\
+  & Eligibility rubric; repository catalogue with accepted repositories
+    recorded. Scoring script and low-documentation cohort not yet built
+    \emph{(30~Nov)} \\
 8 & Robust context management
   & Deterministic context packet under a fixed token budget, with per-slot
     allocation, fixed eviction order, syntax-tree-aligned chunking and hybrid
     retrieval. A manifest is stored with every verdict.
   & In progress
-  & Context-packet design and verifier-loop diagram, Ch.~5. Builder and
-    manifest implemented; AST-aligned chunking outstanding \\
+  & Context-packet design and verifier-loop diagram, Ch.~5. Builder, manifest
+    and syntax-tree-aligned symbol extraction implemented; hybrid retrieval
+    outstanding \emph{(30~Nov)} \\
 9 & Use the model for large code design
   & Accepted with a stated limit. Map-then-zoom over a repository map and symbol
     index, full detail only for selected regions, under a fixed pass cap.
@@ -306,14 +309,14 @@ Proposal revision and panel response
   & 08 Oct & 08 Oct & Complete
   & Revised proposal and plan-of-action document; action register earlier in
     this chapter \\
-Diagram set (thirteen diagrams)
+Diagram set (twelve diagrams)
   & 08 Oct & 11 Oct & Complete
-  & \texttt{diagrams/} with one build script; all thirteen render from
-    committed source \\
+  & \texttt{diagrams/} with one build script; all twelve render from
+    committed source \emph{(30~Nov)} \\
 Repository scaffold, CI, container composition
-  & 08 Oct & 08 Oct & Complete
-  & Monorepo and CI scaffold, \texttt{b09e05a}; container composition is
-    documented in the repository setup \\
+  & 08 Oct & -- & Partial
+  & Monorepo scaffold, \texttt{b09e05a}; CI workflow added 13~October,
+    \texttt{7db8bc1}; no container composition exists \emph{(30~Nov)} \\
 Shared contracts frozen
   & 09 Oct & 09 Oct & Complete
   & \texttt{packages/contracts}; event envelope, node and edge types, verdict
@@ -324,9 +327,9 @@ Database schema realised from the ERD
     \texttt{cb29692} \\
 Ingestion reliability (mock vendor, deduplication, out-of-order,
   reconciliation, \texttt{SOURCE\_STALE})
-  & 11 Oct & 11 Oct & Complete
-  & Replay harness and reliability implementation \texttt{46d04f6}; convergence
-    evidence is recorded in the ingestion tests \\
+  & 11 Oct & -- & Partial
+  & In-memory ingestion engine and mock vendor \texttt{46d04f6}; end-to-end
+    scenarios against the application are outstanding \emph{(30~Nov)} \\
 Evidence graph and deterministic linking
   & 11 Oct & 11 Oct & Complete
   & Graph tables and work-item key resolution \texttt{6a7998e},
@@ -351,8 +354,8 @@ Reviewer interface (evidence case, link confirmation)
     \texttt{a037d16} \\
 Live source adapters (three sources)
   & Not planned & 11 Oct & Complete
-  & Read-only authenticated adapters; mock vendor retained as the conformance
-    harness \texttt{c95df34} \\
+  & Authenticated adapters \texttt{c95df34}; mock vendor retained in the
+    contract tests \\
 Pilot evaluation set and annotation round
   & 09 Oct & 11 Oct & Partial
   & Pilot cases across three repositories; two independent annotation files;
@@ -365,13 +368,17 @@ Mid report chapters
 \bottomrule
 \end{longtable}
 
-\paragraph{Summary.} Eleven milestones are listed above: the implementation
-milestones and the live-adapter addition were completed during the iteration;
-the pilot evaluation remains partial because adjudication and supervisor audit
-are outstanding. The report-writing milestone was completed later than the
-initial draft checkpoint, and the clean-compile gate remains open. The
-Iteration~1 objective was achieved for the deterministic foundation and source
-access; the local-inference hardware question remains unresolved.
+\paragraph{Summary.} Fourteen milestones are listed above: ten are complete and
+four partial (scaffold and containers, ingestion reliability, the pilot
+evaluation set and the report). On 12~October the Iteration~1 objective had been
+achieved for the deterministic foundation and source access, and the
+local-inference hardware question was unresolved.
+
+\paragraph{Update, 30~November 2026.} Annotation disagreements have been
+adjudicated; the supervisor audit remains. The model and hardware are recorded
+(Section~\ref{sec:ch6-model-runtime}), without latency or memory measurements.
+Chapters~6 and~9, listed as outstanding in the deviation table below, now
+contain text. A clean compile has not been re-verified.
 
 \paragraph{Iteration objective.} The Iteration~1 objective was to establish the
 foundations and retire the two external unknowns named in the iteration
@@ -380,8 +387,8 @@ strategy above. The vendor-access unknown is now
 working, the available event types are recorded, and the delivery semantics of
 each vendor are documented. The local-inference unknown is
 \textbf{open}: no reproducible latency and memory measurement is committed yet,
-so the final model choice and any claim about interactive local inference are
-deferred until that benchmark is run.
+so any claim about interactive local inference is deferred until that benchmark
+is run.
 
 \paragraph{Scope changes since the proposal.} Two items left the committed
 scope to pay for the additions accepted in the action register. Narrative
@@ -393,7 +400,7 @@ modelling and labelling effort without adding a contribution.
 
 One item entered scope that the original build plan did not contain. Live
 source adapters for the three bound systems were implemented during this
-iteration, alongside the existing replay harness rather than in place of it.
+iteration, alongside the existing mock vendor rather than in place of it.
 The harness is retained permanently: duplicate delivery, out-of-order arrival,
 an undelivered webhook and a prolonged outage cannot be produced on demand
 against a live service, so the scenarios behind the reliability claims are only

@@ -22,7 +22,7 @@ decisive finding is accompanied by the file, line range and artifact version it
 was derived from. A finding that cannot cite its evidence is not shown as a
 finding.
 
-All model inference runs on infrastructure the team owns. No repository content,
+All model inference runs on infrastructure the team operates. No repository content,
 ticket text or design data is transmitted to a third-party model interface. The
 model boundary and the deployment boundary are separate claims: during this
 iteration the web application and the database run on managed services, so the
@@ -270,10 +270,11 @@ increase in findings they dismiss.
 
 \subsection*{Constraints}
 
-\textbf{Deployment and privacy.} The system runs within a single self-hosted
-deployment boundary, and artifact content does not leave it. This rules out
-hosted model interfaces in the committed system and bounds model selection to
-what the available hardware can serve.
+\textbf{Deployment and privacy.} The system is to run within a single
+self-hosted deployment boundary that artifact content does not leave. This rules
+out hosted model interfaces in the committed system and bounds model selection
+to what the available hardware can serve. The current build does not yet keep
+storage inside that boundary (NFR-11, Chapter~4).
 
 \textbf{Source system behaviour.} Notification coverage, delivery guarantees and
 rate limits are set by the external products and cannot be altered. The design
@@ -308,13 +309,17 @@ evidence, which is the premise the entire output format rests on.
 and the content necessary to verify a criterion. It does not perform
 individual-level performance measurement, and the audit record exists to make
 findings re-readable rather than to attribute productivity to people. Because
-inference is local, source code and design material remain inside the team's own
-infrastructure, which also makes the system usable by organisations whose
-policies prevent sending code to an external service.
+inference is local, source code and design material are not sent to a
+third-party model. The target deployment also keeps them in the team's own
+infrastructure, which would make the system usable by organisations whose
+policies prevent sending code to an external service; the current build still
+stores data on managed services.
 
-\textbf{Access and credentials.} All access to source systems is read-only and
-least-privilege. Credentials are encrypted at rest and a revocation path is
-documented. The system never writes to the connected tools.
+\textbf{Access and credentials.} The system never writes to the connected tools,
+and access is intended to be read-only and least-privilege. At present the
+default GitHub scope also grants write access, and credentials are stored in
+plain text while integrations are being tested; encryption at rest is planned
+for early December 2026. A revocation path is documented.
 
 \textbf{Treatment of untrusted content.} Issue text, commit messages and design
 metadata are treated as untrusted input. The verifier does not act on
