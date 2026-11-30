@@ -144,27 +144,33 @@ ready-to-paste **"Worksheet §5 view"** table with exactly those six columns.
 ## Discrepancy register (proposal ↔ chapter 4 ↔ TODO ↔ worksheet)
 
 Recorded rather than silently resolved; rows needing a human decision are marked **[decide]**.
-All six marked items (D1, D2, D3, D5, D10, D12) are **still open** as of 2026-11-30: no
-team decision is recorded.
+Decided on 1 December 2026. **D2** is closed: chapter 4's grouped table was replaced by the
+generated fragment, so the five omitted FRs are covered. **D1** is decided: the report states
+that the NFR numbering is its own. **D3** is decided: the inherited T-mappings are re-derived
+by Mishal, with a dash where no T1-T11 scenario applies. **D5** is decided: repository-level
+stands and the report carries the correction note. **D10** is retargeted to the FYP-1 final
+evaluation's demo script, not the mid-evaluation one. **D12** remains open: Mishal confirms or
+overwrites the 14 derived non-functional owners.
 
 - **D1 — NFR numbering exists only in ch4.** Proposal §15.2 is an *unnumbered*
   "Quality attribute / Measurable target" table with 11 rows; chapter 4 numbers
   **NFR-01..NFR-14** (14). The matrix uses ch4's IDs (they are the canonical list) and
   records the proposal row per NFR in `source_proposal_ref`. Two ch4 NFRs have no §15.2
-  row at all: NFR-04 (graceful degradation → proposal §14 + §24.1 fallbacks) and NFR-06
-  (intervention/prompt metrics → proposal §23.2). **[decide]** whether the report should
-  say the NFR numbering is the report's own.
+  row at all: NFR-04 (graceful degradation → proposal §14 + §24.2 fallbacks) and NFR-06
+  (intervention/prompt metrics → proposal §23.2). **Decided:** the report says the NFR
+  numbering is its own (chapter 4, §Non-Functional Requirements).
 - **D2 — chapter 4's traceability table omits five FRs.** Its `tab:traceability` covers
   FR-01..FR-18 and FR-22..FR-25, FR-28, FR-29 but **not FR-19, FR-20, FR-21, FR-26,
   FR-27**. This matrix includes them (43 rows, no gaps). Their `module` cells are derived:
   FR-19 → `conflicts/`, FR-26 and FR-27 → `analyser/` (from the group headings in ch4
   §Functional Requirements); FR-20 and FR-21 → `--` because no planned package exists for
-  label/split handling or export. **[decide]**: backfill ch4's table, or swap in the
-  generated fragment.
+  label/split handling or export. **Closed:** ch4's grouped table was replaced by the
+  generated fragment, which covers the five FRs.
 - **D3 — grouped rows vs one row per requirement.** ch4 groups FRs ("FR-07 to 11 → T10",
   "FR-01, 02 → T7, T8", …). This matrix inherits those exact T-mappings per row instead of
   re-deriving them; the inherited ones are called out in `notes` (e.g. FR-07's tie to T10
-  is weak — T10 really exercises FR-10). **[decide]** whether to tighten them in ch4.
+  is weak — T10 really exercises FR-10). **Decided:** Mishal re-derives the inherited
+  T-mappings, with a dash where no T1-T11 scenario applies. The CSV is not yet changed.
 - **D4 — columns ch4's table does not have.** ch4's table has 4 columns (FR, design
   element, module, test scenario). The matrix adds proposal reference, figure, code
   artefact, demo step, status, evidence, owner and notes — required by worksheet §5 and
@@ -172,9 +178,10 @@ team decision is recorded.
 - **D5 — FR-20 wording differs.** Proposal §15.1: "respecting the **project-level** data
   split"; ch4: "respecting the **repository-level** data split"; dataset README: "splits
   are by repository, never by example". The matrix follows ch4's wording (it matches the
-  dataset protocol). **[decide]** whether the proposal text needs a correction note.
+  dataset protocol). **Decided:** repository-level stands, and the report carries the
+  correction note (a footnote on FR-20 in chapter 4). The submitted proposal is not edited.
 - **D6 — TODO text is stale.** TODO §1.3 and §5 now record the matrix as done, but §5 still
-  counts "14 **[decide]** discrepancies"; six are marked. §5 also suggests swapping the
+  counts "14 **[decide]** discrepancies"; six were marked. §5 also suggests swapping the
   generated fragment into ch4, which has been done. For the TODO owner.
 - **D7 — worksheet columns.** Worksheet §5 specifies 6 columns; the task schema specifies
   14. The 14 are a strict superset (mapping above), so both are satisfied; if the group
@@ -186,14 +193,15 @@ team decision is recorded.
 - **D9 — T1..T11 are mostly not run as scenarios.** TODO §3.4 ticks only T10
   (`apps/worker/test/e2e-gate.test.ts`). A `test_case` cell means "scenario specified", not
   "test passing"; a row's note names the tests that do run.
-- **D10 — demo steps are provisional.** No demo script exists (TODO §7 open) and the
-  worksheet's §4 "Live demonstration plan" is an empty template, so there are no numbered
-  demo steps to cite. The matrix uses three descriptive tokens derived from TODO §7's
-  run-through and the demo protocol §2 phases — `demo-normal`, `demo-failure` (plus
+- **D10 — demo steps are provisional.** No final-evaluation demo script exists. The
+  mid-evaluation worksheet's §4 "Live demonstration plan" (the `.md` copy) numbers six
+  steps, which the matrix does not cite. It uses three descriptive tokens derived from
+  TODO §7's run-through and the demo protocol §2 phases — `demo-normal`, `demo-failure` (plus
   `demo-edge`/`demo-evidence`/`demo-boundaries` accepted by the validator) — on 7 rows:
   FR-04, FR-06, FR-11, FR-17 (normal chain) and FR-02, FR-10, FR-15 (the two failure cases
   TODO §7 names: fabricated citation downgraded; duplicate event → no duplicate finding).
-  **[decide]**: when the demo script numbers its steps, replace the tokens here.
+  **Retargeted:** when the FYP-1 final evaluation's demo script (not the mid-evaluation
+  one) numbers its steps, replace the tokens here.
 - **D11 — planned package names were never created.** The code lives under `apps/web`,
   `apps/worker`, `packages/contracts` and `supabase/migrations`, not under ch4's
   `ingestion/`, `store/`, `verify/` and the rest. Rows with code now name the real path; a

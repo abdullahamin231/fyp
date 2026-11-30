@@ -413,7 +413,11 @@ FR-18 & Support acknowledge, resolve, dispute, suppress and reopen, each with a
 FR-19 & Let an authorised user edit state maps, grace periods, thresholds and
         rule activation, with every change versioned. & PM, admin & M \\
 FR-20 & Store disputed verdicts as labelled corrections for the next adaptation
-        round, respecting the repository-level data split. & Reviewer, developer & A \\
+        round, respecting the repository-level data split.\footnote{The proposal
+        (\S15.1) says \emph{project-level}. This report says
+        \emph{repository-level}, matching the dataset protocol, whose split
+        manifest keys on repository, and matching the system, which identifies a
+        repository but has no project entity.} & Reviewer, developer & A \\
 FR-21 & Export benchmark and audit evidence without tokens or private raw
         content. & System & All \\
 FR-29 \textit{(new)} & Propose the workflow state map and default grace period
@@ -426,7 +430,12 @@ FR-29 \textit{(new)} & Propose the workflow state map and default grace period
 \label{sec:nfr}
 
 Each non-functional requirement has a measurable target. Targets marked
-\emph{provisional} are frozen after the technical spike.
+\emph{provisional} are frozen after the technical spike. The NFR numbering below is
+this report's own: the proposal's quality-attribute table (\S15.2) is unnumbered and
+has eleven rows. Its security row is split here into NFR-09 and NFR-10, and two
+requirements here have no row in it --- NFR-04 (graceful degradation, from proposal
+\S14 and \S24.2) and NFR-06 (intervention and prompt metrics, from proposal
+\S23.2).
 
 \subsection{Reliability}
 \begin{itemize}
@@ -705,9 +714,11 @@ stub model, while NFR-07 is still only designed.
 Second, a dash in the test column means no T1--T11 scenario applies, not that the
 requirement is verified; a scenario named there is specified, and of the eleven
 only T10 is recorded as run. Third, the demo-step column is provisional and must
-be renumbered once the demo script exists. Six discrepancies between this matrix,
-the proposal and chapter~4, recorded in
-\texttt{docs/traceability/README.md}, still need a decision from the team.
+be renumbered once the final evaluation's demo script numbers its steps. Of six
+discrepancies between this matrix, the proposal and chapter~4, recorded in
+\texttt{docs/traceability/README.md}, four are now decided; the demo-step tokens
+await that script and non-functional ownership awaits the chapter owner's
+confirmation.
 
 \begin{landscape}
 \input{../traceability/chapter4_table}

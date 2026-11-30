@@ -3,7 +3,7 @@
 > **Generated file — do not edit by hand.**
 > Source: [`traceability_matrix.csv`](traceability_matrix.csv)  
 > Generator: `python3 docs/traceability/build_matrix.py`  
-> CSV SHA-256 (first 12): `e1af38803146` · rows: **43** (29 FR + 14 NFR)
+> CSV SHA-256 (first 12): `3814ca4b4066` · rows: **43** (29 FR + 14 NFR)
 
 Regenerate and commit at every gate (proposal §18.1 delivery gates and the
 evaluation tag freeze, TODO §7). See [`README.md`](README.md) for column
@@ -106,7 +106,7 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 | NFR-01 | proposal §15.2 Idempotency / convergence (unnumbered in proposal) | non_functional |
 | NFR-02 | proposal §15.2 Reliability / availability (unnumbered in proposal) | non_functional |
 | NFR-03 | proposal §15.2 Incremental correctness (unnumbered in proposal) | non_functional |
-| NFR-04 | proposal §14; §24.1 (no matching §15.2 row) | non_functional |
+| NFR-04 | proposal §14; §24.2 (no matching §15.2 row) | non_functional |
 | NFR-05 | proposal §15.2 Usability (unnumbered in proposal) | non_functional |
 | NFR-06 | proposal §23.2 New measurable targets | non_functional |
 | NFR-07 | proposal §15.2 Performance / latency (unnumbered in proposal) | non_functional |
