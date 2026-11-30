@@ -1,6 +1,6 @@
 % =============================================================================
 % UNIFY traceability matrix -- GENERATED FILE, DO NOT EDIT BY HAND.
-% Source:  docs/traceability/traceability_matrix.csv (sha256 4a6d2dfec183)
+% Source:  docs/traceability/traceability_matrix.csv (sha256 e1af38803146)
 % Generate: python3 docs/traceability/build_matrix.py
 % Rows: 43 (FR-01..FR-29 and NFR-01..NFR-14), identical to the CSV and to
 %        docs/traceability/traceability_matrix.md.
@@ -65,13 +65,13 @@ NFR-03 & Incremental correctness (>=99\% agreement with full rescan) & Increment
 NFR-04 & Graceful degradation with the model server down & Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) [fig:\allowbreak{}autonomy-ladder] & apps/\allowbreak{}worker/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
 NFR-05 & PM completes the acceptance task without developer help & UC-05 configuration approval; reviewer surface [fig:\allowbreak{}usecase] & ui/\allowbreak{} & -- & fyp1 & designed & -- \\
 NFR-06 & PM-directed prompts and human interventions reported separately & Three-loop metrics:\allowbreak{} interventions per 100 events, prompts per finding (TODO §1.1) & -- & -- & fyp1 & designed & -- \\
-NFR-07 & p95 pull-request analysis under 60 seconds (provisional) & Single-host performance budget (ch5 Architectural Components) & -- & -- & fyp1 & designed & -- \\
+NFR-07 & p95 pull-request analysis under 60 seconds (provisional) & Single-host performance budget (ch5 Architectural Components) & -- & -- & fyp2 & designed & -- \\
 NFR-08 & Single-host Docker Compose deployment including the model server & Deployment footprint (proposal §14) [diagrams/\allowbreak{}11\_\allowbreak{}deployment.\allowbreak{}tex (unwired)] & -- & -- & fyp1 & designed & -- \\
 NFR-09 & Read-only least-privilege scopes with tokens encrypted at rest & Inbound interface:\allowbreak{} read-only, least privilege, credentials held by one service (ch5 Interfaces) [fig:\allowbreak{}components] & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}lib/\allowbreak{}integrations/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
 NFR-10 & Artifact text treated as untrusted input, output schema enforced & Verdict schema validation at the gate (ch5 Process/\allowbreak{}Behavior Design) [fig:\allowbreak{}verifier-loop] & packages/\allowbreak{}contracts/\allowbreak{}; apps/\allowbreak{}worker/\allowbreak{}src/\allowbreak{}verifier/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
 NFR-11 & No repository, ticket or design content leaves the deployment & Trust boundary around the deployment (ch5 System Architecture) [fig:\allowbreak{}layered-arch] & apps/\allowbreak{}worker/\allowbreak{}src/\allowbreak{}model/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
-NFR-12 & 100\% provenance on decisive verdicts, <=2\% unsupported assertions & Verdict/\allowbreak{}provenance gate; hard gate 1 (ch5 Process/\allowbreak{}Behavior Design) [fig:\allowbreak{}verifier-loop] & packages/\allowbreak{}contracts/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
-NFR-13 & At least 80\% correct abstention on labelled ambiguous cases & INSUFFICIENT\_\allowbreak{}EVIDENCE as a first-class verdict (ch5 Design Evolution) [fig:\allowbreak{}verifier-loop] & packages/\allowbreak{}contracts/\allowbreak{}; apps/\allowbreak{}worker/\allowbreak{}src/\allowbreak{}verifier/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
+NFR-12 & 100\% provenance on decisive verdicts, <=2\% unsupported assertions & Verdict/\allowbreak{}provenance gate; hard gate 1 (ch5 Process/\allowbreak{}Behavior Design) [fig:\allowbreak{}verifier-loop] & packages/\allowbreak{}contracts/\allowbreak{} & -- & fyp2 & partially\newline implemented & -- \\
+NFR-13 & At least 80\% correct abstention on labelled ambiguous cases & INSUFFICIENT\_\allowbreak{}EVIDENCE as a first-class verdict (ch5 Design Evolution) [fig:\allowbreak{}verifier-loop] & packages/\allowbreak{}contracts/\allowbreak{}; apps/\allowbreak{}worker/\allowbreak{}src/\allowbreak{}verifier/\allowbreak{} & -- & fyp2 & partially\newline implemented & -- \\
 NFR-14 & Same packet, pinned model and settings give the same verdict class & Packet manifest plus pinned model settings (ch5 Data Design) [fig:\allowbreak{}erd] & apps/\allowbreak{}worker/\allowbreak{}; packages/\allowbreak{}contracts/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
 \hline
 \end{longtable}

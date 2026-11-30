@@ -3,7 +3,7 @@
 > **Generated file — do not edit by hand.**
 > Source: [`traceability_matrix.csv`](traceability_matrix.csv)  
 > Generator: `python3 docs/traceability/build_matrix.py`  
-> CSV SHA-256 (first 12): `4a6d2dfec183` · rows: **43** (29 FR + 14 NFR)
+> CSV SHA-256 (first 12): `e1af38803146` · rows: **43** (29 FR + 14 NFR)
 
 Regenerate and commit at every gate (proposal §18.1 delivery gates and the
 evaluation tag freeze, TODO §7). See [`README.md`](README.md) for column
@@ -13,8 +13,8 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 
 - Requirements: **43** = 29 functional (FR-01..FR-29) + 14 non-functional (NFR-01..NFR-14); no gaps, no duplicates (asserted by `build_matrix.py`).
 - Status: `designed` 10, `implemented` 2, `partially_implemented` 31
-- Phase fyp1: 37 rows — designed 5, implemented 2, partially_implemented 30
-- Phase fyp2: 6 rows — designed 5, partially_implemented 1
+- Phase fyp1: 34 rows — designed 4, implemented 2, partially_implemented 28
+- Phase fyp2: 9 rows — designed 6, partially_implemented 3
 - Empty cells (`--`): design_figure 4, module 3, code_artifact 10, test_case 26, demo_step 36, evidence_link 0
 
 ## Functional requirements (FR-01..FR-29)
@@ -61,13 +61,13 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 | NFR-04 | Graceful degradation with the model server down | Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) | fig:autonomy-ladder | apps/worker/ | apps/worker/src/verifier/loop.ts; apps/worker/src/model/ollama.ts | -- | -- | fyp1 | partially_implemented | apps/worker/src/verifier/loop.ts @ 96cd206 | Abdullah Amin |
 | NFR-05 | PM completes the acceptance task without developer help | UC-05 configuration approval; reviewer surface | fig:usecase | ui/ | -- | -- | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin |
 | NFR-06 | PM-directed prompts and human interventions reported separately | Three-loop metrics: interventions per 100 events, prompts per finding (TODO §1.1) | -- | -- | -- | -- | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin, Mishal Fatima |
-| NFR-07 | p95 pull-request analysis under 60 seconds (provisional) | Single-host performance budget (ch5 Architectural Components) | -- | -- | -- | -- | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin |
+| NFR-07 | p95 pull-request analysis under 60 seconds (provisional) | Single-host performance budget (ch5 Architectural Components) | -- | -- | -- | -- | -- | fyp2 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin |
 | NFR-08 | Single-host Docker Compose deployment including the model server | Deployment footprint (proposal §14) | diagrams/11_deployment.tex (unwired) | -- | -- | -- | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/diagrams/11_deployment.tex | Haaniah Ismail |
 | NFR-09 | Read-only least-privilege scopes with tokens encrypted at rest | Inbound interface: read-only, least privilege, credentials held by one service (ch5 Interfaces) | fig:components | apps/web/src/lib/integrations/ | apps/web/src/app/api/integrations/[provider]/authorize/route.ts; apps/web/src/lib/integrations/tokens.ts; packages/contracts/src/secret-box.ts | -- | -- | fyp1 | partially_implemented | apps/web/src/app/api/integrations/[provider]/authorize/route.ts @ 96cd206 | Haaniah Ismail |
 | NFR-10 | Artifact text treated as untrusted input, output schema enforced | Verdict schema validation at the gate (ch5 Process/Behavior Design) | fig:verifier-loop | packages/contracts/; apps/worker/src/verifier/ | packages/contracts/src/gate.ts; apps/worker/src/verifier/schemas.ts | -- | -- | fyp1 | partially_implemented | packages/contracts/src/gate.ts @ 96cd206 | Abdullah Amin |
 | NFR-11 | No repository, ticket or design content leaves the deployment | Trust boundary around the deployment (ch5 System Architecture) | fig:layered-arch | apps/worker/src/model/ | apps/worker/src/model/ollama.ts; apps/web/src/app/api/chat/route.ts | -- | -- | fyp1 | partially_implemented | apps/worker/src/model/ollama.ts @ 96cd206 | Abdullah Amin |
-| NFR-12 | 100% provenance on decisive verdicts, <=2% unsupported assertions | Verdict/provenance gate; hard gate 1 (ch5 Process/Behavior Design) | fig:verifier-loop | packages/contracts/ | packages/contracts/src/gate.ts | -- | -- | fyp1 | partially_implemented | packages/contracts/src/gate.ts @ 96cd206 | Abdullah Amin |
-| NFR-13 | At least 80% correct abstention on labelled ambiguous cases | INSUFFICIENT_EVIDENCE as a first-class verdict (ch5 Design Evolution) | fig:verifier-loop | packages/contracts/; apps/worker/src/verifier/ | packages/contracts/src/gate.ts; apps/worker/src/verifier/loop.ts | -- | -- | fyp1 | partially_implemented | packages/contracts/src/gate.ts @ 96cd206 | Abdullah Amin |
+| NFR-12 | 100% provenance on decisive verdicts, <=2% unsupported assertions | Verdict/provenance gate; hard gate 1 (ch5 Process/Behavior Design) | fig:verifier-loop | packages/contracts/ | packages/contracts/src/gate.ts | -- | -- | fyp2 | partially_implemented | packages/contracts/src/gate.ts @ 96cd206 | Abdullah Amin |
+| NFR-13 | At least 80% correct abstention on labelled ambiguous cases | INSUFFICIENT_EVIDENCE as a first-class verdict (ch5 Design Evolution) | fig:verifier-loop | packages/contracts/; apps/worker/src/verifier/ | packages/contracts/src/gate.ts; apps/worker/src/verifier/loop.ts | -- | -- | fyp2 | partially_implemented | packages/contracts/src/gate.ts @ 96cd206 | Abdullah Amin |
 | NFR-14 | Same packet, pinned model and settings give the same verdict class | Packet manifest plus pinned model settings (ch5 Data Design) | fig:erd | apps/worker/; packages/contracts/ | apps/worker/src/packet/hash.ts; packages/contracts/src/gate.ts; apps/worker/src/model/ollama.ts | -- | -- | fyp1 | partially_implemented | apps/worker/src/packet/hash.ts @ 96cd206 | Abdullah Amin |
 
 ## Proposal reference
@@ -190,7 +190,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 - **FR-17** — The change view reads stored findings, verdicts and evidence from Supabase. Missing for acceptance: no test loads it and checks a known linked chain.
 - **FR-18** — The five actions are persisted with transition validation, a required reason and an audit row; transitions are tested in packages/contracts/test/finding.test.ts. Missing for acceptance: no test of the action shows each accepted transition in the audit log.
 - **FR-19** — Saving a rule inserts a new version (apps/web/src/lib/domain/rule-version.test.ts). Missing for acceptance: no preview of the change's effect.
-- **FR-20** — A dispute is stored with its reason and the disputed verdict id. Missing for acceptance: no labelled correction and no exclusion from the test split.
+- **FR-20** — A dispute is stored with its reason and the disputed verdict id. Missing for acceptance: no labelled correction and no exclusion from the test split. Phase fyp1: the acceptance check is that a correction is stored and excluded from the test split; training an adapter on corrections is Iteration 4 work outside this row.
 - **FR-21** — Audit export to CSV and JSONL (apps/web/src/lib/domain/audit.test.ts). Missing for acceptance: no benchmark export and no check that exports exclude tokens or private raw content.
 - **FR-22** — Requirement nodes are upserted for nfr-labelled issues (apps/worker/test/jira-ingest.test.ts) and the anchor table and contract exist (packages/contracts/test/graph.test.ts). Nothing creates a SATISFIES edge or an anchor.
 - **FR-23** — Only the anchor table and contract exist (counted under FR-22); no re-anchoring pass. The anchor figure still carries an illustrative FR-07 label that collides with the real FR-07 (TODO section 5).
@@ -203,17 +203,17 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 - **NFR-01** — Duplicate deliveries and stale Jira versions are rejected (apps/worker/test/jira-ingest.test.ts, apps/worker/test/link-pull-request.test.ts). Out-of-order convergence across the whole event-to-finding path (T7) is not tested.
 - **NFR-02** — Reconciliation and polling replay missed changes (apps/web/src/lib/integrations/github-reconcile.test.ts, apps/web/src/lib/integrations/jira-reconcile.test.ts; docs/evidence/2026-11-27-jira-reconcile-replay/). No fault-injection run shows zero lost events.
 - **NFR-03** — No full-rescan mode exists, so incremental agreement cannot be measured. NFR numbering is ch4's.
-- **NFR-04** — An unreachable model yields MODEL_UNAVAILABLE and an abstention (apps/worker/test/loop.test.ts, apps/worker/test/e2e-gate.test.ts). No end-to-end run with the model server stopped.
+- **NFR-04** — An unreachable model yields MODEL_UNAVAILABLE and an abstention (apps/worker/test/loop.test.ts, apps/worker/test/e2e-gate.test.ts). No end-to-end run with the model server stopped. Phase fyp1: Chapter 10's Iteration 3 gate requires degraded mode to be demonstrated.
 - **NFR-05** — No participant session has been run. The reviewer interface exists, but this requirement is a user outcome that the repository cannot show.
 - **NFR-06** — Prompts and interventions are not instrumented.
-- **NFR-07** — apps/worker/src/scripts/evaluate-analyser.ts prints analyser time per pilot case; model inference time and p95 are not measured on the declared hardware.
+- **NFR-07** — apps/worker/src/scripts/evaluate-analyser.ts prints analyser time per pilot case; model inference time and p95 are not measured on the declared hardware. Phase fyp2: the target is provisional and Chapter 10's Iteration 4 gate finalises provisional targets with evidence.
 - **NFR-08** — No docker-compose.yml exists; apps/worker/deploy/ holds systemd units and scripts/setup-a100.sh a manual host setup.
 - **NFR-09** — OAuth connections request configured scopes. The acceptance check fails: packages/contracts/src/secret-box.ts stores tokens as plain text, and the default GitHub scope 'repo' is not read-only.
 - **NFR-10** — Malformed or schema-invalid output is rejected (packages/contracts/test/gate.test.ts, apps/worker/test/e2e-gate.test.ts). No test injects an artifact that contains instructions.
 - **NFR-11** — Boundary: the deployment's own infrastructure. Model egress satisfied by configuration: the configured provider calls only the local model server (apps/worker/src/config.ts, apps/worker/test/ollama.test.ts); no egress capture has been run. Storage locality pending: the FYP-1 build uses managed PostgreSQL and hosts the web application on Vercel; may change in FYP-2.
-- **NFR-12** — The gate rejects decisive verdicts without resolved provenance (packages/contracts/test/gate.test.ts). The 2% unsupported-assertion rate is not measured against the gold set.
-- **NFR-13** — Abstention paths are tested (apps/worker/test/e2e-gate.test.ts). Abstention accuracy on labelled ambiguous cases is not measured.
-- **NFR-14** — Packets are deterministic, settings are pinned and an agreement function exists (apps/worker/test/e2e-gate.test.ts with a stub model, packages/contracts/test/gate.test.ts). No repeated run against the real model.
+- **NFR-12** — The gate rejects decisive verdicts without resolved provenance (packages/contracts/test/gate.test.ts). The 2% unsupported-assertion rate is not measured against the gold set. Phase fyp2: the 2% rate is a provisional target measured on the gold set, which is built and frozen later (Chapter 10 dataset phases).
+- **NFR-13** — Abstention paths are tested (apps/worker/test/e2e-gate.test.ts). Abstention accuracy on labelled ambiguous cases is not measured. Phase fyp2: the 80% figure is a provisional target measured on the labelled ambiguous cases, which are built and frozen later (Chapter 10 dataset phases).
+- **NFR-14** — Packets are deterministic, settings are pinned and an agreement function exists (apps/worker/test/e2e-gate.test.ts with a stub model, packages/contracts/test/gate.test.ts). No repeated run against the real model. Phase fyp1: Chapter 10's Iteration 3 gate requires hard gates 1 and 2 to be enforced.
 
 ---
 

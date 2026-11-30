@@ -95,9 +95,12 @@ column was added on 2026-11-30; the eight-column fragment has not been compiled:
 
 ### Phase and the completion denominator
 
-FR-22, FR-23, FR-24, FR-26, FR-27 and FR-29 are `fyp2`; the other 37 rows (23 FR and
-all 14 NFR) are `fyp1`. A completion figure must name its denominator: an FYP-1 figure is
-over the 37 `fyp1` rows. The generator prints the status counts per phase.
+Phase follows the iteration gates in Chapter 10: Iterations 1 to 3 are FYP-1 and
+Iteration 4 is FYP-2, so a row accepted on a provisional numeric target finalised with
+evidence is `fyp2`. FR-22, FR-23, FR-24, FR-26, FR-27, FR-29, NFR-07, NFR-12 and NFR-13
+are `fyp2`; the other 34 rows (23 FR and 11 NFR) are `fyp1`. Phase and status are
+independent. A completion figure must name its denominator: an FYP-1 figure is over the
+34 `fyp1` rows. The generator prints the status counts per phase.
 
 ### Status vocabulary (and what backs it)
 

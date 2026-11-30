@@ -82,7 +82,7 @@ Each panel comment becomes one tracked action. Status values: `open · in progre
 - [ ] **Five-layer validation plan** written and executed in order: Data (agreement stats, adjudication, integrity, dataset card) → Component (per-stage metrics in isolation) → System (acceptance test per FR + reliability + security scan) → Comparative (baselines) → Human (expert verdict review + crossover workflow study)
 - [ ] Ablations committed and run: comments/docstrings stripped from symbol cards · path+file-name tokens removed · structural chunking → fixed windows · verifier removed (threshold only) · base vs. adapted model under identical retrieval
 - [x] **Hard gate 1**: a verdict without a resolved evidence span cannot be decisive; contract gate tests cover rejection/downgrade.
-- [ ] **Hard gate 2**: same packet run 3× at temperature 0 agrees ≥ 95%, else the configuration is not fit to be measured
+- [ ] **Hard gate 2**: same packet run 3× at temperature 0 agrees ≥ 95%, else the configuration is not fit to be measured — **FYP-1**, named in Chapter 10's Iteration 3 gate
 
 ### 1.9 Scope limit on repository quality — *Mishal*
 - [ ] State in scope section: the approach targets projects with proper code comments, self-explanatory names and conventional directory structure; without them relationship/dependency/inconsistency detection degrades — and the low-documentation cohort is how that claim is **measured, not asserted**

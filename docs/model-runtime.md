@@ -42,14 +42,36 @@ model. The output of that run is not committed. Two scripts reproduce a setup:
 
 ## Measurements
 
-| Measurement | Value |
-|---|---|
-| Latency per verification pass | Not yet measured |
-| Throughput (tokens per second) | Not yet measured |
-| GPU memory footprint | Not yet measured |
-| Repeat agreement at temperature 0 (hard gate 2) | Not yet measured |
+| Measurement | Value | Phase |
+|---|---|---|
+| Repeat agreement at temperature 0 (hard gate 2) | Not yet measured | **FYP-1**: Chapter 10 Iteration 3 gate |
+| Degraded-mode run with the model server stopped | Not yet measured | **FYP-1**: Chapter 10 Iteration 3 gate |
+| Latency per verification pass (p50, p95) | Not yet measured | FYP-2: Iteration 4 |
+| Throughput (tokens per second) | Not yet measured | FYP-2: Iteration 4 |
+| GPU memory footprint | Not yet measured | FYP-2: Iteration 4 |
 
 Add a figure here only with the command that produced it and a pointer to its output.
+
+## Fallback and switch conditions
+
+**Approved on 30 November 2026.**
+
+| Item | Value |
+|---|---|
+| Fallback model | Qwen2.5-Coder 7B (Ollama tag `qwen2.5-coder:7b`), a candidate named in proposal §11.3. Not downloaded or run by this project as far as the repository records. It must pass the same thresholds before it is used. |
+| If the fallback also fails | No model: the product runs as the deterministic engine (linking, evidence graph, rules, routing, reviewer surface), verification abstains, and the verifier is declared FYP-2 work. |
+
+Any one of these triggers a switch:
+
+| Condition | Threshold |
+|---|---|
+| Repeat agreement at temperature 0 (hard gate 2) | below 95% |
+| Replies that fail the verifier output schema, on the development split | more than 5% |
+| GPU memory at the pinned context packet budget (8,000 tokens) | a verification pass does not fit in 40 GB |
+| Licence | the terms change so that the project may no longer use the model |
+
+The selection steps and weighting for a re-selection are in
+[`model-selection-protocol.md`](model-selection-protocol.md).
 
 ## Variance from the plan
 

@@ -36,9 +36,9 @@ the bounded verifier and its gate, evaluates Rule~2, routes findings with
 in-application delivery, and presents them on a reviewer surface bound to the
 database. Not built are the evaluators for Rules~1 and~3, Slack delivery, the
 commit-pinned \texttt{SATISFIES} anchor and policy P4, the scheduled re-check
-that Rule~2's grace period needs, and the single-host deployment. Of the 37
-requirements in FYP-1 scope, the traceability matrix marks 2 implemented, 30
-partially implemented and 5 designed (Chapter~4).
+that Rule~2's grace period needs, and the single-host deployment. Of the 34
+requirements in FYP-1 scope, the traceability matrix marks 2 implemented, 28
+partially implemented and 4 designed (Chapter~4).
 
 \section{Testing and Validation Status}
 
@@ -65,15 +65,17 @@ T10 is recorded as run, and the reliability claims rest on component tests. And
 the comparable products have been read but not trialled, so the gap in
 Chapter~2 is documented rather than demonstrated under controlled conditions.
 
-\section{Continuation into FYP-2}
+\section{Remaining Work and Continuation into FYP-2}
 
-The remaining plan in Chapter~10 is mainly measurement. The construction left is
-the list above; after it, the end-to-end scenarios and the ablations are run and
-local inference is measured on the declared hardware. The evaluation set is
-frozen before any component is tuned against it, the two hard gates are enforced
-before any metric is reported, and the adaptation experiment will be reported
-under a rule written in advance, which means a negative result is an acceptable
-outcome.
+The rest of FYP-1 builds the evaluators for Rules~1 and~3 and the scheduled
+re-check for Rule~2, freezes the evaluation set before any component is tuned
+against it, demonstrates both hard gates and degraded mode, and runs the
+end-to-end scenarios. FYP-2, planned in Chapter~10, is mainly measurement. Its
+construction is Slack delivery, the \texttt{SATISFIES} anchor with policy P4 and
+the single-host deployment; it also runs the ablations, measures local inference
+on the declared hardware and runs the adaptation experiment, whose result is
+reported either way under a rule written in advance, so a negative result is an
+acceptable outcome.
 
 The project's position at this evaluation is therefore: a defined design, a
 working pipeline whose automated tests rely on stand-ins, an annotated data
