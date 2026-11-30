@@ -24,23 +24,28 @@ the evidence graph, the change analyser, the context packet, the verifier, the
 verdict gate and the API binding were built, and Jira and Figma were exercised
 live alongside GitHub (Chapter~6, Section~\ref{sec:ch6-iter2}); their graph
 outcome was captured on 27~November (Chapter~8,
-Section~\ref{sec:live-integration}). What remains of construction is specific: the evaluators for Rules~1 and~3, Slack
-delivery of routed findings (FR-14; role-edge derivation and in-application
-routing were built after 16~November), the commit-pinned \texttt{SATISFIES}
-anchor and policy P4, a scheduled re-check so that Rule~2's grace period works,
-and the single-host deployment. The remaining shape of FYP-2 is therefore
-\emph{measurement} rather than construction: the system exists, and what is left
-is proving it.
+Section~\ref{sec:live-integration}). What remains of construction is specific and
+divides by phase. FYP-1 still owes the evaluators for Rules~1 and~3 and a
+scheduled re-check so that Rule~2's grace period works, together with the frozen
+evaluation set, the demonstration of both hard gates and of degraded mode, and
+the scenarios T1--T11. FYP-2 takes Slack delivery of routed findings (role-edge
+derivation and in-application routing, which satisfy the FR-14 acceptance check,
+were built after 16~November), the commit-pinned \texttt{SATISFIES} anchor and
+policy P4, and the single-host deployment. The remaining shape of FYP-2 is
+therefore mainly \emph{measurement} rather than construction.
 
-\paragraph{Model contribution reclassified.} The proposal listed model-based
-detection as committed core, with a training pipeline, a local inference host
-and calibration evaluation ``as committed, not optional, work''. It is now a
-gated experiment at weeks 16--18, with a go/no-go decision that may legitimately
-return ``no''. The reason is that the deterministic provenance gate, not a
-trained model, carries the guarantees; a model is justified only if measurement
-shows it improves on the deterministic baseline. If the answer is ``no'', the
-project delivers the deterministic pipeline, the gate, the benchmark and the
-negative result, reported as such, and the link-suggestion tier stays deferred.
+\paragraph{The adaptation experiment is committed; shipping its result is not.}
+The fine-tuning experiment runs at weeks 16--18, and its comparison with the
+same base model under identical retrieval is reported either way. The proposal
+states that ``adaptation is committed work, not a contingency'' (\S24). What is
+conditional is the product: under the rule fixed in advance in the proposal's
+\S12.4, the adapted weights ship only if they improve held-out macro-F1 or
+\texttt{CONTRADICTED} precision over the base model, do not materially increase
+unsupported confident assertions, and fit the declared hardware and latency
+budget. Otherwise the negative result is reported, the base-model pipeline ships
+and the link-suggestion tier stays deferred. The guarantees do not depend on the
+outcome, because the deterministic provenance gate, not a trained model, carries
+them.
 
 \paragraph{Rule~1 is pulled forward.} Rule~1 (design-version drift) is the first
 rule of the proposal's MVP. Its inputs, the \texttt{DesignArtifact} and
@@ -81,7 +86,7 @@ that content now exists (Section~\ref{sec:remaining-scope} and the traceability
 matrix); what is left is the unbuilt part and its measurement.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}}
-\caption{Modules and features remaining for FYP-2, with the planned approach.}\label{tab:remaining-modules}\\
+\caption{Modules and features remaining, with the planned approach.}\label{tab:remaining-modules}\\
 \hline\textbf{Package} & \textbf{Module} & \textbf{Contents} & \textbf{Owner} \\
 \hline\endfirsthead
 \hline\textbf{Package} & \textbf{Module} & \textbf{Contents} & \textbf{Owner} \\
@@ -128,7 +133,10 @@ Three research deliverables from the panel feedback also remain and are
 deliverables in their own right: the model-selection study with its resource
 budget table (no model may be downloaded before the protocol and the hardware
 are recorded, an order that was not followed, as
-Section~\ref{sec:ch6-model-runtime} states); the three-loop analysis showing what the product manager does
+Section~\ref{sec:ch6-model-runtime} states; the record of the current choice and
+the protocol for any re-selection are in
+\texttt{docs/model-selection-protocol.md}, and no candidates have been compared
+by measurement); the three-loop analysis showing what the product manager does
 versus what the system does, with the intervention metrics that make the claim
 measurable; and the completed traceability matrix
 (requirement $\rightarrow$ design element $\rightarrow$ module $\rightarrow$ test
@@ -140,7 +148,9 @@ case $\rightarrow$ demo step), regenerated at each gate.
 
 Development continues in iterations that each terminate in something
 measurable, closing at a gate where the named evidence has been reviewed by the
-two members who did not produce it.
+two members who did not produce it. Iterations~1 to~3 belong to FYP-1 and
+Iteration~4 to FYP-2. Slack delivery is the one part of the routing work moved to
+FYP-2.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth}}
 \caption{Remaining iterations and the scope assigned to each.}\label{tab:remaining-iterations}\\
@@ -162,8 +172,8 @@ Iteration 3 & The bounded verifier, the verdict gate, deterministic rules and
   notification routing end to end; the front end bound to the real API &
   Scenario matrix T1--T11 passing, degraded mode demonstrated, hard gates 1 and
   2 enforced & Partial: the packet, verifier, gate and API binding exist and
-  are tested; routing delivers in the application only; Rules~1 and~3 and
-  Slack delivery are not built \\
+  are tested; routing delivers in the application only; Rules~1 and~3 are not
+  built; Slack delivery is deferred to FYP-2 \\
 Iteration 4 & Evaluation: benchmark against every baseline, the adaptation
   experiment with its pre-committed go/no-go rule, the crossover workflow study
   & Per-class results reported whether favourable or not; provisional targets
@@ -184,10 +194,11 @@ changed, a report note drafted, and any GenAI assistance logged at its level.
         review.
   \item \textbf{Slice A} --- the replay harness, and the staleness and outage
         scenarios run end to end against the application.
-  \item \textbf{Slice B} --- requirement anchors with re-anchoring, the
-        evaluators for Rules~1 and~3, policy P4 and incremental dispatch.
-  \item \textbf{Slice C} --- the local model container, Slack delivery and a
-        scheduled re-check for Rule~2.
+  \item \textbf{Slice B} --- the evaluators for Rules~1 and~3 and incremental
+        dispatch in FYP-1; requirement anchors with re-anchoring and policy P4
+        in FYP-2.
+  \item \textbf{Slice C} --- the local model container and a scheduled re-check
+        for Rule~2 in FYP-1; Slack delivery in FYP-2.
   \item \textbf{Integrate} --- the scenario set T1--T11 as end-to-end tests, plus
         the degraded-mode pass with the model server switched off.
 \end{enumerate}
@@ -266,10 +277,8 @@ definitions are part of the remaining foundation work and do not exist yet.
 Dates below are relative to the start of FYP-2, because no calendar dates have
 been agreed with the supervisor; they are stated as a sequence with rough
 proportions rather than as commitments, and will be replaced with calendar
-dates once the supervisor confirms the FYP-2 schedule. Much of the weeks 3--12
-block is already delivered (Section~\ref{sec:remaining-scope}); what it still
-contains is the remaining construction listed there, and the checkpoints below
-are to be read as measurement checkpoints over a system that exists.
+dates once the supervisor confirms the FYP-2 schedule. The timeline covers FYP-2
+only: the FYP-1 work listed in Section~\ref{sec:remaining-scope} comes before it.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.41\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth}}
 \caption{Tentative FYP-2 timeline of phases and deliverables.}\label{tab:timeline}\\
@@ -279,12 +288,12 @@ are to be read as measurement checkpoints over a system that exists.
 \hline\endhead
 Weeks 1--2 & Containers and CI completion; supervisor audit of the pilot
   & Foundation reviewable; dataset pilot evidence closed \\
-Weeks 3--6 & Slice A end to end with the replay harness; Slice B graph and
-  linking & Reliability scenarios T7 and T8 demonstrated \\
-Weeks 7--9 & Anchors and remaining rules; local inference measurements &
+Weeks 3--6 & Requirement anchors with re-anchoring; policy P4
+  & Anchors survive a scripted sequence of moves and renames \\
+Weeks 7--9 & Local inference measurements; retrieval &
   Latency and memory recorded; retrieval measured \\
-Weeks 10--12 & Slice C: model container, Slack delivery, scheduled re-check
-  & T1--T6, T9--T11 passing; T10 demonstrated as the failure case \\
+Weeks 10--12 & Slack delivery; single-host deployment
+  & Routed finding delivered to Slack; cold start on a clean host \\
 Weeks 13--15 & Dataset expansion and freeze; benchmark against baselines;
   ablations & Frozen oracle; per-class results \\
 Weeks 16--18 & Adaptation experiment and its go/no-go decision; user study;

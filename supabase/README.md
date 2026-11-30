@@ -113,10 +113,11 @@ merge is saved but its audit row is rejected.
 
 ### Deploying 00044–00045 to the existing live project
 
-**Not yet applied to the live project.** An authorised operator applies them,
-**before** the web app and poll loop that use them are deployed. Without 00044
-every checkpoint write fails, because the new code writes the two columns.
-Without 00045 nothing rejects a duplicate notification.
+**Both applied to the live project**, as reported by the operator on 30 November
+2026. The steps below are for any other existing project. An authorised operator
+applies them, **before** the web app and poll loop that use them are deployed.
+Without 00044 every checkpoint write fails, because the new code writes the two
+columns. Without 00045 nothing rejects a duplicate notification.
 
 1. See what is already there. This only reads; run it in the SQL editor:
 

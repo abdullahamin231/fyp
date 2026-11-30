@@ -301,7 +301,8 @@ audit values were deployed, are recorded in the audit log as
 is append-only, so those rows are left as written and counts of link review
 activity over that period must exclude them. Notifications are delivered in the
 application only; the Slack channel is not built, so Slack notifications stay
-pending. FR-21 is built in
+pending. Slack delivery is FYP-2 work, and the FR-14 acceptance check does not
+depend on it. FR-21 is built in
 part: audit export to CSV and JSONL exists in the reviewer interface, whereas
 the benchmark export does not.
 
@@ -693,8 +694,14 @@ FR-11 to FR-22, FR-25, FR-28, NFR-01, NFR-02, NFR-04 and NFR-09 to NFR-14).
 Two rows are marked \emph{implemented}, FR-08 and FR-10, on tests that use a
 stub model. The remaining ten are \emph{designed}, and their
 module paths are plans. The phase column gives the denominator of any completion
-figure: 37 rows are FYP-1 scope and six (FR-22, FR-23, FR-24, FR-26, FR-27 and
-FR-29) are FYP-2 scope.
+figure: 34 rows are FYP-1 scope and nine (FR-22, FR-23, FR-24, FR-26, FR-27,
+FR-29, NFR-07, NFR-12 and NFR-13) are FYP-2 scope. The three non-functional rows
+are FYP-2 because each is accepted on a numeric target finalised with evidence,
+which Chapter~10 places in Iteration~4: NFR-07 is marked provisional above, and
+the 2\% and 80\% figures of NFR-12 and NFR-13 are among the proposal's
+provisional targets. Phase does not change status: the provenance gate behind
+NFR-12 and the abstention path behind NFR-13 are implemented and tested with a
+stub model, while NFR-07 is still only designed.
 Second, a dash in the test column means no T1--T11 scenario applies, not that the
 requirement is verified; a scenario named there is specified, and of the eleven
 only T10 is recorded as run. Third, the demo-step column is provisional and must

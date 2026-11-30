@@ -318,16 +318,14 @@ remains valid but the decision no longer blocks implementation: relational
 storage is committed, with migration treated as future work contingent on a
 query requirement that does not currently exist.
 
-\textbf{The model contribution was reclassified.} Proposal \S7 lists
-``Model-based detection (committed core)'' and states that the fine-tuned
-classifier ``adds a training/fine-tuning pipeline, a local inference host, and
-calibration evaluation as committed, not optional, work''. Chapter~10 now places
-it at weeks 16--18 as an adaptation experiment with a go/no-go decision that may
-legitimately return ``no''. That is a move from committed core to a gated
-experiment. The reason is that the verification design made the deterministic
-gate, not a trained model, the component the guarantees rest on, so a model is
-justified only if measurement shows it improves on the deterministic baseline;
-the gate that decides this is defined in Chapter~10.
+\textbf{The adapted model ships only if measurement supports it.} The
+fine-tuning experiment is committed work (proposal \S24): it runs at weeks
+16--18 and its result is reported either way. The adapted weights replace the
+base model only if they satisfy the rule fixed in advance in proposal \S12.4,
+which Chapter~10 restates. The reason for the condition is that the verification
+design made the deterministic gate, not a trained model, the component the
+guarantees rest on, so adapted weights are justified only by a measured
+improvement over the same base model.
 
 \textbf{Ingestion is no longer purely event-driven.} Proposal \S9.5 is titled
 ``Pipeline (event-driven, not polling)''. Figma ingestion is poll-based because

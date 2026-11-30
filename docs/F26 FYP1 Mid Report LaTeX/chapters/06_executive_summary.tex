@@ -72,8 +72,8 @@ Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
 Evaluation-data pilot & Pilot complete, not frozen & 15 cases from 3
   TypeScript/React repositories; 138 integrity checks, 0 failures;
   $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~8) \\
-Requirements met (FYP-1 scope) & 2 of 37 implemented & 30 partially implemented,
-  5 designed (Ch.~4) \\
+Requirements met (FYP-1 scope) & 2 of 34 implemented & 28 partially implemented,
+  4 designed (Ch.~4) \\
 Process evidence & Maintained & 343 commits and 68 merged pull requests on
   30~November; per-member artefacts and GenAI register (Ch.~9) \\
 \hline\end{longtable}
@@ -86,13 +86,14 @@ system is not proven end to end: of the scenarios T1--T11 only T10 is recorded
 as run. And the comparable products have been read but not trialled, so that
 comparison rests on documentation until the dated trials are recorded.
 
-FYP-2 is mainly measurement. The construction still outstanding is the
-evaluators for Rules~1 and~3, Slack delivery, the commit-pinned requirement
-anchor and policy P4, a scheduled re-check for Rule~2 and the single-host
-deployment. Evaluation data is frozen before any component is tuned against it,
-two hard gates (rejection of uncited verdicts, and run-to-run agreement) are
-enforced before any metric is reported, and the fine-tuning experiment is
-decided by a rule written in advance, so a negative result is reported as such.
+The rest of FYP-1 builds the evaluators for Rules~1 and~3 and a scheduled
+re-check for Rule~2, freezes the evaluation data before any component is tuned
+against it, demonstrates two hard gates (rejection of uncited verdicts, and
+run-to-run agreement) and degraded mode, and runs the scenarios T1--T11. FYP-2
+is mainly measurement. Its construction is Slack delivery, the commit-pinned
+requirement anchor with policy P4 and the single-host deployment. The
+fine-tuning experiment is run and reported either way; a rule written in advance
+decides only whether the adapted weights ship.
 The frozen scope list in the team checklist --- no new integrations, no
 autonomous write-back, no hosted model in the committed system, no visual
 certification --- remains in force.
