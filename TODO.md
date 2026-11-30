@@ -124,7 +124,7 @@ Ordered by dependency. Each feature's **Definition of Done**: tests green · evi
 - [x] Dynamic import/require and computed-call sites are emitted as unresolved markers; unresolved runtime dispatch/reflection is not guessed.
 - [x] Symbol cards/evidence are produced by the analyser and supplied to the context packet (see §1.6).
 - [ ] Traceability: `Requirement` entity, commit-pinned `CodeAnchor`, re-anchoring, broken-anchor marking (§1.3)
-- [ ] Rule 1–3 definitions are versioned in contracts and seeded in the database; end-to-end trigger/guard/grace-period behavior is not complete across the full rule set. P4 requirement/implementation divergence remains unimplemented.
+- [ ] Rule 1–3 definitions are versioned in contracts and seeded in the database; Rules 1 and 2 have evaluators that honour their grace periods (1 December, `7beb47e`; tested in memory, not verified live). Not complete: Rule 3 has no evaluator, Rule 1 checks the design content hash in place of its `changeKind` guard, and Rule 2 has no workflow state map. P4 requirement/implementation divergence remains unimplemented.
 - [ ] Indexed rule dispatch + reverse-index criterion invalidation with bounded hop count; incremental-vs-full equivalence test
 - [x] Role-edge notification resolution uses bounded BFS over `OWNS`, `ASSIGNED_TO` and `WATCHES`, with routing outcomes and tests (`apps/web/src/lib/data/route-finding.ts`).
 
@@ -140,8 +140,8 @@ Ordered by dependency. Each feature's **Definition of Done**: tests green · evi
 
 ### 3.4 End-to-end scenario set *(integration tests, all three)*
 - [ ] T1 explicit-reference chain resolves end-to-end
-- [ ] T2/T3 Rule 1 positive + negative (cosmetic edit must not fire)
-- [ ] T4/T5 Rule 2 positive + negative (mapped acceptable post-merge state must not fire)
+- [ ] T2/T3 Rule 1 positive + negative (cosmetic edit must not fire) — covered in memory by `apps/web/src/lib/integrations/rule1-design-drift.test.ts`; not run against live sources
+- [ ] T4/T5 Rule 2 positive + negative (mapped acceptable post-merge state must not fire) — T4 covered in memory by `apps/web/src/lib/integrations/rule2-grace.test.ts`; T5 cannot pass until a workflow state map exists
 - [ ] T6 Rule 3 positive + negative
 - [ ] T7 duplicate / out-of-order delivery converges to one final state across the complete event-to-finding path; component tests cover delivery replay and Jira version ordering, but not the full scenario.
 - [ ] T8 simulated outage → `SOURCE_STALE` → reconciliation recovery

@@ -93,8 +93,8 @@ Unit + integration (worker) & Packet assembly, bounded verifier loop, gate
   pass (30 November) \\
 Unit + integration (web) & Integration pipeline, rule evaluation and web
   library code &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 209 of 209 pass
-  (30 November) \\
+  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 243 of 243 pass
+  (1 December) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
   \texttt{npm run analyse:\allowbreak{}evaluate} & Complete; 11 of 11 changed
@@ -545,7 +545,7 @@ Partly implemented: ingestion and reliability
     manual (Section~\ref{sec:live-integration}). \\
 Partly implemented: verification, rules and routing
   & FR-05, FR-09, FR-11 to FR-14, FR-28
-  & Bounded loop, Rule~2 only, in-application routing, gate thresholds. No Slack
+  & Bounded loop, Rules~1 and~2, in-application routing, gate thresholds. No Slack
     delivery and no real model run. \\
 Partly implemented: reviewer actions and records
   & FR-17 to FR-22
@@ -714,13 +714,13 @@ open with owners.
   \textbf{Next validation action} \\
 \hline\endhead
 Functional correctness & Typechecks, web lint and web build pass; contracts 123,
-  worker 120 and web 209, 452 passing with no failures (30 November 2026, commit
-  \texttt{acb7268}); the analyser matches the pilot cases (TC-17); the linker ran
+  worker 120 and web 243, 486 passing with no failures (1 December 2026, commit
+  \texttt{7beb47e}); the analyser matches the pilot cases (TC-17); the linker ran
   live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;
-    Rules 1 and 3 are records with no evaluator; the 30 November changes have
-    not run against the live project.
+    Rule 3 is a record with no evaluator; the 30 November and 1 December changes
+    have not been verified against the live project.
   & Component tests (D-04); real pull requests (D-09); scenario matrix
     T1--T11 against live sources \\
 Performance / resource use & Analyser: median 0.3\,s, max 4\,s per pilot

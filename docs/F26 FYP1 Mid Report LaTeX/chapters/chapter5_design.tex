@@ -492,8 +492,8 @@ reported metric of the system rather than an internal detail.
 \subsection*{Rule 1: design-version drift}
 
 Rule~1 is specified in the trigger, evidence, guards, outputs and resolution form
-used for the other rules. It is designed and seeded but has no evaluator at the
-reporting date (Chapter~4, FR-12).
+used for the other rules. The list below is the design. An evaluator was added on
+1~December (Chapter~4, FR-12) and differs from it as noted after the list.
 \begin{description}
   \item[Trigger] A \texttt{FILE\_VERSION\_UPDATE} or
     \texttt{DEV\_MODE\_STATUS\_UPDATE} event on a design file, not the noisier
@@ -511,6 +511,18 @@ reporting date (Chapter~4, FR-12).
   \item[Resolution] The finding resolves when the ticket is reconciled against
     the new design version or the change is marked acceptable by a reviewer.
 \end{description}
+
+\paragraph{How the evaluator differs (1~December).} The merge delivery records an
+\texttt{IMPLEMENTS} edge from the pull request to each design that constrains a
+ticket it tracks, carrying the design version at that moment. That recorded
+version, not a reconciled ticket version, is the comparison point. Evaluation
+runs when a merge is delivered, when the poller projects a new file version and
+on each pass of the poll loop; a Figma webhook delivery alone does not trigger
+it. The cosmetic guard compares frame content hashes, and no change can be mapped
+as acceptable. Only active links of observed or derived provenance are
+evaluated, and only while the Figma source is current. One finding is raised per
+pull request, design and changed content, with the design node as its subject,
+and it does not resolve itself.
 
 \subsection*{Role-edge derivation}
 

@@ -448,7 +448,8 @@ over it clears the flag. A Jira failure that cannot be attributed to a project,
 such as a failed search, marks nothing. While any source in a workspace is
 stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
 There is no time threshold, findings already published are not downgraded, and
-the Rule~2 evaluator does not consult freshness. Before this change nothing in
+the Rule~2 evaluator does not consult freshness (the Rule~1 evaluator, added on
+1~December, skips a design whose Figma file is not current). Before this change nothing in
 the application ever set the flag, so no ingestion failure had ever led to a
 \texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
 only in tests that supplied the stale state directly. The new behaviour is
@@ -462,7 +463,7 @@ exponential back-off over about thirty minutes, after which the event is lost,
 with no dead-letter queue. Its connection and response timeouts are fixed at
 five and twenty seconds, which is why the design has the receiver persist and
 enqueue. The current webhook route persists the delivery first and then runs
-linking and Rule~2 inside the request; only model verification is queued.
+linking and rule evaluation inside the request; only model verification is queued.
 Ordering is not guaranteed under concurrency. Each of these is a reason the
 reconciliation path is not optional:
 webhooks are treated as an optimisation over polling, never as the mechanism of
@@ -478,11 +479,13 @@ which \emph{version} of a rule produced it, so a finding raised last month can
 still be explained after the rule changes. And a rule can be re-parameterised
 for a team whose workflow differs without editing and redeploying code.
 
-Guards matter as much as triggers. Rule~1 does not fire on a cosmetic design
-edit; Rule~2 does not fire when the ticket sits in a workflow state the team
-has mapped as an acceptable post-merge state. Without guards both rules would
-be technically correct and practically useless, because the finding that is
-always raised is the finding that is always dismissed.
+Guards matter as much as triggers. The design has Rule~1 stay silent on a
+cosmetic design edit, and Rule~2 on a ticket in a workflow state the team has
+mapped as an acceptable post-merge state. Without guards both rules would be
+technically correct and practically useless, because the finding that is always
+raised is the finding that is always dismissed. The application applies the first
+guard through a content comparison and does not yet have the state map
+(Chapter~4, FR-12).
 
 \subsubsection{The replay harness}
 
@@ -512,7 +515,8 @@ gap has since been narrowed: GitHub was exercised live on 12~October, Figma on
 captured on 27~November (Chapter~8, Section~\ref{sec:live-integration}).
 
 \paragraph{Rules firing on live data.} Rules~1--3 are versioned records
-(\texttt{048ceaa}); only Rule~2 has an evaluator. The repository does not
+(\texttt{048ceaa}); Rules~1 and~2 have evaluators, Rule~1's added on
+1~December (\texttt{7beb47e}). The repository does not
 contain evidence of a rule firing against a live external vendor event, which
 remains an integration-test gate.
 
@@ -792,15 +796,16 @@ iteration ended, and Section~\ref{sec:ch6-model-runtime} records what was
 settled afterwards. The module-level outcomes and their limitations are stated
 at the end of each module section.
 
-\paragraph{Known limitation: Rule~2 has no grace period.} Rule~2 is evaluated
-with a grace period of zero hours (\texttt{RULE\_2\_GRACE\_HOURS = 0} in the
-pipeline). The rule record specifies four hours, but nothing re-evaluates on a
-schedule, so a finding deferred by a grace period could never appear after the
-event. Rule~2 therefore fires on any qualifying transition with no grace at all,
-which is exactly the failure that the proposal's correction of its original
-draft was written to avoid: a rule that fires on any edit, a typo fix included.
-The grace period must not be described as working. The fix is a scheduled
-re-check, after which the record's own value is restored.
+\paragraph{Limitation at the time: Rule~2 had no grace period.} Rule~2 was
+evaluated with a grace period of zero hours. The rule record specifies four
+hours, but nothing re-evaluated on a schedule, so a finding deferred by a grace
+period could never have appeared after the event. Rule~2 therefore fired on any
+qualifying transition with no grace at all, which is exactly the failure that the
+proposal's correction of its original draft was written to avoid: a rule that
+fires on any edit, a typo fix included. This was resolved on 1~December
+(\texttt{7beb47e}): the evaluator reads the record's own value and the poll loop
+re-checks, so a delayed finding is raised only while that loop runs. The change
+is tested against an in-memory database and not yet verified live.
 
 \section{Reproducing This Iteration}
 \label{sec:ch6-repro}
@@ -913,7 +918,7 @@ All commands run from the repository root.
 \texttt{npm run lint --workspace @unify/web} & Web app lint \\
 \texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
   analyser, migrations (120 tests) \\
-\texttt{npm test --workspace @unify/web} & Web suite (209 tests) \\
+\texttt{npm test --workspace @unify/web} & Web suite (243 tests) \\
 \texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
   the 15 pilot cases \\
 \bottomrule
@@ -926,7 +931,8 @@ Every command below was run in full on Node v24.14.1 with npm 9.2.0, against a
 clean install, on the evaluation commit of 12~October. The table is the observed
 result of that date, not an expectation. On 30~November (commit
 \texttt{acb7268}) the contracts, worker and web suites passed (123, 120 and 209
-tests), as did all three typechecks, the web lint and the web build.
+tests), as did all three typechecks, the web lint and the web build. On
+1~December (commit \texttt{7beb47e}) the same checks passed, with 243 web tests.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
 \toprule
@@ -1014,13 +1020,13 @@ recorded here rather than in a chapter of its own for report v2.0.
     fixtures, including audit export to CSV and JSONL.
 \end{itemize}
 
-\paragraph{What was not built.} The Rule~2 evaluator is the only rule
-evaluator; Rules~1 and~3 are defined and seeded but have none. The
-commit-pinned \texttt{SATISFIES} anchor and policy P4 do not exist
-(Chapter~4). This iteration ran no local model
-(Section~\ref{sec:ch6-model-runtime} records the later run), and there is no
-link-suggestion producer. The Rule~2 grace period is zero
-(Section~\ref{sec:ch6-outcome}).
+\paragraph{What was not built.} When the iteration ended, the Rule~2 evaluator
+was the only rule evaluator and its grace period was zero. The Rule~1 evaluator
+and the grace period followed on 1~December (Section~\ref{sec:ch6-outcome});
+Rule~3 is defined and seeded but has no evaluator. The commit-pinned
+\texttt{SATISFIES} anchor and policy P4 do not exist (Chapter~4). This iteration
+ran no local model (Section~\ref{sec:ch6-model-runtime} records the later run),
+and there is no link-suggestion producer.
 
 % ---------------------------------------------------------------------------
 \section{Model Runtime and Hardware}

@@ -100,11 +100,12 @@ time Jira was asked. GitHub reconciliation writes no checkpoint.
 ## Unattended operation
 
 `npm run poll` in `apps/web` is the scheduled half of ingestion. It runs as one
-long-lived loop process: each pass reconciles GitHub and Jira and polls watched
-Figma files, then waits `POLL_INTERVAL_MS` (default 60000) before the next, so
+long-lived loop process: each pass reconciles GitHub and Jira, polls watched
+Figma files and re-checks Rules 1 and 2, then waits `POLL_INTERVAL_MS` (default 60000) before the next, so
 passes never overlap. `npm run poll -- --once` runs a single pass. Vercel hosts
 only the app and the webhook routes; nothing there schedules these passes
 (`apps/web/vercel.json` has no `crons` entry), so they stop when the loop does.
+So does the raising of any finding whose grace period runs out between events.
 
 On a Linux host with systemd, from a clone of the repository:
 

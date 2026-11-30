@@ -64,7 +64,7 @@ Reviewer surface & Built, bound to the database & 24 page routes; typecheck,
   lint and production build pass (Ch.~8) \\
 Ingestion and evidence graph & Built, partly validated & Three providers,
   graph, linker and analyser; live runs are manual (Ch.~6, Ch.~8) \\
-Rules and routing & Partial & Only Rule~2 has an evaluator; in-application
+Rules and routing & Partial & Rules~1 and~2 have evaluators; in-application
   delivery, no Slack (Ch.~4) \\
 Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
   fabricated citations with a stub model (T10); Inkling~2 Mini and one A100
@@ -86,8 +86,8 @@ system is not proven end to end: of the scenarios T1--T11 only T10 is recorded
 as run. And the comparable products have been read but not trialled, so that
 comparison rests on documentation until the dated trials are recorded.
 
-The rest of FYP-1 builds the evaluators for Rules~1 and~3 and a scheduled
-re-check for Rule~2, freezes the evaluation data before any component is tuned
+The rest of FYP-1 builds the Rule~3 evaluator, verifies Rules~1 and~2 against
+live sources, freezes the evaluation data before any component is tuned
 against it, demonstrates two hard gates (rejection of uncited verdicts, and
 run-to-run agreement) and degraded mode, and runs the scenarios T1--T11. FYP-2
 is mainly measurement. Its construction is Slack delivery, the commit-pinned

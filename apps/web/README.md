@@ -110,7 +110,8 @@ GitHub sends `X-Hub-Signature-256`, Jira sends
 Webhook requests are verified against the raw body, persisted idempotently,
 and then normalized into `events`. Apply every migration in `supabase/migrations` in order before enabling
 live delivery (see `supabase/README.md`). `npm run poll` runs the loop that
-polls watched Figma files and reconciles GitHub pull requests and Jira issues;
+polls watched Figma files, reconciles GitHub pull requests and Jira issues, and
+raises the Rule 1 and Rule 2 findings whose grace period has run out;
 to run it as a service see
 [Unattended operation](../../docs/INTEGRATIONS.md#unattended-operation).
 
