@@ -539,12 +539,16 @@ and supplied through environment configuration rather than committed. A
 revocation path is documented. Webhook payloads are authenticated before they
 are parsed, using the signature scheme each vendor specifies.
 
-\paragraph{Artifact content does not leave the deployment.} All model inference
-runs on team-operated infrastructure. Repository content, work-item text and
-design metadata are not transmitted to a third-party model interface. This is
-what makes the system usable by a team whose policy prevents sending source
-code to an external service, and it is the reason the hosted-model option was
-removed from the committed design.
+\paragraph{Artifact content and the deployment boundary.} The boundary is the
+deployment's own infrastructure (NFR-11). For model egress the requirement is
+met by configuration: all model inference runs on team-operated infrastructure,
+and repository content, work-item text and design metadata are not transmitted
+to a third-party model interface. No egress capture has yet confirmed this.
+Storage locality is pending, because the FYP-1 build uses managed PostgreSQL and
+hosts the web application on Vercel; that part may change in FYP-2. Local
+inference is the reason the hosted-model option was removed from the committed
+design; a team whose policy forbids sending source code to any external service
+also needs the storage part.
 
 \paragraph{Retained data.} Raw payloads are stored alongside their normalised
 form because a finding cites evidence that must remain readable after the

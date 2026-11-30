@@ -10,8 +10,10 @@
 Iteration~1 set out to establish the foundations on which every later component
 depends and to retire the two external unknowns that could still change the
 architecture (Chapter~3): vendor access to the three source systems, and local
-inference on the team's hardware. The first is closed; the second remains open
-(Section~\ref{sec:ch6-outcome}). Three members each owned one part of that
+inference on the team's hardware. The first is closed. The second was still open
+when the iteration ended (Section~\ref{sec:ch6-outcome}); the model and hardware
+were recorded afterwards (Section~\ref{sec:ch6-model-runtime}), and latency and
+memory use remain unmeasured. Three members each owned one part of that
 objective, and each part has something its owner alone defends.
 
 \section{Selected Use Cases and Features}
@@ -432,6 +434,21 @@ reviewer is told the system cannot establish current state. The alternative ---
 serving an old verdict as though it were current --- is the failure this
 project exists to prevent, so it is not available even as a fallback.
 
+\paragraph{What the application does (30~November 2026).} The paragraph above is
+the design; the application implements part of it. A failed Figma poll, or a
+failed GitHub or Jira reconciliation, marks the checkpoint of that repository,
+project or file as stale, with the reason and time, and the next successful pass
+over it clears the flag. A Jira failure that cannot be attributed to a project,
+such as a failed search, marks nothing. While any source in a workspace is
+stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
+There is no time threshold, findings already published are not downgraded, and
+the Rule~2 evaluator does not consult freshness. Before this change nothing in
+the application ever set the flag, so no ingestion failure had ever led to a
+\texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
+only in tests that supplied the stale state directly. The new behaviour is
+covered by automated tests against an in-memory database; it needs database
+migration \texttt{00044} and has not been run against the live project.
+
 \paragraph{Vendor delivery semantics differ, and the design accounts for it.}
 Jira's delivery is documented as best-effort: roughly five retries with
 exponential back-off over about thirty minutes, after which the event is lost,
@@ -762,7 +779,9 @@ rationale for each, and the alternatives rejected, are in Chapter~5.
 TypeScript throughout; a Next.js web application; a background worker; Zod-backed
 shared contracts; Supabase (PostgreSQL) with migrations as the only schema
 authority; Vitest for tests; GitHub Actions for continuous integration. The
-model boundary is a typed client interface exercised by a deterministic stub.
+model boundary is a typed client interface: the verifier tests drive it with a
+deterministic stub, and the worker's configured provider is a local Ollama
+client (Section~\ref{sec:ch6-model-runtime}).
 Section~\ref{sec:impl-verification} gives the details for the verification
 modules.
 
@@ -777,9 +796,10 @@ Chapter~8 and Section~\ref{sec:ch6-iter2}.
 \label{sec:ch6-outcome}
 
 The Iteration~1 objective was achieved for the deterministic foundation and
-source access; the local-inference hardware question remains unresolved. The
-module-level outcomes and their limitations are stated at the end of each module
-section.
+source access; the local-inference hardware question was unresolved when the
+iteration ended, and Section~\ref{sec:ch6-model-runtime} records what was
+settled afterwards. The module-level outcomes and their limitations are stated
+at the end of each module section.
 
 \paragraph{Known limitation: Rule~2 has no grace period.} Rule~2 is evaluated
 with a grace period of zero hours (\texttt{RULE\_2\_GRACE\_HOURS = 0} in the
@@ -1011,7 +1031,62 @@ recorded here rather than in a chapter of its own for report v2.0.
 \end{itemize}
 
 \paragraph{What was not built.} The Rule~2 evaluator is the only rule
-evaluator; Rules~1 and~3 are defined and seeded but have none. Role-aware
-routing, the commit-pinned \texttt{SATISFIES} anchor and policy P4 do not exist
-(Chapter~4). There is no local model and no link-suggestion producer. The
-Rule~2 grace period is zero (Section~\ref{sec:ch6-outcome}).
+evaluator; Rules~1 and~3 are defined and seeded but have none. The
+commit-pinned \texttt{SATISFIES} anchor and policy P4 do not exist
+(Chapter~4). This iteration ran no local model
+(Section~\ref{sec:ch6-model-runtime} records the later run), and there is no
+link-suggestion producer. The Rule~2 grace period is zero
+(Section~\ref{sec:ch6-outcome}).
+
+% ---------------------------------------------------------------------------
+\section{Model Runtime and Hardware}
+\label{sec:ch6-model-runtime}
+
+This section records what was settled about the model and its hardware after the
+two iterations above, as of 30~November 2026. It is a record of a choice, not a
+benchmark; a comparative claim needs the ablations planned for FYP-2. The same
+record is kept in \texttt{docs/model-runtime.md}.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
+\caption{Model, runtime settings and hardware.}\label{tab:model-runtime}\
+\toprule
+\textbf{Item} & \textbf{Value} \
+\midrule
+\endhead
+Model & Inkling~2 Mini \
+Ollama tag & \texttt{inkling-2-mini:26b-a5b} \
+Serving & Local Ollama HTTP API at a loopback address \
+Output format and temperature & JSON mode, temperature~0 \
+Model call timeout & 180\,s \
+Context packet budget & 8,000 tokens (estimated) \
+GPU & One NVIDIA A100, 40\,GB \
+\bottomrule
+\end{longtable}
+
+\noindent The settings are fixed in \texttt{apps/worker/src/config.ts} and
+\texttt{apps/worker/src/model/ollama.ts}. The hardware is the team's confirmed
+position. Abdullah Amin reported on 28~November that they had independently run
+and verified the model; neither the output of that run nor a GPU listing is
+committed. Two scripts set up a run:
+\texttt{apps/worker/scripts/colab-inkling-smoke.py}, which checks a JSON reply
+on a Colab GPU, and \texttt{scripts/setup-a100.sh}, for a GPU server.
+
+\paragraph{Not yet measured.} Latency per verification pass, throughput, GPU
+memory use and repeat agreement at temperature~0 (hard gate~2) have not been
+measured, and no figure is reported for them. The verifier tests described in
+this chapter use the deterministic stub, not this model.
+
+\paragraph{Variance from the plan.} Chapter~10 commits that no model is
+downloaded before the selection protocol and the hardware ceiling are recorded;
+in fact the model was selected and run first, and this record was written
+afterwards.
+
+\paragraph{Locality (NFR-11).} The configured provider sends model requests
+only to a loopback address. When the worker runs on a development machine, an
+SSH tunnel carries them to the team's GPU server, which is inside the deployment
+boundary so long as the team administers it. Model egress is therefore met by
+configuration, although no egress capture has been run. Storage locality is
+pending, since this build uses managed PostgreSQL and hosts the web application
+on Vercel; that part may change in FYP-2. The code also contains an
+\texttt{opencode} provider that is not selected, and selecting it would require
+this assessment to be repeated.

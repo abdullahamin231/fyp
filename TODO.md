@@ -36,9 +36,9 @@ Each panel comment becomes one tracked action. Status values: `open · in progre
 - [ ] Learned/adaptive thresholds: **deferred to FYP-II** — record the deferral and its condition (fixed-threshold version stable at Mid-2)
 
 ### 1.2 Research: which LLMs and what resources — *Abdullah*
-- [x] Fixed model selected: **Inkling 2 Mini** because the team selected it as the best currently available open-weight model; worker pins Ollama tag `inkling-2-mini:26b-a5b`, JSON mode, temperature 0 (`apps/worker/src/config.ts`). Abdullah reports independently running and verifying the model (2026-11-28); the reusable Colab smoke test is `apps/worker/scripts/colab-inkling-smoke.py`. This records the team's choice, not a comparative benchmark claim.
+- [x] Fixed model selected: **Inkling 2 Mini** because the team selected it as the best currently available open-weight model; worker pins Ollama tag `inkling-2-mini:26b-a5b`, JSON mode, temperature 0 (`apps/worker/src/config.ts`). Abdullah reports independently running and verifying the model (2026-11-28); the reusable Colab smoke test is `apps/worker/scripts/colab-inkling-smoke.py`. This records the team's choice, not a comparative benchmark claim. Model, settings and hardware: [`docs/model-runtime.md`](docs/model-runtime.md).
 - [x] Runtime integration is wired: the worker calls local Ollama and reports unavailable/malformed responses rather than silently falling back to a stub (`apps/worker/src/model/ollama.ts`; `apps/worker/test/ollama.test.ts`).
-- [ ] Record the group's supported local hardware and measured resource/latency figures when preparing evaluation results; do not reopen model selection unless those measurements show the fixed setup is infeasible.
+- [ ] Record the group's supported local hardware and measured resource/latency figures when preparing evaluation results; do not reopen model selection unless those measurements show the fixed setup is infeasible. The hardware (one NVIDIA A100 40 GB) is recorded in [`docs/model-runtime.md`](docs/model-runtime.md); the measurements are not yet taken.
 
 ### 1.3 Traceability aspect — *Mishal (anchors) · Abdullah (matrix)*
 - [ ] Graph gains `Requirement` entity + `SATISFIES(CodeUnit, Requirement)` edge carrying a **CodeAnchor**: repo, file path, fully-qualified symbol, start/end line, blob hash, commit SHA, confidence, provenance
@@ -255,7 +255,7 @@ Draft chapters and appendices are present in `docs/F26 FYP1 Mid Report LaTeX/`. 
 
 ## 10. Open decisions to settle before building
 
-- [ ] Record the group's supported local GPU/VRAM for reproducible model-runtime measurements; the Inkling model choice is fixed and is not waiting on this decision.
+- [x] Record the group's supported local GPU/VRAM for reproducible model-runtime measurements; the Inkling model choice is fixed and is not waiting on this decision. One NVIDIA A100 40 GB ([`docs/model-runtime.md`](docs/model-runtime.md)).
 - [ ] Confirm which live GitHub/Jira/Figma integrations and credentials will be available for evaluation; OAuth/webhook/reconciliation code exists, but end-to-end access depends on provider setup.
 - [ ] Diagram tooling sign-off by all three members — the repository has standardized on TikZ sources in `docs/F26 FYP1 Mid Report LaTeX/diagrams/` with a shared `build.sh`.
 - [ ] Board of record and review rule (who reviews whom)

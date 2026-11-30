@@ -46,6 +46,7 @@ COLUMNS = [
     "code_artifact",
     "test_case",
     "demo_step",
+    "phase",
     "status",
     "evidence_link",
     "owner",
@@ -60,6 +61,9 @@ EXPECTED_IDS = (
 EXPECTED_ROWS = len(EXPECTED_IDS)              # 43
 
 STATUSES = {"designed", "implemented", "partially_implemented", "not_started"}
+# Delivery phase: the denominator of any completion figure is the rows of one
+# phase, named alongside the figure.
+PHASES = ("fyp1", "fyp2")
 TEST_IDS = {f"T{i}" for i in range(1, 12)}     # TODO §3.4, T1..T11
 # Provisional tokens (see README.md): derived from the demo protocol's phases
 # until TODO §7's demo script numbers its own steps.
@@ -110,6 +114,8 @@ def load_rows() -> list[dict[str, str]]:
             fail(f"{rid}: empty cell(s): {', '.join(empty)} (use '--' for a known gap)")
         if row["status"] not in STATUSES:
             fail(f"{rid}: invalid status {row['status']!r} (allowed: {sorted(STATUSES)})")
+        if row["phase"] not in PHASES:
+            fail(f"{rid}: invalid phase {row['phase']!r} (allowed: {list(PHASES)})")
         if row["requirement_type"] not in TYPE_LABEL:
             fail(f"{rid}: invalid requirement_type {row['requirement_type']!r}")
         for token in [t.strip() for t in row["test_case"].split(",")]:
@@ -137,6 +143,18 @@ def load_rows() -> list[dict[str, str]]:
 def cell(value: str) -> str:
     """Render a cell for markdown (newlines and pipes would break the table)."""
     return value.replace("|", "\\|").replace("\n", " ").strip()
+
+
+def phase_counts(rows: list[dict[str, str]]) -> list[str]:
+    """One line per phase: its row count and the status of those rows."""
+    out = []
+    for phase in PHASES:
+        subset = [r for r in rows if r["phase"] == phase]
+        counts: dict[str, int] = {}
+        for row in subset:
+            counts[row["status"]] = counts.get(row["status"], 0) + 1
+        out.append(f"{phase}: {len(subset)} rows — " + ", ".join(f"{k} {counts[k]}" for k in sorted(counts)))
+    return out
 
 
 def md_table(rows: list[dict[str, str]], columns: list[tuple[str, list[str]]]) -> list[str]:
@@ -187,6 +205,7 @@ def markdown(rows: list[dict[str, str]], digest: str) -> str:
         f"14 non-functional (NFR-01..NFR-14); no gaps, no duplicates "
         f"(asserted by `build_matrix.py`).",
         "- Status: " + ", ".join(f"`{k}` {counts.get(k, 0)}" for k in sorted(counts)),
+        *[f"- Phase {line}" for line in phase_counts(rows)],
         "- Empty cells (`--`): "
         + ", ".join(f"{col} {n}" for col, n in dash_counts.items()),
         "",
@@ -202,6 +221,7 @@ def markdown(rows: list[dict[str, str]], digest: str) -> str:
         ("Code artefact", ["code_artifact"]),
         ("Test", ["test_case"]),
         ("Demo", ["demo_step"]),
+        ("Phase", ["phase"]),
         ("Status", ["status"]),
         ("Evidence", ["evidence_link"]),
         ("Owner", ["owner"]),
@@ -296,9 +316,9 @@ def latex(rows: list[dict[str, str]], digest: str) -> str:
     # the widths sum to 0.92 and the remaining ~0.06 is the 42pt of tabcolsep.
     # Requirement, design element and module get the room; ID, test, status
     # and demo stay as narrow as their longest unbreakable token.
-    spec = " ".join(col(w) for w in (0.06, 0.20, 0.25, 0.16, 0.05, 0.11, 0.09))
+    spec = " ".join(col(w) for w in (0.06, 0.18, 0.22, 0.16, 0.05, 0.05, 0.11, 0.07))
     header = ("\\textbf{ID} & \\textbf{Requirement} & \\textbf{Design element} & "
-              "\\textbf{Module} & \\textbf{Test} & \\textbf{Status} & "
+              "\\textbf{Module} & \\textbf{Test} & \\textbf{Phase} & \\textbf{Status} & "
               "\\textbf{Demo} \\\\")
     line = [header, "\\hline"]
 
@@ -312,17 +332,18 @@ def latex(rows: list[dict[str, str]], digest: str) -> str:
             design_cell,
             row["module"],
             row["test_case"],
+            row["phase"],
             row["status"],
             row["demo_step"],
         ]
         cells = [tex_escape(v) for v in values]
-        cells[5] = tex_status(row["status"])
+        cells[6] = tex_status(row["status"])
         line.append(" & ".join(cells) + " \\\\")
 
     for row in fr:
         emit(row)
     line.append("\\hline")
-    line.append("\\multicolumn{7}{l}{\\textbf{Non-functional requirements (NFR-01--NFR-14)}} \\\\")
+    line.append("\\multicolumn{8}{l}{\\textbf{Non-functional requirements (NFR-01--NFR-14)}} \\\\")
     line.append("\\hline")
     for row in nfr:
         emit(row)
@@ -338,7 +359,7 @@ def latex(rows: list[dict[str, str]], digest: str) -> str:
 % Needs in the preamble: \\usepackage{{longtable}} \\usepackage{{array}}
 % (array is required for the >{{\\raggedright\\arraybackslash\\hspace{{0pt}}}}
 % column prefixes that keep long paths wrapping inside their column).
-% Columns: ID, Requirement, Design element [+figure], Module, Test, Status, Demo.
+% Columns: ID, Requirement, Design element [+figure], Module, Test, Phase, Status, Demo.
 % Owner and proposal reference live in the CSV and the markdown rendering.
 % Row text is \\small with \\tabcolsep=3pt, scoped to the fragment by \\begingroup.
 % This fragment now carries the label \\texttt{{tab:traceability}} and is
@@ -364,10 +385,11 @@ repository matrix.}}\\label{{tab:traceability}}\\\\
 
 def main() -> None:
     rows = load_rows()
-    digest = hashlib.sha256(CSV_PATH.read_bytes()).hexdigest()
+    # Hash the LF form, so a CRLF checkout renders the same digest as an LF one.
+    digest = hashlib.sha256(CSV_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
-    MD_PATH.write_text(markdown(rows, digest), encoding="utf-8")
-    TEX_PATH.write_text(latex(rows, digest), encoding="utf-8")
+    MD_PATH.write_text(markdown(rows, digest), encoding="utf-8", newline="\n")
+    TEX_PATH.write_text(latex(rows, digest), encoding="utf-8", newline="\n")
 
     fr = sum(1 for r in rows if r["requirement_type"] == "functional")
     nfr = len(rows) - fr
@@ -377,6 +399,8 @@ def main() -> None:
     print(f"OK: {len(rows)} rows ({fr} FR + {nfr} NFR), no duplicate requirement_id")
     print("    status: " + ", ".join(f"{k}={v}" for k, v in sorted(statuses.items())))
     gaps = {c: sum(1 for r in rows if r[c] == "--") for c in COLUMNS}
+    for line in phase_counts(rows):
+        print(f"    {line.replace(chr(8212), '-')}")
     print(
         "    '--' cells: "
         + (", ".join(f"{c}={n}" for c, n in gaps.items() if n) or "none")

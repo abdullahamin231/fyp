@@ -29,10 +29,13 @@ those is a model.
 Figure~\ref{fig:layered-arch} shows the ten design layers grouped into named
 bands. Flow rises from the vendor adapter at the bottom to the reviewer surface
 at the top. The boundary drawn around the system is a deployment boundary, not a
-diagram convention: only two paths cross it, the read-only adapter inbound and
-the notification channel outbound. No repository content, ticket text or design
-data leaves the deployment, because all inference is performed by a local,
-team-operated model server rather than by a hosted interface.
+diagram convention: it encloses the deployment's own infrastructure, and in the
+target design only two paths cross it, the read-only adapter inbound and the
+notification channel outbound. No repository content, ticket text or design data
+is sent to a hosted model interface, because all inference is performed by a
+local, team-operated model server. The FYP-1 build does not yet keep storage
+inside the boundary: it uses managed PostgreSQL and hosts the web application on
+Vercel (NFR-11, Chapter~4).
 
 \lsfigure{\input{diagrams/layered-arch}}
   {Layered architecture and trust boundary (proposal §8.1). The ten
@@ -71,7 +74,11 @@ evaluation and criterion queue processing, so that no long-running analysis
 blocks an inbound request. PostgreSQL holds events, immutable artifact
 snapshots, the evidence graph, findings and the audit record. Redis provides the
 job queue and the locks that keep concurrent workers from applying the same
-delta twice. The model server runs the local open-weight verifier.
+delta twice. The model server runs the local open-weight verifier: Inkling~2
+Mini, pinned as the Ollama tag \texttt{inkling-2-mini:26b-a5b}, in JSON mode at
+temperature~0, on one NVIDIA A100 40\,GB GPU. This is a record of the team's
+choice, not a benchmark; the choice and its order of events are recorded in
+\texttt{docs/model-runtime.md}.
 
 \lsfigure{\input{diagrams/components}}
   {Component and interface view (proposal §8.2/§8.3): web, API,
@@ -273,9 +280,9 @@ hosted model for link suggestion and summarisation alongside a local model for
 detection. That split was removed. It created two incompatible positions on
 privacy within one system, and it made the strongest property of the
 architecture, that artifact content never leaves the deployment, conditional on
-which feature was running. Summarisation left the committed scope entirely. At the reporting date there is
-no local model and no link-suggestion producer: linking is deterministic plus
-manual confirmation. The interface already presents inferred links and states
+which feature was running. Summarisation left the committed scope entirely.
+There is no link-suggestion producer: linking is deterministic plus manual
+confirmation. The interface already presents inferred links and states
 the eligibility policy that governs them, but nothing generates them, and the
 suggestion tier is deferred behind the model decision described in Chapter~10.
 
