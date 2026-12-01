@@ -34,6 +34,7 @@
  */
 import type { EdgeType, EvidenceItem, NodeType } from "@unify/contracts";
 import { makeItem } from "../packet/provider.js";
+import { sha256 } from "../packet/tokens.js";
 import { ANALYSER, type Analysis, type ChangedSymbol } from "./analyse.js";
 
 export interface AnalyserNode {
@@ -41,7 +42,30 @@ export interface AnalyserNode {
   type: NodeType;
   /** The commit this node's evidence describes (nodes.version). */
   version: string;
+  /**
+   * sha256 of the node's evidence. `publish_analysis` compares it with the
+   * stored row and leaves an unchanged node alone, so re-analysing the same
+   * revision pair rewrites nothing (TODO §1.7, incremental indexing).
+   */
+  contentHash: string;
   payload: Record<string, unknown> & { slotItems: EvidenceItem[] };
+}
+
+type UnhashedAnalyserNode = Omit<AnalyserNode, "contentHash">;
+
+/**
+ * The content hash of a node: its type, the revision its evidence describes,
+ * and the evidence itself. Deliberately excludes ordering-irrelevant metadata
+ * (counts, timestamps) so the same evidence always hashes the same.
+ */
+export function nodeContentHash(node: Omit<AnalyserNode, "contentHash">): string {
+  return sha256(
+    JSON.stringify({
+      type: node.type,
+      version: node.version,
+      items: node.payload.slotItems,
+    }),
+  );
 }
 
 export interface AnalyserEdge {
@@ -100,7 +124,7 @@ export function toGraph(
   analysis: Analysis,
   options: { pullRequestExternalId?: string } = {},
 ): { nodes: AnalyserNode[]; edges: AnalyserEdge[] } {
-  const nodes: AnalyserNode[] = [];
+  const nodes: UnhashedAnalyserNode[] = [];
   const edges: AnalyserEdge[] = [];
   const edge = (from: string, fromType: NodeType, to: string, toType: NodeType, type: EdgeType): AnalyserEdge => ({
     from, fromType, to, toType, type, sourceClass: "derived", confidence: 1, resolver: RESOLVER,
@@ -227,6 +251,7 @@ export function toGraph(
     if (pr) edges.push(edge(pr, "PullRequest", runId, "TestCase", "IMPLEMENTS"));
   }
 
-  return { nodes, edges };
+  // The hash is computed last, from the finished evidence, so a caller cannot
+  // forget to update it when it edits a payload.
+  return { nodes: nodes.map((n) => ({ ...n, contentHash: nodeContentHash(n) })), edges };
 }
-

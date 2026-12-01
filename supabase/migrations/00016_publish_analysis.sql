@@ -20,7 +20,7 @@
 
 create or replace function public.publish_analysis(
   p_workspace_id uuid,
-  p_nodes        jsonb,  -- [{externalId, type, version, payload}]
+  p_nodes        jsonb,  -- [{externalId, type, version, contentHash, payload}]
   p_edges        jsonb   -- [{from, fromType, to, toType, type, sourceClass, confidence, resolver}]
 )
 returns jsonb
@@ -37,16 +37,37 @@ declare
   v_edge_id   uuid;
   v_nodes_new int := 0;
   v_nodes_upd int := 0;
+  v_nodes_old int := 0;
+  v_requested_hash text;
+  v_existing_hash text;
+  v_payload jsonb;
   v_edges_new int := 0;
   v_edges_old int := 0;
   v_skipped   jsonb := '[]'::jsonb;
 begin
   -- ---- 1. nodes ------------------------------------------------------------
   for v_node in select * from jsonb_array_elements(p_nodes) loop
+    v_requested_hash := v_node ->> 'contentHash';
+    select payload ->> '__analyserContentHash' into v_existing_hash
+      from nodes
+     where workspace_id = p_workspace_id
+       and type = (v_node ->> 'type')::node_type
+       and external_id = v_node ->> 'externalId';
+
+    if v_existing_hash is not null and v_existing_hash = v_requested_hash then
+      v_nodes_old := v_nodes_old + 1;
+      continue;
+    end if;
+
+    v_payload := coalesce(v_node -> 'payload', '{}'::jsonb);
+    if v_requested_hash is not null then
+      v_payload := v_payload || jsonb_build_object('__analyserContentHash', v_requested_hash);
+    end if;
+
     insert into nodes (workspace_id, type, external_id, version, last_modified, payload)
     values (
       p_workspace_id, (v_node ->> 'type')::node_type, v_node ->> 'externalId',
-      v_node ->> 'version', now(), coalesce(v_node -> 'payload', '{}'::jsonb)
+      v_node ->> 'version', now(), v_payload
     )
     on conflict (workspace_id, type, external_id) do update
       set version = excluded.version,
@@ -87,6 +108,7 @@ begin
 
   return jsonb_build_object(
     'nodesInserted', v_nodes_new, 'nodesUpdated', v_nodes_upd,
+    'nodesUnchanged', v_nodes_old,
     'edgesInserted', v_edges_new, 'edgesExisting', v_edges_old,
     'edgesSkipped', v_skipped);
 end;

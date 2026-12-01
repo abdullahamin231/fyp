@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { analyse } from "../src/analyser/analyse.js";
 import { parseLcov } from "../src/analyser/coverage.js";
 import { parsePython, pythonImportResolvesTo } from "../src/analyser/parse-python.js";
-import { toGraph } from "../src/analyser/payloads.js";
+import { nodeContentHash, toGraph } from "../src/analyser/payloads.js";
 import { publishGraph, publishViaSql } from "../src/analyser/publish.js";
 import { WORKSPACE_ID, createTestDb } from "../src/linking/local-db.js";
 
@@ -174,9 +174,32 @@ describe("publish_analysis", () => {
     const first = await publishGraph(publish, WORKSPACE_ID, graph);
     expect(first).toMatchObject({ nodesInserted: 3, edgesInserted: 3, edgesSkipped: [] });
     const second = await publishGraph(publish, WORKSPACE_ID, graph);
-    expect(second).toMatchObject({ nodesInserted: 0, nodesUpdated: 3, edgesInserted: 0, edgesExisting: 3 });
+    expect(second).toMatchObject({ nodesInserted: 0, nodesUpdated: 0, nodesUnchanged: 3, edgesInserted: 0, edgesExisting: 3 });
     expect(await count("nodes")).toBe(4);
     expect(await count("edges")).toBe(3);
+  });
+
+  it("updates only a node whose evidence content hash changed", async () => {
+    const publish = publishViaSql(db);
+    await db.query(
+      "insert into public.nodes (workspace_id, type, external_id) values ($1, 'PullRequest', 'acme/shop#7')",
+      [WORKSPACE_ID],
+    );
+    const original = await sample();
+    await publishGraph(publish, WORKSPACE_ID, original);
+
+    const changed = JSON.parse(JSON.stringify(original)) as ReturnType<typeof toGraph>;
+    changed.nodes[0]!.payload.slotItems[0]!.content = "changed evidence";
+    changed.nodes[0]!.contentHash = nodeContentHash(changed.nodes[0]!);
+    const result = await publishGraph(publish, WORKSPACE_ID, changed);
+
+    expect(result).toMatchObject({
+      nodesInserted: 0,
+      nodesUpdated: 1,
+      nodesUnchanged: 2,
+      edgesInserted: 0,
+      edgesExisting: 3,
+    });
   });
 
   it("only service_role may call it", async () => {

@@ -24,6 +24,7 @@ const LOADED = [
   "00023_edge_dedupe.sql",
   "00015_link_pull_request_event.sql",
   "00016_publish_analysis.sql",
+  "00046_analyser_content_hash.sql",
   "00035_events_delivery_per_workspace.sql",
   "00037_workspace_event_identity.sql",
 ];

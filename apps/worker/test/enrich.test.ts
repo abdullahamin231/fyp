@@ -126,7 +126,7 @@ class FakeClient {
     this.rpcCalls.push({ name, args });
     if (name === "publish_analysis") {
       return {
-        data: { nodesInserted: 4, nodesUpdated: 0, edgesInserted: 3, edgesExisting: 0, edgesSkipped: [] },
+        data: { nodesInserted: 4, nodesUpdated: 0, nodesUnchanged: 0, edgesInserted: 3, edgesExisting: 0, edgesSkipped: [] },
         error: null,
       };
     }

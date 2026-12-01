@@ -14,6 +14,8 @@ import type { AnalyserEdge, AnalyserNode } from "./payloads.js";
 export interface PublishResult {
   nodesInserted: number;
   nodesUpdated: number;
+  /** Nodes whose contentHash matched the stored row: read, compared, not written. */
+  nodesUnchanged: number;
   edgesInserted: number;
   edgesExisting: number;
   edgesSkipped: { from: string; to: string; type: string; reason: string }[];

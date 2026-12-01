@@ -521,6 +521,38 @@ requirements here have no row in it --- NFR-04 (graceful degradation, from propo
         model and settings gives the same verdict class across runs.
 \end{itemize}
 
+\subsection{Model Usage Constraints}
+\label{sec:llm-constraints}
+
+The requirements above say how well a model-assisted result must behave. They do
+not say where a model may act at all, and that is a requirement in its own right:
+a system that grounds every answer but lets a model write the graph has still
+failed. Three constraints apply to every model call, and the design's usage
+register (Table~\ref{tab:llm-register}) instantiates them stage by stage.
+
+\begin{itemize}
+  \item \textbf{Autonomy ceiling.} A model may retrieve and rank (L1), suggest
+        with confirmation (L2), or explain and verify over already-confirmed
+        facts with cited spans (L3). It may not write to the graph, resolve a
+        finding, or fire a policy on its own; that level (L4) is prohibited
+        rather than left unimplemented.
+  \item \textbf{Declared fallback.} Every stage that can involve a model must
+        name the deterministic path that runs when the model is unavailable. A
+        stage without a fallback is not admissible into the design, because the
+        deployment cannot then degrade --- it can only fail.
+  \item \textbf{No write, no autonomous policy.} No model output writes to the
+        graph of truth, and no model output fires a policy on its own. Model
+        output enters the system only as a proposal that a deterministic gate or
+        a person accepts.
+\end{itemize}
+
+These constraints are checked structurally and behaviourally. Structurally, the
+verifier returns a proposal to the runner and holds no path that writes model
+output to the database; the gate is the only publisher. Behaviourally, the
+degraded-mode run shows the system abstaining rather than substituting a weaker
+source when no model is available (NFR-04).
+
+
 % ---------------------------------------------------------------------------
 \section{Acceptance Criteria}
 \label{sec:acceptance}

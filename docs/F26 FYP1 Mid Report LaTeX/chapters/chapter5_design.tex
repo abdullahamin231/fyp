@@ -276,9 +276,87 @@ project rather than left unimplemented.
   {fig:autonomy-ladder}
 
 Every row of the register carries a deterministic fallback, which is what gives
-the system a defined degraded mode rather than an undefined one. A full
-evaluation pass with the model server switched off is planned, to show which
-capabilities survive and which measurements drop; it has not been run.
+the system a defined degraded mode rather than an undefined one.
+
+\begin{table}[htbp]
+\centering
+\caption{LLM usage register (proposal \S24.2, extended with the verification
+stage). The register states the level each stage may run at; the \emph{as built}
+column states what the FYP-1 implementation actually does, so a designed row is
+not read as an implemented one.}
+\label{tab:llm-register}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}
+                   >{\raggedright\arraybackslash}p{0.25\textwidth}
+                   >{\raggedright\arraybackslash}p{0.08\textwidth}
+                   >{\raggedright\arraybackslash}p{0.29\textwidth}
+                   >{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
+\toprule
+Stage & Task & Level & As built (FYP-1) & Deterministic fallback \\
+\midrule
+Ingestion & Parse symbols, signatures, docstrings, imports & L0 &
+Built: tree-sitter for TypeScript/JavaScript and Python; no model call on the
+ingestion path. & None needed --- deterministic. \\
+\addlinespace
+Candidate generation & Propose requirement-to-code and design-to-code
+candidates & L1 &
+Partly built: graph traversal and lexical matching over the evidence graph.
+There are no embeddings in the stack and nothing is re-ranked by a model. &
+Lexical and graph retrieval alone. \\
+\addlinespace
+Link adjudication & Decide whether a candidate is a real trace link & L2 &
+Not built: a link comes from an explicit reference in a delivered event or from
+a reviewer's confirmation. No model decides a link. &
+Explicit-reference and similarity threshold only. \\
+\addlinespace
+Drift review & Does an anchor still hold after this diff? & L2 &
+Not built as a model task: Rules~1 and~2 evaluate deterministically. Commit-pinned
+anchors and re-anchoring are designed (FR-07) but not implemented. &
+Symbol-name and content-hash re-anchoring. \\
+\addlinespace
+Conflict explanation & Render why a policy fired & L3 &
+Not built: a finding carries template text and its evidence path. No model
+rephrases it. & Raw template text. \\
+\addlinespace
+Verification & Produce the four-class verdict with cited spans & L2 + gate &
+Built: the only model call in the pipeline. One bounded loop, constrained JSON
+output, and a deterministic gate that rejects or downgrades ungrounded
+citations. & Model unavailable yields an \texttt{INSUFFICIENT\_EVIDENCE}
+abstention (NFR-04). The stub is used in tests only. \\
+\addlinespace
+Adaptation & LoRA fine-tune for verdict format and domain vocabulary &
+L2 (committed) &
+Not built: FYP-2 work with a pre-committed go/no-go rule. &
+Base model with few-shot prompting. \\
+\addlinespace
+Chain summarisation & Narrative summary of a change chain & --- &
+Removed from committed scope (\S24.2). & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One surface sits deliberately outside the register and is recorded here rather
+than omitted, because the register is meant to be exhaustive. The application
+includes a free-form chat page that sends the user's messages to the same local
+model. It has no tools, no query access to the evidence graph and no write path;
+its output is never stored as evidence. It is a demonstration surface with no
+evaluable claim attached to it, which is also why it is not used to justify any
+result in this report.
+
+The register is enforced structurally rather than by convention. The verifier
+holds no database write path for model output: it returns a proposal to the
+runner, the gate validates that proposal against the packet, and only the gate
+publishes. A model therefore cannot write to the graph of truth even if its
+output says to; the worst it can do is produce a proposal the gate rejects.
+
+Degraded mode follows directly from the fallback column. It was demonstrated on
+1~December~2026 with no model server on the host: the deployed worker abstained
+with \texttt{MODEL\_UNAVAILABLE} and stored \texttt{INSUFFICIENT\_EVIDENCE},
+while packet building, Rules~1--2, linking, routing and the reviewer surface
+kept working. The record is \texttt{docs/evidence/2026-12-01-verifier-degraded/}.
+What that run does not show is the second half of the proposal's sentence ---
+which measurements drop --- because no measurement exists yet to drop.
 
 \section{Design Evolution}
 

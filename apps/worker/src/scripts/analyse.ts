@@ -98,7 +98,7 @@ if (process.argv.includes("--publish")) {
   if (ws.error) throw new Error(`find workspace: ${ws.error.message}`);
   if (!ws.data) throw new Error(`no workspace with slug "${slug}"`);
   const result = await publishGraph(publishViaSupabase(client), (ws.data as { id: string }).id, graph);
-  console.log(`\nPublished to workspace "${slug}": nodes +${result.nodesInserted} new / ${result.nodesUpdated} updated; edges +${result.edgesInserted} new / ${result.edgesExisting} existing`);
+  console.log(`\nPublished to workspace "${slug}": nodes +${result.nodesInserted} new / ${result.nodesUpdated} updated / ${result.nodesUnchanged} unchanged; edges +${result.edgesInserted} new / ${result.edgesExisting} existing`);
   for (const e of result.edgesSkipped) console.log(`  skipped edge ${e.from} -${e.type}-> ${e.to}: ${e.reason}`);
 }
 
