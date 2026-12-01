@@ -33,7 +33,11 @@ This is the team's confirmed position. No `nvidia-smi` output is committed.
 ## Who ran it
 
 Abdullah Amin reported on 28 November 2026 that they had independently run and verified the
-model. The output of that run is not committed. Two scripts reproduce a setup:
+model. The output of that run was not committed at the time. A real-model run recorded in the
+database on the same day is now captured in
+[`evidence/2026-11-28-verifier-ollama`](evidence/2026-11-28-verifier-ollama/README.md); whether
+it is the same run is not recorded, and it judged a smoke-fixture criterion rather than a
+dataset case. Output of a later capture: same directory. Two scripts reproduce a setup:
 
 - `apps/worker/scripts/colab-inkling-smoke.py`: installs Ollama on a Colab GPU, pulls the
   tag and checks a JSON reply.
@@ -54,6 +58,10 @@ Add a figure here only with the command that produced it and a pointer to its ou
 The two FYP-1 rows are produced by the runbook in
 [`model-evidence-runbook.md`](model-evidence-runbook.md); each run writes its own
 `env.json` (commit, settings, Ollama version and blob digest) beside its output.
+
+One real-model run is committed: [`evidence/2026-11-28-verifier-ollama`](evidence/2026-11-28-verifier-ollama/README.md),
+with a hard-gate-1 demonstration on its output. It is a single run on a
+smoke-fixture criterion, so it fills neither row above.
 
 ## Fallback and switch conditions
 

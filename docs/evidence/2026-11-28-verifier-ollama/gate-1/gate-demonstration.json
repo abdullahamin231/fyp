@@ -1,0 +1,231 @@
+{
+  "provenance": {
+    "runDir": "/home/abdullah/repos/fyp/docs/evidence/2026-11-28-verifier-ollama",
+    "runRecordedAt": "2026-12-01T06:37:57.624Z",
+    "runCommit": "95786227c9f851108d6c2ea110dc2a12aefc8439",
+    "runDirty": true,
+    "packetId": "a8638228-e8c4-47dc-882a-aa580e4ed907",
+    "packetHash": "c2b62330f60718195191a5596f6d68c10f0f956e2ee8be65c4a10768b09db329",
+    "manifestItems": 2,
+    "modelAndRun": {
+      "runId": "46df456b-4431-4b48-9d11-d29a07bbbfc2",
+      "modelId": "ollama:inkling-2-mini:26b-a5b",
+      "settings": {
+        "temperature": 0
+      },
+      "startedAt": "2026-11-28T09:08:46.231Z",
+      "tokenizer": "model-defined",
+      "durationMs": 11712,
+      "modelVersion": "inkling-2-mini:26b-a5b",
+      "quantisation": "model-tag-defined"
+    },
+    "recordedGateOutcome": "PASSED",
+    "applicability": "ruleApplicable/linksEligible/thresholdsOk forced true to isolate the citation checks",
+    "note": "gate-1 cases replay a recorded real output through the real gate; no model call was made by this script"
+  },
+  "recordedOutput": {
+    "criterionId": "18953856-641b-48af-bdb8-36701c01f371",
+    "status": "PARTIAL",
+    "evidence": [
+      {
+        "file": "tests/normalizeNames.test.ts",
+        "slot": "TEST_EVIDENCE",
+        "spanId": "INKLING-WORKER-SMOKE-RUN2-20261128090755183-TEST#smoke-test-run",
+        "symbol": null,
+        "endLine": 8,
+        "startLine": 1,
+        "contentSha256": "00c336e6dbfa27721db0d54e5a9837c7d71ad90f24b243faabbd928a5c55be47"
+      }
+    ],
+    "reason": "The smoke test passes and asserts that normalizeNames trims leading and trailing whitespace ([\" Ada \"] -> [\"Ada\"]), but only a single input name is exercised, so trimming across each input name is not fully verified.",
+    "missingEvidence": "A test run exercising multiple input names to confirm trimming applies to each name.",
+    "divergenceTag": null,
+    "modelAndRun": {
+      "runId": "46df456b-4431-4b48-9d11-d29a07bbbfc2",
+      "modelId": "ollama:inkling-2-mini:26b-a5b",
+      "settings": {
+        "temperature": 0
+      },
+      "startedAt": "2026-11-28T09:08:46.231Z",
+      "tokenizer": "model-defined",
+      "durationMs": 11712,
+      "modelVersion": "inkling-2-mini:26b-a5b",
+      "quantisation": "model-tag-defined"
+    }
+  },
+  "gateContext": {
+    "verdictId": "5ef8707a-eaa6-4a6a-a2a0-19744dd5760c",
+    "packetId": "a8638228-e8c4-47dc-882a-aa580e4ed907",
+    "manifestItemIds": [
+      "INKLING-WORKER-SMOKE-RUN2-20261128090755183-TEST#smoke-test-run",
+      "edge-1"
+    ],
+    "manifestContentShas": [
+      [
+        "INKLING-WORKER-SMOKE-RUN2-20261128090755183-TEST#smoke-test-run",
+        "00c336e6dbfa27721db0d54e5a9837c7d71ad90f24b243faabbd928a5c55be47"
+      ],
+      [
+        "edge-1",
+        "371623ee9ada304c8ff242428bbfdde418546015bb82d96a4221c8644890d28c"
+      ]
+    ],
+    "ruleApplicable": true,
+    "linksEligible": true,
+    "thresholdsOk": true,
+    "freshnessState": "UNKNOWN",
+    "passCount": 3,
+    "stopReason": "CRITIC_REVIEWED"
+  },
+  "cases": [
+    {
+      "name": "replay",
+      "input": "the recorded model output, unmodified",
+      "outcome": "PASSED",
+      "storedStatus": "PARTIAL",
+      "storedCitations": 1,
+      "checks": [
+        {
+          "name": "schema_validation",
+          "ok": true,
+          "detail": "strict schema parse passed"
+        },
+        {
+          "name": "citation_resolution",
+          "ok": true,
+          "detail": "1/1 citations resolved against the packet"
+        },
+        {
+          "name": "rule_applicability",
+          "ok": true,
+          "detail": "the governing rule applies to this criterion"
+        },
+        {
+          "name": "link_eligibility",
+          "ok": true,
+          "detail": "every supporting link is confirmed or system-confirmed (FR-05)"
+        },
+        {
+          "name": "freshness",
+          "ok": true,
+          "detail": "freshness UNKNOWN"
+        },
+        {
+          "name": "threshold",
+          "ok": true,
+          "detail": "confidence band satisfied"
+        },
+        {
+          "name": "hard_gate_1",
+          "ok": true,
+          "detail": "1 evidence span(s) cited — the model did not answer empty-handed"
+        },
+        {
+          "name": "provenance",
+          "ok": true,
+          "detail": "packet a8638228-e8c4-47dc-882a-aa580e4ed907 · model ollama:inkling-2-mini:26b-a5b · 3 pass(es) · CRITIC_REVIEWED"
+        }
+      ]
+    },
+    {
+      "name": "no-citations",
+      "input": "status PARTIAL with evidence: []",
+      "outcome": "REJECTED",
+      "storedStatus": "INSUFFICIENT_EVIDENCE",
+      "storedCitations": 0,
+      "checks": [
+        {
+          "name": "schema_validation",
+          "ok": true,
+          "detail": "strict schema parse passed"
+        },
+        {
+          "name": "citation_resolution",
+          "ok": true,
+          "detail": "0/0 citations resolved against the packet"
+        },
+        {
+          "name": "rule_applicability",
+          "ok": true,
+          "detail": "the governing rule applies to this criterion"
+        },
+        {
+          "name": "link_eligibility",
+          "ok": true,
+          "detail": "every supporting link is confirmed or system-confirmed (FR-05)"
+        },
+        {
+          "name": "freshness",
+          "ok": true,
+          "detail": "freshness UNKNOWN"
+        },
+        {
+          "name": "threshold",
+          "ok": true,
+          "detail": "confidence band satisfied"
+        },
+        {
+          "name": "hard_gate_1",
+          "ok": false,
+          "detail": "Hard gate 1: a decisive status citing no evidence span is an abstention, not an answer."
+        }
+      ]
+    },
+    {
+      "name": "fabricated-span",
+      "input": "the recorded output citing an id not in the packet manifest",
+      "outcome": "DOWNGRADED",
+      "storedStatus": "INSUFFICIENT_EVIDENCE",
+      "storedCitations": 0,
+      "checks": [
+        {
+          "name": "schema_validation",
+          "ok": true,
+          "detail": "strict schema parse passed"
+        },
+        {
+          "name": "citation_resolution",
+          "ok": false,
+          "detail": "never shown to the model: span-not-shown-to-the-model"
+        },
+        {
+          "name": "rule_applicability",
+          "ok": true,
+          "detail": "the governing rule applies to this criterion"
+        },
+        {
+          "name": "link_eligibility",
+          "ok": true,
+          "detail": "every supporting link is confirmed or system-confirmed (FR-05)"
+        },
+        {
+          "name": "freshness",
+          "ok": true,
+          "detail": "freshness UNKNOWN"
+        },
+        {
+          "name": "threshold",
+          "ok": true,
+          "detail": "confidence band satisfied"
+        },
+        {
+          "name": "hard_gate_1",
+          "ok": true,
+          "detail": "1 evidence span(s) cited — the model did not answer empty-handed"
+        },
+        {
+          "name": "provenance",
+          "ok": true,
+          "detail": "packet a8638228-e8c4-47dc-882a-aa580e4ed907 · model ollama:inkling-2-mini:26b-a5b · 3 pass(es) · CRITIC_REVIEWED"
+        }
+      ]
+    }
+  ],
+  "assertion": {
+    "hard_gate_1_rejects": true,
+    "hard_gate_1_check_failed": true,
+    "stored_as_abstention": true,
+    "no_citations_stored": true,
+    "fabricated_citation_caught": true
+  }
+}

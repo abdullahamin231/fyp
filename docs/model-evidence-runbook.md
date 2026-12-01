@@ -12,6 +12,7 @@ write down what the database then holds.
 | Item | Command | Script |
 |---|---|---|
 | Recorded verifier run (§4.2) | `evidence:run` | `src/scripts/verifier-run.ts` |
+| Capture a run that already happened | `evidence:run --job <uuid>` | `src/scripts/verifier-run.ts` |
 | Hard gate 1 (§4.3) | `evidence:gate` | `src/scripts/gate-demonstration.ts` |
 | Hard gate 2 (§4.4) | `evidence:agreement` | `src/scripts/repeat-agreement.ts` |
 | Degraded mode, NFR-04 (§4.5) | `evidence:run --expect-unavailable` | `src/scripts/verifier-run.ts` |
@@ -74,8 +75,30 @@ The script also refuses to start when `systemctl is-active unify-worker` says it
 is running. Leave Ollama and the web app alone — in degraded mode the web app is
 part of what is being shown to survive.
 
-## Run 1 — recorded real-model run, then hard gate 1
+## Capturing a run that already happened
 
+A run is evidence once it is recorded, not once it is repeated. If the database
+already holds a job that reached the gate — a smoke run, a demo, an earlier
+real-model attempt — capture it rather than rerunning:
+
+```bash
+cd apps/worker
+npm run evidence:run -- --job <job-uuid> --out ../../docs/evidence/<date>-<label>
+```
+
+No model call, no database write. `readback.json` carries the job, packet, pass
+rows, verdict and finding; `env.json` marks `mode: "capture"` and lists the
+caveats. Two checks decide whether the record still describes today's pipeline:
+each pass's `promptHash` against `passPromptHash()`, and the recorded model
+id/version/temperature against `config.ts`. A run does not record the commit
+that produced it, so the evidence README must say that instead of implying one.
+
+Capture covers §4.2 and gives §4.3 its input. It cannot cover §4.4: one run has
+nothing to compare. A captured run also cannot stand in for a run on a dataset
+case if its criterion was a fixture — check the criterion's `external_id`
+before claiming otherwise.
+
+## Run 1 — recorded real-model run, then hard gate 1
 ```bash
 cd apps/worker
 npm run evidence:run -- \
