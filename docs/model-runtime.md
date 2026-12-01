@@ -51,6 +51,9 @@ model. The output of that run is not committed. Two scripts reproduce a setup:
 | GPU memory footprint | Not yet measured | FYP-2: Iteration 4 |
 
 Add a figure here only with the command that produced it and a pointer to its output.
+The two FYP-1 rows are produced by the runbook in
+[`model-evidence-runbook.md`](model-evidence-runbook.md); each run writes its own
+`env.json` (commit, settings, Ollama version and blob digest) beside its output.
 
 ## Fallback and switch conditions
 

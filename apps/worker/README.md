@@ -65,6 +65,18 @@ npm run once                # drain the queue once, print one JSON line per job
 npm run dev                 # poll forever (JSON-lines log, one object per event)
 ```
 
+Recording evidence for the report uses three scripts beside `once` — a real
+verifier run, the gate-1 replay and the gate-2 agreement harness:
+
+```bash
+npm run evidence:run -- --criterion <uuid> --base <sha> --head <sha> --out <dir>
+npm run evidence:gate -- --run <dir> --out <dir>/gate-1
+npm run evidence:agreement -- --criterion <uuid> --base <sha> --head <sha> --out <dir>
+```
+
+See [docs/model-evidence-runbook.md](../../docs/model-evidence-runbook.md) for the
+order, the degraded-mode procedure and what each run must show.
+
 `.env` holds **only the secrets** (Supabase URL + service-role key, plus
 `ANALYSIS_GIT_TOKEN` for private repositories). Every operational value —
 model provider, budgets, poll interval, analysis settings — is hardcoded in

@@ -14,6 +14,9 @@
     "predev": "npm run build --workspace @unify/contracts",
     "dev": "tsx src/index.ts",
     "once": "tsx src/scripts/run-once.ts",
+    "evidence:run": "tsx src/scripts/verifier-run.ts",
+    "evidence:agreement": "tsx src/scripts/repeat-agreement.ts",
+    "evidence:gate": "tsx src/scripts/gate-demonstration.ts",
     "analyse": "tsx src/scripts/analyse.ts",
     "analyse:evaluate": "tsx src/scripts/evaluate-analyser.ts"
   },

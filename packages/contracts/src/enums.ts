@@ -276,7 +276,7 @@ export const STOP_REASONS = [
   "MALFORMED_OUTPUT",
 ] as const;
 export const stopReasonSchema = z.enum(STOP_REASONS);
-export type StopReason = z.infer<typeof STOP_REASONS>;
+export type StopReason = z.infer<typeof stopReasonSchema>;
 
 /**
  * What the deterministic gate did with the model output (FR-10, §11.8):
