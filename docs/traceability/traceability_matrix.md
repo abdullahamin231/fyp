@@ -3,7 +3,7 @@
 > **Generated file — do not edit by hand.**
 > Source: [`traceability_matrix.csv`](traceability_matrix.csv)  
 > Generator: `python3 docs/traceability/build_matrix.py`  
-> CSV SHA-256 (first 12): `bbd1fb84afe4` · rows: **43** (29 FR + 14 NFR)
+> CSV SHA-256 (first 12): `d6783a188ff3` · rows: **43** (29 FR + 14 NFR)
 
 Regenerate and commit at every gate (proposal §18.1 delivery gates and the
 evaluation tag freeze, TODO §7). See [`README.md`](README.md) for column
@@ -186,7 +186,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 - **FR-13** — Only new or changed criteria are re-queued, Rule 2 runs on the links of the changed node and Rule 1 on the designs of a new Figma version (apps/worker/test/jira-ingest.test.ts, apps/web/src/lib/integrations/rule1-design-drift.test.ts). Missing for acceptance: no full rescan exists to compare against.
 - **FR-14** — Notify-set resolution, recorded unroutable outcomes and in-app delivery (apps/web/src/lib/domain/notify-set.test.ts, apps/web/src/lib/integrations/pipeline-routing.test.ts, apps/web/src/lib/data/route-finding.test.ts). Rule 1 and Rule 2 findings are routed; there is no Slack adapter. Whether the controlled-test acceptance check, which passes against an in-memory client, is enough to mark this implemented is left to the team.
 - **FR-15** — findings.idempotency_key is unique, Rules 1 and 2 treat a collision as already raised, and publication retries return the same finding (apps/worker/test/jira-ingest.test.ts). Missing for acceptance: no test replays a triggering event and asserts a single finding.
-- **FR-16** — A failed poll or reconcile marks its source stale and the gate downgrades verdicts computed while it is stale (apps/web/src/lib/integrations/figma-poll.test.ts, apps/web/src/lib/integrations/github-reconcile.test.ts, apps/web/src/lib/integrations/jira-reconcile.test.ts, apps/worker/test/e2e-gate.test.ts). Missing: existing findings are not downgraded, Rule 2 ignores freshness (Rule 1 skips a design whose Figma file is not current), and no single simulated-outage scenario (T8) runs end to end.
+- **FR-16** — A failed poll or reconcile marks its source stale and the gate downgrades verdicts computed while it is stale (apps/web/src/lib/integrations/figma-poll.test.ts, apps/web/src/lib/integrations/github-reconcile.test.ts, apps/web/src/lib/integrations/jira-reconcile.test.ts, apps/worker/test/e2e-gate.test.ts). Missing: existing findings are not downgraded, Rule 1 and Rule 2 hold a due finding back while its source is not current (Rule 1 a design whose Figma file is not current, Rule 2 a ticket whose Jira project is not current), and no single simulated-outage scenario (T8) runs end to end.
 - **FR-17** — The change view reads stored findings, verdicts and evidence from Supabase. Missing for acceptance: no test loads it and checks a known linked chain.
 - **FR-18** — The five actions are persisted with transition validation, a required reason and an audit row; transitions are tested in packages/contracts/test/finding.test.ts. Missing for acceptance: no test of the action shows each accepted transition in the audit log.
 - **FR-19** — Saving a rule inserts a new version (apps/web/src/lib/domain/rule-version.test.ts). Missing for acceptance: no preview of the change's effect.

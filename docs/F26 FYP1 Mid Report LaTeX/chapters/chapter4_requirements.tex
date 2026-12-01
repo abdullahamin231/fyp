@@ -293,8 +293,10 @@ of colour, font or a deeper layer goes unnoticed, a rename counts as a change,
 and a link to a whole file is not judged. Amending the record needs a new rule
 version. Second, the recorded version is the one the graph holds when the merge
 is delivered, and nothing is recorded for a design or ticket linked afterwards.
-Third, Rule~2 does not consult source freshness and has no workspace state map,
-so a merged change is inconsistent with any ticket outside the done category.
+Third, Rule~2 has no workspace state map, so a merged change is inconsistent
+with any ticket outside the done category. It does honour the record's
+freshness guard: a due finding is held back while the ticket's Jira project is
+stale or has no checkpoint, and raised on the first sweep after it is current.
 
 FR-14 is implemented in part (updated 27 November). Bounded notify-set
 resolution exists: a one-to-two hop walk from the changed node over the

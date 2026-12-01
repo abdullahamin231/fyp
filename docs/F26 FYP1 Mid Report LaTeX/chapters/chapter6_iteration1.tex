@@ -448,8 +448,9 @@ over it clears the flag. A Jira failure that cannot be attributed to a project,
 such as a failed search, marks nothing. While any source in a workspace is
 stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
 There is no time threshold, findings already published are not downgraded, and
-the Rule~2 evaluator does not consult freshness (the Rule~1 evaluator, added on
-1~December, skips a design whose Figma file is not current). Before this change nothing in
+the two rule evaluators hold a due finding back while its source is not
+current: Rule~1 skips a design whose Figma file is stale, and Rule~2 a ticket
+whose Jira project is stale (both 1~December). Before this change nothing in
 the application ever set the flag, so no ingestion failure had ever led to a
 \texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
 only in tests that supplied the stale state directly. The new behaviour is

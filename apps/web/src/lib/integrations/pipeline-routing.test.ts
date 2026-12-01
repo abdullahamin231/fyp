@@ -11,13 +11,15 @@ function world(roleEdges: ReturnType<typeof edge>[]) {
       rules: [{ id: "RULE_2", version: 1, grace_period_hours: 4, severity: "medium", active: true, notify: NOTIFY }],
       nodes: [
         { id: "pr", type: "PullRequest", external_id: "#1", status: "merged", last_modified: "2026-01-01T00:00:00Z", payload: {} },
-        { id: "tk", type: "Ticket", external_id: "UNI-1", status: "In Progress", last_modified: "2026-01-01T00:00:00Z", payload: { statusCategory: "indeterminate" } },
+        { id: "tk", workspace_id: "ws-1", type: "Ticket", external_id: "UNI-1", status: "In Progress", last_modified: "2026-01-01T00:00:00Z", payload: { statusCategory: "indeterminate" } },
         { id: "ada", type: "Person", external_id: "ada", status: null, last_modified: "2026-01-01T00:00:00Z", payload: { role: "developer" } },
       ],
       edges: [edge("pr", "tk", "TRACKS"), ...roleEdges],
       findings: [],
       notifications: [],
       routing_outcomes: [],
+      // Rule 2 only fires on a CURRENT work-item source.
+      checkpoints: [{ workspace_id: "ws-1", source_tool: "jira", resource_id: "UNI", source_stale: false }],
     },
   });
 }
@@ -57,7 +59,7 @@ function jiraWorld(options: { connection?: Record<string, unknown>; nodes?: Reco
       rules: [{ id: "RULE_2", version: 1, grace_period_hours: 4, severity: "medium", active: true, notify: NOTIFY }],
       nodes: [
         { id: "pr", type: "PullRequest", external_id: "#1", status: "merged", last_modified: "2026-01-01T00:00:00Z", payload: {} },
-        { id: "tk", type: "Ticket", external_id: "UNI-42", status: "In Progress", last_modified: "2026-01-01T00:00:00Z", payload: { statusCategory: "indeterminate" } },
+        { id: "tk", workspace_id: "ws-1", type: "Ticket", external_id: "UNI-42", status: "In Progress", last_modified: "2026-01-01T00:00:00Z", payload: { statusCategory: "indeterminate" } },
         ...(options.nodes ?? []),
       ],
       edges: [edge("pr", "tk", "TRACKS")],
@@ -67,6 +69,8 @@ function jiraWorld(options: { connection?: Record<string, unknown>; nodes?: Reco
       findings: [],
       notifications: [],
       routing_outcomes: [],
+      // Rule 2 only fires on a CURRENT work-item source.
+      checkpoints: [{ workspace_id: "ws-1", source_tool: "jira", resource_id: "UNI", source_stale: false }],
     },
     rpc: { ingest_jira_issue: () => ({ kind: "ticket", nodeId: "tk" }) },
   });

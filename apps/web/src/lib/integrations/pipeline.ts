@@ -26,6 +26,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractJiraKeys } from "@unify/contracts";
 import { asRecord, text } from "./common";
+import { projectKeyOf } from "./checkpoints";
 import { guessCategory, jiraIssueSync } from "./jira-issue";
 import { pullRequestCommits, type GithubCommit } from "./github";
 import type { FigmaRef } from "./figma-design";
@@ -328,7 +329,7 @@ export async function processPullRequestDelivery(
 /** Links read per request by the rule sweeps. */
 const SWEEP_BATCH = 200;
 
-type NodeRow = { id: string; type: string; external_id: string; status: string | null; last_modified: string; payload: Record<string, unknown> };
+type NodeRow = { id: string; workspace_id?: string; type: string; external_id: string; status: string | null; last_modified: string; payload: Record<string, unknown> };
 
 /** How a ticket and a pull request disagree about the state of the work, if they do. */
 function workflowCase(pr: Pick<NodeRow, "status">, ticket: Pick<NodeRow, "status" | "payload">): "merged_not_done" | "done_not_merged" | null {
@@ -344,7 +345,9 @@ function workflowCase(pr: Pick<NodeRow, "status">, ticket: Pick<NodeRow, "status
  *   A. the PR is merged but the ticket is not Done
  *   B. the ticket is Done but the PR is still open
  * Each case produces at most one finding per link (idempotency key, FR-15),
- * once it has stood for the rule record's grace period.
+ * once it has stood for the rule record's grace period and the ticket's Jira
+ * project is CURRENT: the record's sourceFreshness guard, so a sweep never
+ * raises a finding from a ticket state that reconciliation has failed to refresh.
  */
 export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): Promise<number> {
   // The latest version decides, including whether the rule is paused: filtering
@@ -364,8 +367,9 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
   if (links.error) throw new Error(`edges (rule 2): ${links.error.message}`);
 
   let created = 0;
+  let sourceNotCurrent = 0;
   for (const link of links.data ?? []) {
-    const nodes = await db.from("nodes").select("id, type, external_id, status, last_modified, payload").in("id", [link.from_id, link.to_id]);
+    const nodes = await db.from("nodes").select("id, workspace_id, type, external_id, status, last_modified, payload").in("id", [link.from_id, link.to_id]);
     if (nodes.error) throw new Error(`nodes (rule 2): ${nodes.error.message}`);
     const pr = (nodes.data as NodeRow[]).find((n) => n.type === "PullRequest");
     const ticket = (nodes.data as NodeRow[]).find((n) => n.type === "Ticket");
@@ -376,6 +380,17 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
     if (!kase) continue;
     const since = kase === "merged_not_done" ? pr.last_modified : ticket.last_modified;
     if ((Date.now() - new Date(since).getTime()) / 3_600_000 < graceHours) continue;
+
+    // The work-item source must be CURRENT. No checkpoint row means freshness was
+    // never observed, which is not CURRENT either (the same reading as Rule 1).
+    const checkpoint = await db.from("checkpoints").select("source_stale")
+      .eq("workspace_id", ticket.workspace_id ?? "").eq("source_tool", "jira").eq("resource_id", projectKeyOf(ticket.external_id))
+      .maybeSingle();
+    if (checkpoint.error) throw new Error(`checkpoints (rule 2): ${checkpoint.error.message}`);
+    if (!checkpoint.data || (checkpoint.data as { source_stale: boolean }).source_stale) {
+      sourceNotCurrent++;
+      continue;
+    }
 
     const annotation =
       kase === "merged_not_done"
@@ -404,6 +419,10 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
     } else throw new Error(`findings (rule 2): ${ins.error.message}`);
     // FR-14: every finding is routed or recorded as unroutable, never silent. Idempotent on replay.
     if (findingId) await routeAndDeliver(db, findingId, rule.data.notify);
+  }
+  if (sourceNotCurrent > 0) {
+    // Due but held back: say so, or a finding that never appears looks like a rule that never ran.
+    console.warn(JSON.stringify({ message: "rule 2 skipped due links", nodeId, sourceNotCurrent }));
   }
   return created;
 }

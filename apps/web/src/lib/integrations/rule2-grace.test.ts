@@ -23,8 +23,17 @@ const tracks = (from_id: string, to_id: string, link_state = "active") => ({
   id: `${from_id}-${to_id}`, from_id, to_id, type: "TRACKS", link_state, valid_to: null,
 });
 
+const jiraCheckpoint = (stale = false, project = "UNI", workspace = WS) => ({
+  workspace_id: workspace, source_tool: "jira", resource_id: project, source_stale: stale,
+});
+
 function world(
-  options: { grace?: number | null; nodes?: Record<string, unknown>[]; edges?: Record<string, unknown>[] } = {},
+  options: {
+    grace?: number | null;
+    nodes?: Record<string, unknown>[];
+    edges?: Record<string, unknown>[];
+    checkpoints?: Record<string, unknown>[];
+  } = {},
 ) {
   fake = fakeSupabase({
     tables: {
@@ -35,6 +44,7 @@ function world(
       findings: [],
       notifications: [],
       routing_outcomes: [],
+      checkpoints: options.checkpoints ?? [jiraCheckpoint()],
     },
     unique: { findings: ["idempotency_key"] },
   });
@@ -123,5 +133,55 @@ describe("Rule 2 sweep scope", () => {
     at(5);
     expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(1);
     expect(fake.requests.filter((r) => r.columns?.includes("from_node"))).toHaveLength(2);
+  });
+});
+
+describe("Rule 2 source freshness", () => {
+  it("holds back a due finding while the ticket's Jira project is stale", async () => {
+    world({ checkpoints: [jiraCheckpoint(true)] });
+    at(5);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(0);
+    expect(fake.tables.findings).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("rule 2 skipped due links"));
+    warn.mockRestore();
+  });
+
+  it("treats a project with no checkpoint as not current", async () => {
+    world({ checkpoints: [jiraCheckpoint(false, "OTHER")] });
+    at(5);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(0);
+    expect(fake.tables.findings).toEqual([]);
+    vi.mocked(console.warn).mockRestore();
+  });
+
+  it("does not accept another workspace's checkpoint for the same project key", async () => {
+    world({ checkpoints: [jiraCheckpoint(false, "UNI", "ws-2")] });
+    at(5);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(0);
+    vi.mocked(console.warn).mockRestore();
+  });
+
+  it("raises the finding on the first sweep after the source is current again", async () => {
+    world({ checkpoints: [jiraCheckpoint(true)] });
+    at(5);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(0);
+    vi.mocked(console.warn).mockRestore();
+
+    fake.tables.checkpoints = [jiraCheckpoint(false)];
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(1);
+    expect(fake.tables.findings).toEqual([
+      expect.objectContaining({ idempotency_key: "RULE_2:1:pr:UNI-1:merged_not_done" }),
+    ]);
+  });
+
+  it("checks freshness only for a link that is due, so an early transition costs no extra request", async () => {
+    world();
+    at(3);
+    expect(await evaluateWorkflowRule(fake.client as never, "pr")).toBe(0);
+    expect(fake.requests.filter((r) => r.table === "checkpoints")).toEqual([]);
   });
 });
