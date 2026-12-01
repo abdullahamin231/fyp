@@ -1,0 +1,37 @@
+[
+  {
+    "check": "job succeeded (not failed, not crashed)",
+    "ok": true,
+    "observed": "succeeded"
+  },
+  {
+    "check": "job error is null",
+    "ok": true,
+    "observed": null
+  },
+  {
+    "check": "verdict stop reason is MODEL_UNAVAILABLE",
+    "ok": true,
+    "observed": "MODEL_UNAVAILABLE"
+  },
+  {
+    "check": "verdict is INSUFFICIENT_EVIDENCE",
+    "ok": true,
+    "observed": "INSUFFICIENT_EVIDENCE"
+  },
+  {
+    "check": "exactly one pass recorded",
+    "ok": true,
+    "observed": 1
+  },
+  {
+    "check": "that pass recorded MODEL_UNAVAILABLE",
+    "ok": true,
+    "observed": "MODEL_UNAVAILABLE"
+  },
+  {
+    "check": "no evidence span was invented",
+    "ok": true,
+    "observed": []
+  }
+]

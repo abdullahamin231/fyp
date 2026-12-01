@@ -1,7 +1,7 @@
 % =============================================================================
 % Chapter 8 -- Testing and Early Validation         (owner: Mishal Fatima)
 % All results below were produced by running the commands shown, on the
-% reporting commit or on the date stated (last refreshed 30 November 2026). Where a measurement has not been produced yet, the section
+% reporting commit or on the date stated (last refreshed 1 December 2026). Where a measurement has not been produced yet, the section
 % carries a PENDING marker instead of an estimate.
 % Reference: docs/dataset/08_integrity_report.md (138 checks, 0 failures).
 % =============================================================================
@@ -269,8 +269,9 @@ cites a span the packet does not contain is downgraded and the fake citation is
 dropped, and a verdict whose only citations are fabricated never lands decisive
 (TC-20). A stale source is downgraded to \texttt{SOURCE\_STALE}, an ineligible
 link downgrades the verdict (FR-05), and an unreachable model abstains instead
-of returning a clean result. These tests use the stub model; no real local
-model has been evaluated yet.
+of returning a clean result. These tests use the stub model. One real-model run and one degraded-mode run
+are recorded in \texttt{docs/\allowbreak{}evidence/}; neither evaluates verdict
+quality, which needs the gold set and the scenario matrix.
 
 \paragraph{Contracts and ingestion.} The shared contracts suite passed 123 of
 123 tests on 30 November; it includes Haaniah's ingestion engine with a mock
@@ -630,6 +631,21 @@ span keeps the real one and is downgraded; a verdict whose only citations are
 invented is never stored as decisive (TC-20). The run uses the deterministic
 stub model; with a real model the gate is the same code.
 
+\paragraph{Degraded mode: the model server unavailable.}
+On 1 December 2026 a queued criterion was run by the deployed worker on a host
+with no model server, so the local endpoint refused the connection --- the same
+failure as a stopped server, in its harshest form. The job did not fail. It
+stopped after one pass, recorded \texttt{MODEL\_\allowbreak{}UNAVAILABLE}, and
+stored \texttt{INSUFFICIENT\_\allowbreak{}EVIDENCE} with no citations and a
+medium-severity finding; the gate returned it as an abstention, not an answer
+(NFR-04). Everything deterministic kept working: building the packet for the
+same criterion and commits produced a byte-identical packet hash to the
+real-model run, the full worker suite passed 120 of 120 with no model present,
+and the web application started and served its sign-in page. What is \emph{not}
+shown is the second half of NFR-04 --- the benchmark pass that reports which
+numbers drop. There are no numbers yet; that pass is FYP-2 work. Record:
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-01-verifier-degraded/}.
+
 \paragraph{Edge cases in change analysis.}
 Two kinds of change have no function to attach to, and the analyser reports
 them as such rather than forcing a match. In pilot P06 the change is a pair of
@@ -729,8 +745,11 @@ Performance / resource use & Analyser: median 0.3\,s, max 4\,s per pilot
   & Measure latency, memory and quantisation on the recorded hardware
     (Section~\ref{sec:ch6-model-runtime}) \\
 Model / algorithm quality & The gate and loop behave as specified with a
-  deterministic stub model, including T10.
-  & No real model has been evaluated, so no verdict accuracy is reported.
+  deterministic stub model, including T10; degraded mode is demonstrated end to
+  end with no model server (1 December 2026).
+  & No verdict accuracy is reported: one real-model run exists, on a smoke
+    fixture, and no real model has been scored against the gold set or the
+    scenario matrix.
   & Repeat agreement (hard gate 2), then per-class verdict metrics on the frozen
     gold set \\
 Evaluation data & 138 integrity checks pass on 15 cases from 3 repositories;

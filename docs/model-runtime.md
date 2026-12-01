@@ -49,7 +49,7 @@ dataset case. Output of a later capture: same directory. Two scripts reproduce a
 | Measurement | Value | Phase |
 |---|---|---|
 | Repeat agreement at temperature 0 (hard gate 2) | Not yet measured | **FYP-1**: Chapter 10 Iteration 3 gate |
-| Degraded-mode run with the model server stopped | Not yet measured | **FYP-1**: Chapter 10 Iteration 3 gate |
+| Degraded-mode run with the model server stopped | Demonstrated 2026-12-01: job succeeded, one pass, `MODEL_UNAVAILABLE`, verdict `INSUFFICIENT_EVIDENCE` with no citations, 7/7 checks pass ([evidence](evidence/2026-12-01-verifier-degraded/README.md)) | **FYP-1**: Chapter 10 Iteration 3 gate |
 | Latency per verification pass (p50, p95) | Not yet measured | FYP-2: Iteration 4 |
 | Throughput (tokens per second) | Not yet measured | FYP-2: Iteration 4 |
 | GPU memory footprint | Not yet measured | FYP-2: Iteration 4 |
@@ -60,8 +60,10 @@ The two FYP-1 rows are produced by the runbook in
 `env.json` (commit, settings, Ollama version and blob digest) beside its output.
 
 One real-model run is committed: [`evidence/2026-11-28-verifier-ollama`](evidence/2026-11-28-verifier-ollama/README.md),
-with a hard-gate-1 demonstration on its output. It is a single run on a
-smoke-fixture criterion, so it fills neither row above.
+with a hard-gate-1 demonstration on its output. It fills neither of the first
+two rows: it is a single run on a smoke-fixture criterion, and it produced a
+verdict rather than an abstention. The degraded-mode row is filled by a
+separate run, `evidence/2026-12-01-verifier-degraded`.
 
 ## Fallback and switch conditions
 

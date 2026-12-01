@@ -158,7 +158,18 @@ host pays model load; the durations are recorded, not excluded.
 
 ## Run 3 — degraded mode
 
-With Ollama stopped and the worker still stopped:
+**Done on 2026-12-01:** [`evidence/2026-12-01-verifier-degraded`](evidence/2026-12-01-verifier-degraded/README.md).
+It was produced on a host that never had a model server at all, so the worker
+saw a refused connection rather than a server that had been stopped — the same
+failure, in its harshest form. The procedure stays here for a host where Ollama
+is running and has to be taken away.
+
+There are two ways to run it, and the assertion works for both:
+
+- **Worker running** (the deployed service). Queue the criterion, let the
+  service claim it — three seconds — then capture the finished job with
+  `--job`. This records the process that runs in operation.
+- **Worker stopped** (below). The script runs the job itself.
 
 ```bash
 sudo systemctl stop ollama
@@ -167,7 +178,7 @@ curl -s -m 2 http://127.0.0.1:11434/api/version || echo "ollama down (expected)"
 cd apps/worker
 npm run evidence:run -- \
   --criterion <criterion-uuid> --base <sha> --head <sha> \
-  --out ../../docs/evidence/2026-12-01-verifier-degraded \
+  --out ../../docs/evidence/<date>-verifier-degraded \
   --expect-unavailable
 ```
 
@@ -181,8 +192,15 @@ Then show what survives without a model — none of it calls one:
 ```bash
 cd ../..                      # repository root
 npm test --workspace @unify/worker \
-  2>&1 | tee docs/evidence/2026-12-01-verifier-degraded/worker-tests.txt
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/   # web app still serving
+  2>&1 | tee docs/evidence/<date>-verifier-degraded/worker-tests.txt
+```
+
+Start the web app the same way it runs in the demo and record what it returns;
+adjust the port to yours.
+
+```bash
+npm run dev --workspace @unify/web -- --hostname 127.0.0.1 --port 3100 &
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:3100/
 ```
 
 Restart the model afterwards, and the worker when you are finished:

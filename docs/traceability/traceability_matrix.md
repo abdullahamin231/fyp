@@ -3,7 +3,7 @@
 > **Generated file — do not edit by hand.**
 > Source: [`traceability_matrix.csv`](traceability_matrix.csv)  
 > Generator: `python3 docs/traceability/build_matrix.py`  
-> CSV SHA-256 (first 12): `d6783a188ff3` · rows: **43** (29 FR + 14 NFR)
+> CSV SHA-256 (first 12): `910a08d0ad70` · rows: **43** (29 FR + 14 NFR)
 
 Regenerate and commit at every gate (proposal §18.1 delivery gates and the
 evaluation tag freeze, TODO §7). See [`README.md`](README.md) for column
@@ -12,8 +12,8 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 ## Coverage
 
 - Requirements: **43** = 29 functional (FR-01..FR-29) + 14 non-functional (NFR-01..NFR-14); no gaps, no duplicates (asserted by `build_matrix.py`).
-- Status: `designed` 10, `implemented` 2, `partially_implemented` 31
-- Phase fyp1: 34 rows — designed 4, implemented 2, partially_implemented 28
+- Status: `designed` 10, `implemented` 3, `partially_implemented` 30
+- Phase fyp1: 34 rows — designed 4, implemented 3, partially_implemented 27
 - Phase fyp2: 9 rows — designed 6, partially_implemented 3
 - Empty cells (`--`): design_figure 4, module 3, code_artifact 10, test_case 26, demo_step 36, evidence_link 0
 
@@ -58,7 +58,7 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 | NFR-01 | Idempotency and convergence | Reliability state machine; unique constraints on event id and finding key (ch5 Data Design) | fig:erd | apps/web/src/lib/integrations/; supabase/migrations/ | apps/web/src/lib/integrations/events.ts; supabase/migrations/00038_jira_version_order.sql; packages/contracts/src/ingestion.ts | T7 | -- | fyp1 | partially_implemented | apps/web/src/lib/integrations/events.ts @ 96cd206 | Haaniah Ismail |
 | NFR-02 | Outage tolerance | Queue plus checkpoint reconciliation (ch5 Interfaces and Dependencies) | diagrams/05_ingestion_sequence.tex (unwired) | apps/web/src/lib/integrations/ | apps/web/src/lib/integrations/github-reconcile.ts; apps/web/src/lib/integrations/jira-reconcile.ts; apps/web/src/lib/integrations/figma-poll.ts | T8 | -- | fyp1 | partially_implemented | apps/web/src/lib/integrations/github-reconcile.ts @ 96cd206 | Haaniah Ismail |
 | NFR-03 | Incremental correctness (>=99% agreement with full rescan) | Incremental-vs-full equivalence as a reported metric (ch5 Architecture Decisions) | -- | conflicts/ | -- | T11 | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter5_design.tex | Mishal Fatima |
-| NFR-04 | Graceful degradation with the model server down | Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) | fig:autonomy-ladder | apps/worker/ | apps/worker/src/verifier/loop.ts; apps/worker/src/model/ollama.ts | -- | -- | fyp1 | partially_implemented | apps/worker/src/verifier/loop.ts @ 96cd206 | Abdullah Amin |
+| NFR-04 | Graceful degradation with the model server down | Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) | fig:autonomy-ladder | apps/worker/ | apps/worker/src/verifier/loop.ts; apps/worker/src/model/ollama.ts | -- | -- | fyp1 | implemented | apps/worker/src/verifier/loop.ts @ 96cd206; docs/evidence/2026-12-01-verifier-degraded | Abdullah Amin |
 | NFR-05 | PM completes the acceptance task without developer help | UC-05 configuration approval; reviewer surface | fig:usecase | ui/ | -- | -- | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin |
 | NFR-06 | PM-directed prompts and human interventions reported separately | Three-loop metrics: interventions per 100 events, prompts per finding (TODO §1.1) | -- | -- | -- | -- | -- | fyp1 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin, Mishal Fatima |
 | NFR-07 | p95 pull-request analysis under 60 seconds (provisional) | Single-host performance budget (ch5 Architectural Components) | -- | -- | -- | -- | -- | fyp2 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Abdullah Amin |
@@ -157,7 +157,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 | NFR-01 | Reliability state machine; unique constraints on event id and finding key (ch5 Data Design) · fig:erd | apps/web/src/lib/integrations/; supabase/migrations/ · apps/web/src/lib/integrations/events.ts; supabase/migrations/00038_jira_version_order.sql; packages/contracts/src/ingestion.ts | T7 · partially_implemented | -- | Haaniah Ismail |
 | NFR-02 | Queue plus checkpoint reconciliation (ch5 Interfaces and Dependencies) · diagrams/05_ingestion_sequence.tex (unwired) | apps/web/src/lib/integrations/ · apps/web/src/lib/integrations/github-reconcile.ts; apps/web/src/lib/integrations/jira-reconcile.ts; apps/web/src/lib/integrations/figma-poll.ts | T8 · partially_implemented | -- | Haaniah Ismail |
 | NFR-03 | Incremental-vs-full equivalence as a reported metric (ch5 Architecture Decisions) | conflicts/ | T11 · designed | -- | Mishal Fatima |
-| NFR-04 | Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) · fig:autonomy-ladder | apps/worker/ · apps/worker/src/verifier/loop.ts; apps/worker/src/model/ollama.ts | partially_implemented | -- | Abdullah Amin |
+| NFR-04 | Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) · fig:autonomy-ladder | apps/worker/ · apps/worker/src/verifier/loop.ts; apps/worker/src/model/ollama.ts | implemented | -- | Abdullah Amin |
 | NFR-05 | UC-05 configuration approval; reviewer surface · fig:usecase | ui/ | designed | -- | Abdullah Amin |
 | NFR-06 | Three-loop metrics: interventions per 100 events, prompts per finding (TODO §1.1) | -- | designed | -- | Abdullah Amin, Mishal Fatima |
 | NFR-07 | Single-host performance budget (ch5 Architectural Components) | -- | designed | -- | Abdullah Amin |
@@ -203,7 +203,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 - **NFR-01** — Duplicate deliveries and stale Jira versions are rejected (apps/worker/test/jira-ingest.test.ts, apps/worker/test/link-pull-request.test.ts). Out-of-order convergence across the whole event-to-finding path (T7) is not tested.
 - **NFR-02** — Reconciliation and polling replay missed changes (apps/web/src/lib/integrations/github-reconcile.test.ts, apps/web/src/lib/integrations/jira-reconcile.test.ts; docs/evidence/2026-11-27-jira-reconcile-replay/). No fault-injection run shows zero lost events.
 - **NFR-03** — No full-rescan mode exists, so incremental agreement cannot be measured. NFR numbering is ch4's.
-- **NFR-04** — An unreachable model yields MODEL_UNAVAILABLE and an abstention (apps/worker/test/loop.test.ts, apps/worker/test/e2e-gate.test.ts). No end-to-end run with the model server stopped. Phase fyp1: Chapter 10's Iteration 3 gate requires degraded mode to be demonstrated.
+- **NFR-04** — An unreachable model yields MODEL_UNAVAILABLE and an abstention (apps/worker/test/loop.test.ts, apps/worker/test/e2e-gate.test.ts). Demonstrated end to end on 2026-12-01 on a host with no model server: the deployed worker ran the job, recorded one pass with MODEL_UNAVAILABLE, and stored INSUFFICIENT_EVIDENCE with no citations; the packet hash was identical to the real-model run on the same inputs, 120/120 worker tests and the web app still ran. Evidence: docs/evidence/2026-12-01-verifier-degraded. Remaining for FYP-2: the benchmark pass that reports which numbers drop.
 - **NFR-05** — No participant session has been run. The reviewer interface exists, but this requirement is a user outcome that the repository cannot show.
 - **NFR-06** — Prompts and interventions are not instrumented.
 - **NFR-07** — apps/worker/src/scripts/evaluate-analyser.ts prints analyser time per pilot case; model inference time and p95 are not measured on the declared hardware. Phase fyp2: the target is provisional and Chapter 10's Iteration 4 gate finalises provisional targets with evidence.

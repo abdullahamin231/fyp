@@ -54,7 +54,7 @@ Each panel comment becomes one tracked action. Status values: `open · in progre
 - [ ] Autonomy ladder enforced: L0 deterministic parsing/rules · L1 retrieve-and-rank only · L2 suggest (needs confirmation/threshold) · L3 explain/verify over confirmed facts with citations · L4 autonomous write — **prohibited**
 - [ ] Register rows cover: ingestion (L0), candidate generation (L1), link adjudication (L2), drift review (L2), conflict explanation (L3), adaptation/LoRA (L2), verdicting (L2 + gate)
 - [ ] One rule stated everywhere: **no LLM output writes to the graph of truth; no LLM output fires a policy on its own**
-- [ ] Degraded mode demonstrated: one benchmark pass with the model server switched off, showing which capabilities survive and which numbers drop
+- [x] Degraded mode demonstrated (1 December 2026): with no model server on the host, the deployed worker abstained — one pass, `MODEL_UNAVAILABLE`, verdict `INSUFFICIENT_EVIDENCE`, zero citations — while packet building, Rules 1–2, linking, routing and the reviewer surface kept working (120/120 worker tests; web app served). Evidence: `docs/evidence/2026-12-01-verifier-degraded/`. The second half — *which numbers drop* — needs the FYP-2 benchmark.
 
 ### 1.5 Dataset validation — *see §4 below (full package) — Abdullah owns format/splits, Haaniah provenance, Mishal anchors*
 - [ ] Merge proposal §12.3 and §28 into **one authoritative dataset protocol** (the action plan flags the duplication)
@@ -148,7 +148,8 @@ Ordered by dependency. Each feature's **Definition of Done**: tests green · evi
 - [ ] T9 role routing correctness
 - [x] T10 fabricated-citation injection → gate downgrades, never shown as decisive (`apps/worker/test/e2e-gate.test.ts`).
 - [ ] T11 incremental vs. full rescan equivalence
-- [ ] Degraded mode: model server off → Rules 1–3 + unresolved-evidence reporting still work (§1.4)
+- [x] Degraded mode (1 December 2026): with the model server off, the worker abstained — `MODEL_UNAVAILABLE`, `INSUFFICIENT_EVIDENCE`, the model's own words recorded as the missing evidence — while Rules 1–2, linking, routing and the reviewer surface kept working (120/120 worker tests; web app served). Evidence: `docs/evidence/2026-12-01-verifier-degraded/`
+- [ ] Rule 3 under degraded mode: cannot be shown, because there is no Rule 3 evaluator (FYP-2). Listed separately so the checked line above is not read as covering it.
 
 ---
 

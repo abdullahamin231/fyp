@@ -1,0 +1,2 @@
+{"at":"2026-12-01T06:46:23.555Z","message":"capture starting","jobId":"df6ac378-184f-412e-bca2-4cdb7c8a4fa5","note":"no model call, no database write"}
+{"at":"2026-12-01T06:46:26.730Z","message":"recorded","jobId":"df6ac378-184f-412e-bca2-4cdb7c8a4fa5","jobState":"succeeded","stopReason":"MODEL_UNAVAILABLE","verdictStatus":"INSUFFICIENT_EVIDENCE","gateOutcome":"PASSED","passes":1,"packetHash":"c2b62330f60718195191a5596f6d68c10f0f956e2ee8be65c4a10768b09db329"}

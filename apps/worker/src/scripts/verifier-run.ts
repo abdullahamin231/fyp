@@ -320,10 +320,9 @@ console.log(`\nwrote ${outDir}`);
 
 // ---- 6 · degraded mode: assert the shape NFR-04 promises --------------------
 if (flag("expect-unavailable")) {
-  if (captureJobId) {
-    console.error("--expect-unavailable applies to a live run, not to a capture");
-    process.exit(2);
-  }
+  // Works in both modes: the assertion is about the recorded shape, not about
+  // which process ran it. A capture of a job the deployed worker ran while the
+  // model was down is exactly the evidence NFR-04 wants.
   const checks: { check: string; ok: boolean; observed: unknown }[] = [
     { check: "job succeeded (not failed, not crashed)", ok: job?.state === "succeeded", observed: job?.state },
     { check: "job error is null", ok: job?.last_error === null || job?.last_error === undefined, observed: job?.last_error },

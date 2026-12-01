@@ -1,0 +1,97 @@
+(node:28681) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+> @unify/worker@0.1.0 pretest
+> npm run build --workspace @unify/contracts
+
+(node:28712) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+> @unify/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @unify/worker@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/abdullah/repos/fyp/apps/worker
+
+stderr | test/analyser-packet.test.ts > analyser output -> GraphEvidenceProvider -> packet > scopes the window to the pinned head: another open change's evidence stays out
+GraphEvidenceProvider: dropped 3 node(s) from another revision pair (5/8 kept for head 817dff3749a819895496c404cddef05ece47c6f5)
+
+ ✓ test/analyser-packet.test.ts (3 tests) 4164ms
+   ✓ analyser output -> GraphEvidenceProvider -> packet > puts diff hunks, symbol cards and test evidence into the packet  1464ms
+   ✓ analyser output -> GraphEvidenceProvider -> packet > without the PR IMPLEMENTS edges only the diff hunks are reachable (the gap this closes)  1291ms
+   ✓ analyser output -> GraphEvidenceProvider -> packet > scopes the window to the pinned head: another open change's evidence stays out  1388ms
+ ✓ test/analyser.test.ts (10 tests) 7212ms
+   ✓ analyse > maps a one-line fix to the innermost function, not its container or neighbours  1222ms
+   ✓ analyse > reports added and deleted symbols, and changes outside any symbol  792ms
+   ✓ analyse > finds callers in the same file and in files that import it; name-only matches are not trusted  1254ms
+   ✓ analyse > reports changed tests and tests that reference a changed symbol  1442ms
+   ✓ analyse > is deterministic and produces payload items the packet builder accepts  2207ms
+ ✓ test/enrich.test.ts (11 tests) 9337ms
+   ✓ ensureEvidence > publishes analysis for the job's commit pair, attached to the PR at this head  1487ms
+   ✓ ensureEvidence > still publishes for a job whose PR has moved on, found through the PR's delivery history  1147ms
+   ✓ ensureEvidence > reads the repository with the workspace's own GitHub token  1775ms
+   ✓ ensureEvidence > falls back to the worker token when the stored GitHub row is not an OAuth grant  2266ms
+   ✓ ensureEvidence > refuses a repository with no analysis target — analysis is never silent  596ms
+   ✓ ensureEvidence > attaches evidence to the PR at this head, never to another PR on the ticket  1949ms
+ ✓ test/loop.test.ts (10 tests) 372ms
+ ✓ test/e2e-gate.test.ts (12 tests) 494ms
+ ✓ test/assemble.test.ts (8 tests) 219ms
+ ✓ test/ollama.test.ts (6 tests) 192ms
+ ✓ test/slot-priority.test.ts (4 tests) 371ms
+ ✓ test/extract.test.ts (6 tests) 101ms
+ ✓ test/opencode.test.ts (4 tests) 31ms
+ ✓ test/runner.test.ts (3 tests) 171ms
+ ✓ test/migrations.test.ts (2 tests) 27927ms
+   ✓ supabase migrations > apply in order on a fresh database  27841ms
+ ✓ test/analyser-extras.test.ts (8 tests) 54445ms
+   ✓ Python > maps a Python change to the method, and finds the pytest test that uses it  1006ms
+   ✓ coverage and test runs > runs the given test command in a throwaway checkout and applies its coverage  1818ms
+   ✓ coverage and test runs > reports a failing command as FAIL without throwing  1401ms
+   ✓ publish_analysis > writes nodes and established edges; an edge to a missing PR is skipped, not invented  26426ms
+   ✓ publish_analysis > re-publishing the same analysis updates nodes and adds nothing  12775ms
+   ✓ publish_analysis > only service_role may call it  10944ms
+ ✓ test/jira-ingest.test.ts (23 tests) 96842ms
+   ✓ ingest_jira_issue: criterion lifecycle > ignores an old replay after newer criteria have been applied  3163ms
+   ✓ ingest_jira_issue: criterion lifecycle > compares Jira versions as instants rather than timestamp strings  3216ms
+   ✓ ingest_jira_issue: criterion lifecycle > creates one criterion per listed item, linked from the ticket, with a snapshot each  2868ms
+   ✓ ingest_jira_issue: criterion lifecycle > bumps the version and snapshots a criterion whose text changed, leaving the others untouched  3010ms
+   ✓ ingest_jira_issue: criterion lifecycle > retires a removed criterion, keeps its history, and cancels its queued job  2902ms
+   ✓ ingest_jira_issue: criterion lifecycle > treats a reorder as a text change at each moved position  2937ms
+   ✓ ingest_jira_issue: criterion lifecycle > is a no-op when the same delivery is replayed  3602ms
+   ✓ ingest_jira_issue: criterion lifecycle > leaves criteria alone when the payload carries no criteria section (comment webhooks)  2891ms
+   ✓ ingest_jira_issue: re-verification > queues a distinct job when criteria change during a running verification  2898ms
+   ✓ ingest_jira_issue: re-verification > queues new and changed criteria on every tracking PR at its current head  2936ms
+   ✓ ingest_jira_issue: re-verification > queues nothing when no pull request tracks the ticket  2496ms
+   ✓ ingest_jira_issue: NFR relabelling > does not undo an NFR relabelling when an older ticket delivery arrives  2493ms
+   ✓ ingest_jira_issue: NFR relabelling > an nfr label turns the ticket into a Requirement and retires the ticket and its criteria  2530ms
+   ✓ ingest_jira_issue: NFR relabelling > removing the label converges back: ticket and criteria live, Requirement retired  2569ms
+   ✓ ingest_jira_issue: NFR relabelling > a comment on an NFR does not resurrect the ticket  2580ms
+   ✓ events delivery ids (00035) > ingests the same GitHub delivery independently in two workspaces  2294ms
+   ✓ events delivery ids (00035) > keeps legacy GitHub IDs on replay without suppressing a second workspace  2361ms
+   ✓ events delivery ids (00035) > are unique per workspace, not across workspaces  2748ms
+   ✓ verification publication at a criterion revision > cancels an obsolete run without replacing a newer revision's finding  2799ms
+   ✓ verification publication at a criterion revision > rejects publication for a criterion retired during model execution  2599ms
+   ✓ verification publication at a criterion revision > commits verdict/finding/job together, retries once, and preserves supersession history  2706ms
+   ✓ verification publication at a criterion revision > restricts the new completion RPC to the service role  2497ms
+   ✓ verification publication at a criterion revision > replaces pre-migration running work and keeps it cancelled  4756ms
+ ✓ test/link-pull-request.test.ts (10 tests) 110371ms
+   ✓ linkPullRequestEvent > normal: links the PR to the ticket it names  26846ms
+   ✓ linkPullRequestEvent > edge: no key → event and PR node are stored, no edge  11000ms
+   ✓ linkPullRequestEvent > failure: unknown key → reported, no edge, nothing invented  10697ms
+   ✓ linkPullRequestEvent > dedupe: the same delivery twice is a no-op the second time  10534ms
+   ✓ linkPullRequestEvent > dedupe: a new event naming an already-linked key adds no second edge  8834ms
+   ✓ linkPullRequestEvent > dedupe: a link a reviewer dismissed is not revived by a new mention  8757ms
+   ✓ linkPullRequestEvent > dedupe: a revoked link frees the slot, so a new mention links again  9100ms
+   ✓ linkPullRequestEvent > mixed: one known and one unknown key in the same PR  8440ms
+   ✓ linkPullRequestEvent > security: only service_role may call the function (it bypasses RLS)  8346ms
+   ✓ linkPullRequestEvent > is atomic: if a write fails, the event is not recorded either  7796ms
+
+ Test Files  15 passed (15)
+      Tests  120 passed (120)
+   Start at  11:46:47
+   Duration  115.67s (transform 6.44s, setup 0ms, collect 45.26s, tests 312.25s, environment 23ms, prepare 12.86s)
+

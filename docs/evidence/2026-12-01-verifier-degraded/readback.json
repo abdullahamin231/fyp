@@ -1,0 +1,242 @@
+{
+  "job": {
+    "id": "df6ac378-184f-412e-bca2-4cdb7c8a4fa5",
+    "workspace_id": "1216494e-e7e5-40cd-aa52-02e15cc63f99",
+    "criterion_node_id": "18953856-641b-48af-bdb8-36701c01f371",
+    "base_commit": "582760c0e866f2f554a47b5f89260ac32dbbdc8b",
+    "head_commit": "5f559f0a7f68e24578f1faa3374a1fa7d73efd5b",
+    "state": "succeeded",
+    "attempts": 1,
+    "priority": 0,
+    "enqueued_at": "2026-12-01T06:45:40.557451+00:00",
+    "started_at": "2026-12-01T06:45:41.269801+00:00",
+    "finished_at": "2026-12-01T06:45:47.355039+00:00",
+    "last_stop_reason": "MODEL_UNAVAILABLE",
+    "last_error": null,
+    "requested_by": null,
+    "idempotency_key": "18953856-641b-48af-bdb8-36701c01f371:582760c0e866f2f554a47b5f89260ac32dbbdc8b:5f559f0a7f68e24578f1faa3374a1fa7d73efd5b:3cc1be1e-387b-4285-9eb8-6b19aacbcf9b",
+    "criterion_version": "smoke-v1",
+    "criterion_text": "Smoke test: normalizeNames trims leading and trailing whitespace from each input name."
+  },
+  "packet": {
+    "id": "62c9664d-6df4-45f9-b993-c2a8ba98b275",
+    "criterion_node_id": "18953856-641b-48af-bdb8-36701c01f371",
+    "base_commit": "582760c0e866f2f554a47b5f89260ac32dbbdc8b",
+    "head_commit": "5f559f0a7f68e24578f1faa3374a1fa7d73efd5b",
+    "token_budget": 8000,
+    "slot_budgets": {
+      "DIFF_HUNKS": 2400,
+      "SYMBOL_CARDS": 1800,
+      "TEST_EVIDENCE": 1200,
+      "REQUIREMENT_TEXT": 600,
+      "POLICY_DEFINITION": 400,
+      "DESIGN_CONSTRAINTS": 400,
+      "GRAPH_NEIGHBOURHOOD": 400
+    },
+    "manifest": {
+      "slots": [
+        {
+          "slot": "REQUIREMENT_TEXT",
+          "omitted": [],
+          "included": [],
+          "tokensUsed": 0,
+          "tokenBudget": 600
+        },
+        {
+          "slot": "DESIGN_CONSTRAINTS",
+          "omitted": [],
+          "included": [],
+          "tokensUsed": 0,
+          "tokenBudget": 400
+        },
+        {
+          "slot": "TEST_EVIDENCE",
+          "omitted": [],
+          "included": [
+            {
+              "id": "INKLING-WORKER-SMOKE-RUN2-20261128090755183-TEST#smoke-test-run",
+              "cite": {
+                "file": "tests/normalizeNames.test.ts",
+                "endLine": 8,
+                "startLine": 1
+              },
+              "kind": "test_run",
+              "tokens": 32,
+              "content": "Test run: normalizeNames([\" Ada \"]) returned [\"Ada\"]. Assertion deepEqual(normalizeNames([\" Ada \" ]), [\"Ada\"]). Result: PASS.",
+              "contentSha256": "00c336e6dbfa27721db0d54e5a9837c7d71ad90f24b243faabbd928a5c55be47"
+            }
+          ],
+          "tokensUsed": 32,
+          "tokenBudget": 1200
+        },
+        {
+          "slot": "SYMBOL_CARDS",
+          "omitted": [],
+          "included": [],
+          "tokensUsed": 0,
+          "tokenBudget": 1800
+        },
+        {
+          "slot": "DIFF_HUNKS",
+          "omitted": [],
+          "included": [],
+          "tokensUsed": 0,
+          "tokenBudget": 2400
+        },
+        {
+          "slot": "GRAPH_NEIGHBOURHOOD",
+          "omitted": [],
+          "included": [
+            {
+              "id": "edge-1",
+              "cite": {
+                "file": "(graph)"
+              },
+              "kind": "graph_edge",
+              "tokens": 42,
+              "content": "INKLING-WORKER-SMOKE-RUN2-20261128090755183-TEST -[COVERS · derived]-> INKLING-WORKER-SMOKE-RUN2-20261128090755183 (confidence 1.00, resolver system:worker-smoke-test)",
+              "contentSha256": "371623ee9ada304c8ff242428bbfdde418546015bb82d96a4221c8644890d28c"
+            }
+          ],
+          "tokensUsed": 42,
+          "tokenBudget": 400
+        },
+        {
+          "slot": "POLICY_DEFINITION",
+          "omitted": [],
+          "included": [],
+          "tokensUsed": 0,
+          "tokenBudget": 400
+        }
+      ],
+      "truncated": false,
+      "assemblyOrder": [
+        "REQUIREMENT_TEXT",
+        "DESIGN_CONSTRAINTS",
+        "TEST_EVIDENCE",
+        "SYMBOL_CARDS",
+        "DIFF_HUNKS",
+        "GRAPH_NEIGHBOURHOOD",
+        "POLICY_DEFINITION"
+      ],
+      "evictionOrder": [
+        "POLICY_DEFINITION",
+        "GRAPH_NEIGHBOURHOOD",
+        "DIFF_HUNKS",
+        "SYMBOL_CARDS",
+        "TEST_EVIDENCE",
+        "DESIGN_CONSTRAINTS",
+        "REQUIREMENT_TEXT"
+      ],
+      "tokenEstimator": "chars_div_4_v1"
+    },
+    "prompt_hash": "8360ab295b7a11ab8c6cc73057e40e885a875f953170bc6715fea5a9abede452",
+    "packet_hash": "c2b62330f60718195191a5596f6d68c10f0f956e2ee8be65c4a10768b09db329"
+  },
+  "passes": [
+    {
+      "id": "2132abaa-04b0-4cbc-ae77-2c548e591713",
+      "job_id": "df6ac378-184f-412e-bca2-4cdb7c8a4fa5",
+      "pass_no": 1,
+      "prompt_hash": "ecaee27ba6d698c14eb0abd1b559cfe2d0d5fd6c0c4f270f31e9c597f7060a71",
+      "input_refs": {
+        "slots": [
+          "REQUIREMENT_TEXT",
+          "DESIGN_CONSTRAINTS",
+          "TEST_EVIDENCE",
+          "SYMBOL_CARDS",
+          "DIFF_HUNKS",
+          "GRAPH_NEIGHBOURHOOD",
+          "POLICY_DEFINITION"
+        ],
+        "spans": [
+          "INKLING-WORKER-SMOKE-RUN2-20261128090755183-TEST#smoke-test-run",
+          "edge-1"
+        ],
+        "packetId": "62c9664d-6df4-45f9-b993-c2a8ba98b275",
+        "packetHash": "c2b62330f60718195191a5596f6d68c10f0f956e2ee8be65c4a10768b09db329",
+        "criterionId": "18953856-641b-48af-bdb8-36701c01f371"
+      },
+      "raw_output": null,
+      "parsed_ok": false,
+      "stop_reason": "MODEL_UNAVAILABLE",
+      "model_and_run": {
+        "runId": "ab7bb9c2-97ba-493c-9ce6-3010b828298a",
+        "modelId": "ollama:inkling-2-mini:26b-a5b",
+        "settings": {
+          "temperature": 0
+        },
+        "startedAt": "2026-12-01T06:45:46.236Z",
+        "tokenizer": "model-defined",
+        "durationMs": 20,
+        "modelVersion": "inkling-2-mini:26b-a5b",
+        "quantisation": "model-tag-defined"
+      },
+      "started_at": "2026-12-01T06:45:46.599903+00:00",
+      "duration_ms": 20
+    }
+  ],
+  "verdict": {
+    "id": "bd2aebf2-3ed6-4c47-8522-f394f14e5e82",
+    "packet_id": "62c9664d-6df4-45f9-b993-c2a8ba98b275",
+    "status": "INSUFFICIENT_EVIDENCE",
+    "evidence": [],
+    "reason": "The model server was unreachable (ollama request failed: fetch failed); no verification ran.",
+    "missing_evidence": "model unavailable",
+    "divergence_tag": null,
+    "freshness_state": "UNKNOWN",
+    "review_required": true,
+    "reason_code": null,
+    "pass_count": 1,
+    "stop_reason": "MODEL_UNAVAILABLE",
+    "gate_outcome": "PASSED",
+    "model_and_run": {
+      "runId": "ab7bb9c2-97ba-493c-9ce6-3010b828298a",
+      "modelId": "ollama:inkling-2-mini:26b-a5b",
+      "settings": {
+        "temperature": 0
+      },
+      "startedAt": "2026-12-01T06:45:46.236Z",
+      "tokenizer": "model-defined",
+      "durationMs": 20,
+      "modelVersion": "inkling-2-mini:26b-a5b",
+      "quantisation": "model-tag-defined"
+    },
+    "job_id": "df6ac378-184f-412e-bca2-4cdb7c8a4fa5"
+  },
+  "finding": {
+    "id": "f5645a09-a5bd-4612-8bd5-3232252a3d92",
+    "subject_node_id": "18953856-641b-48af-bdb8-36701c01f371",
+    "origin": "verdict",
+    "rule_id": null,
+    "rule_version": null,
+    "verdict_id": "bd2aebf2-3ed6-4c47-8522-f394f14e5e82",
+    "kind": "criterion_verification",
+    "idempotency_key": "verdict:bd2aebf2-3ed6-4c47-8522-f394f14e5e82",
+    "annotation": "INKLING-WORKER-SMOKE-RUN2-20261128090755183: INSUFFICIENT_EVIDENCE — The model server was unreachable (ollama request failed: fetch failed); no verification ran. (0 citation(s), 1 pass(es), MODEL_UNAVAILABLE)",
+    "severity": "medium",
+    "state": "open",
+    "created_at": "2026-12-01T06:45:47.355039+00:00",
+    "superseded_by_id": null
+  },
+  "provenance": {
+    "mode": "capture",
+    "promptChecks": [
+      {
+        "passNo": 1,
+        "kind": "scope",
+        "recordedPromptHash": "ecaee27ba6d698c14eb0abd1b559cfe2d0d5fd6c0c4f270f31e9c597f7060a71",
+        "currentPromptHash": "ecaee27ba6d698c14eb0abd1b559cfe2d0d5fd6c0c4f270f31e9c597f7060a71",
+        "matchesCurrentCode": true
+      }
+    ],
+    "allPromptHashesMatchCurrentCode": true,
+    "recordedModelId": "ollama:inkling-2-mini:26b-a5b",
+    "recordedModelVersion": "inkling-2-mini:26b-a5b",
+    "recordedTemperature": 0,
+    "configuredModelId": "ollama:inkling-2-mini:26b-a5b",
+    "configuredModelVersion": "inkling-2-mini:26b-a5b",
+    "configuredTemperature": 0,
+    "modelMatchesConfig": true
+  }
+}

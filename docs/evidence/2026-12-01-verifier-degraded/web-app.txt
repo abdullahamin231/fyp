@@ -1,0 +1,9 @@
+model server: down (curl 127.0.0.1:11434 fails)
+web app started: npm run dev --workspace @unify/web -- --hostname 127.0.0.1 --port 3100
+
+GET /            -> 307 redirect=http://127.0.0.1:3100/login?next=%2F
+GET / (followed) -> 200 http://127.0.0.1:3100/login?next=%2F
+bytes rendered   -> 14437
+
+first heading in the served page:
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Sign in</h1>

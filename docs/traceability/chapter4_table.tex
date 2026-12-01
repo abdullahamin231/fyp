@@ -1,6 +1,6 @@
 % =============================================================================
 % UNIFY traceability matrix -- GENERATED FILE, DO NOT EDIT BY HAND.
-% Source:  docs/traceability/traceability_matrix.csv (sha256 d6783a188ff3)
+% Source:  docs/traceability/traceability_matrix.csv (sha256 910a08d0ad70)
 % Generate: python3 docs/traceability/build_matrix.py
 % Rows: 43 (FR-01..FR-29 and NFR-01..NFR-14), identical to the CSV and to
 %        docs/traceability/traceability_matrix.md.
@@ -62,7 +62,7 @@ FR-29 & Propose the workflow state map and default grace period for PM approval 
 NFR-01 & Idempotency and convergence & Reliability state machine; unique constraints on event id and finding key (ch5 Data Design) [fig:\allowbreak{}erd] & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}lib/\allowbreak{}integrations/\allowbreak{}; supabase/\allowbreak{}migrations/\allowbreak{} & T7 & fyp1 & partially\newline implemented & -- \\
 NFR-02 & Outage tolerance & Queue plus checkpoint reconciliation (ch5 Interfaces and Dependencies) [diagrams/\allowbreak{}05\_\allowbreak{}ingestion\_\allowbreak{}sequence.\allowbreak{}tex (unwired)] & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}lib/\allowbreak{}integrations/\allowbreak{} & T8 & fyp1 & partially\newline implemented & -- \\
 NFR-03 & Incremental correctness (>=99\% agreement with full rescan) & Incremental-vs-full equivalence as a reported metric (ch5 Architecture Decisions) & conflicts/\allowbreak{} & T11 & fyp1 & designed & -- \\
-NFR-04 & Graceful degradation with the model server down & Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) [fig:\allowbreak{}autonomy-ladder] & apps/\allowbreak{}worker/\allowbreak{} & -- & fyp1 & partially\newline implemented & -- \\
+NFR-04 & Graceful degradation with the model server down & Autonomy-ladder fallbacks; model-server failure behaviour (ch5 Architectural Components) [fig:\allowbreak{}autonomy-ladder] & apps/\allowbreak{}worker/\allowbreak{} & -- & fyp1 & implemented & -- \\
 NFR-05 & PM completes the acceptance task without developer help & UC-05 configuration approval; reviewer surface [fig:\allowbreak{}usecase] & ui/\allowbreak{} & -- & fyp1 & designed & -- \\
 NFR-06 & PM-directed prompts and human interventions reported separately & Three-loop metrics:\allowbreak{} interventions per 100 events, prompts per finding (TODO §1.1) & -- & -- & fyp1 & designed & -- \\
 NFR-07 & p95 pull-request analysis under 60 seconds (provisional) & Single-host performance budget (ch5 Architectural Components) & -- & -- & fyp2 & designed & -- \\
