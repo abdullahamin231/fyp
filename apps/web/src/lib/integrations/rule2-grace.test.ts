@@ -185,3 +185,36 @@ describe("Rule 2 source freshness", () => {
     expect(fake.requests.filter((r) => r.table === "checkpoints")).toEqual([]);
   });
 });
+
+describe("Rule 2 workflow state map (T5)", () => {
+  it("suppresses findings when a merged PR's ticket is in a mapped acceptable post-merge state", async () => {
+    world({
+      nodes: [
+        pr("pr"),
+        { ...ticket("UNI-1"), status: "In Review" },
+      ],
+    });
+    fake.tables.workspaces = [{ id: WS, workflow_state_map: { acceptableAfterMerge: ["In Review", "QA"] } }];
+    at(5);
+
+    expect(await evaluateWorkflowRule(fake.client as never, "pr")).toBe(0);
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(0);
+    expect(fake.tables.findings).toEqual([]);
+  });
+
+  it("still fires past the grace window for an unmapped non-done status", async () => {
+    world({
+      nodes: [
+        pr("pr"),
+        { ...ticket("UNI-1"), status: "In Progress" },
+      ],
+    });
+    fake.tables.workspaces = [{ id: WS, workflow_state_map: { acceptableAfterMerge: ["In Review", "QA"] } }];
+    at(5);
+
+    expect(await sweepWorkflowRule(fake.client as never, WS)).toBe(1);
+    expect(fake.tables.findings).toEqual([
+      expect.objectContaining({ idempotency_key: "RULE_2:1:pr:UNI-1:merged_not_done" }),
+    ]);
+  });
+});

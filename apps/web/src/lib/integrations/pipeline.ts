@@ -36,6 +36,7 @@ import { selectInChunks } from "@/lib/data/chunk";
 import { rerouteUnroutableAround, routeAndDeliver } from "@/lib/data/route-finding";
 import { githubPullRequestActors, jiraIssueActors } from "./actors";
 import { syncRoleEdges } from "./people";
+import { isAcceptableAfterMerge, parseWorkflowStateMap, type WorkflowStateMap } from "@/lib/domain/workflow-config";
 
 /** Project prefixes of the tickets this workspace already has, e.g. ["UNI"]. */
 async function workspaceProjectKeys(db: SupabaseClient, workspaceId: string): Promise<string[] | null> {
@@ -368,6 +369,7 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
 
   let created = 0;
   let sourceNotCurrent = 0;
+  const stateMaps = new Map<string, WorkflowStateMap>();
   for (const link of links.data ?? []) {
     const nodes = await db.from("nodes").select("id, workspace_id, type, external_id, status, last_modified, payload").in("id", [link.from_id, link.to_id]);
     if (nodes.error) throw new Error(`nodes (rule 2): ${nodes.error.message}`);
@@ -378,6 +380,16 @@ export async function evaluateWorkflowRule(db: SupabaseClient, nodeId: string): 
     const ticketStatus = ticket.status ?? "unknown";
     const kase = workflowCase(pr, ticket);
     if (!kase) continue;
+    if (kase === "merged_not_done" && ticket.workspace_id) {
+      let stateMap = stateMaps.get(ticket.workspace_id);
+      if (!stateMap) {
+        const ws = await db.from("workspaces").select("workflow_state_map").eq("id", ticket.workspace_id).maybeSingle();
+        if (ws.error) throw new Error(`workspaces (rule 2): ${ws.error.message}`);
+        stateMap = parseWorkflowStateMap((ws.data as { workflow_state_map?: unknown } | null)?.workflow_state_map);
+        stateMaps.set(ticket.workspace_id, stateMap);
+      }
+      if (isAcceptableAfterMerge(ticket.status, stateMap)) continue;
+    }
     const since = kase === "merged_not_done" ? pr.last_modified : ticket.last_modified;
     if ((Date.now() - new Date(since).getTime()) / 3_600_000 < graceHours) continue;
 
