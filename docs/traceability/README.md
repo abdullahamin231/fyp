@@ -152,8 +152,10 @@ generated fragment, so the five omitted FRs are covered. **D1** is decided: the 
 that the NFR numbering is its own. **D3** is decided: the inherited T-mappings are re-derived
 by Mishal, with a dash where no T1-T11 scenario applies. **D5** is decided: repository-level
 stands and the report carries the correction note. **D10** is retargeted to the FYP-1 final
-evaluation's demo script, not the mid-evaluation one. **D12** remains open: Mishal confirms or
-overwrites the 14 derived non-functional owners.
+evaluation's demo script, not the mid-evaluation one. **D3**, **D8** and **D12** are closed:
+Mishal re-derived the inherited T-mappings (`FR-05`, `FR-07`, `FR-08`, `FR-09`, `FR-11` -> `--`;
+`FR-29` -> `T5`), updated `fig:anchor` from `FR-07` to `EX-01`, and confirmed all 14 derived
+non-functional owners.
 
 - **D1 — NFR numbering exists only in ch4.** Proposal §15.2 is an *unnumbered*
   "Quality attribute / Measurable target" table with 11 rows; chapter 4 numbers
@@ -172,8 +174,9 @@ overwrites the 14 derived non-functional owners.
 - **D3 — grouped rows vs one row per requirement.** ch4 groups FRs ("FR-07 to 11 → T10",
   "FR-01, 02 → T7, T8", …). This matrix inherits those exact T-mappings per row instead of
   re-deriving them; the inherited ones are called out in `notes` (e.g. FR-07's tie to T10
-  is weak — T10 really exercises FR-10). **Decided:** Mishal re-derives the inherited
-  T-mappings, with a dash where no T1-T11 scenario applies. The CSV is not yet changed.
+  is weak — T10 really exercises FR-10). **Closed:** Mishal re-derived the inherited
+  T-mappings in `traceability_matrix.csv`, setting `FR-05`, `FR-07`, `FR-08`, `FR-09`, and
+  `FR-11` to `--` (and `FR-29` to `T5`).
 - **D4 — columns ch4's table does not have.** ch4's table has 4 columns (FR, design
   element, module, test scenario). The matrix adds proposal reference, figure, code
   artefact, demo step, status, evidence, owner and notes — required by worksheet §5 and
@@ -189,10 +192,9 @@ overwrites the 14 derived non-functional owners.
 - **D7 — worksheet columns.** Worksheet §5 specifies 6 columns; the task schema specifies
   14. The 14 are a strict superset (mapping above), so both are satisfied; if the group
   prefers the worksheet's exact 6, the markdown's "Worksheet §5 view" is the paste-in.
-- **D8 — figure label collision.** TODO §5 records that `fig:anchor` still carries an
-  invented illustrative **FR-07** label that collides with the real FR-07. This matrix
-  never references labels inside figures, only `fig:anchor`; the follow-up stays open for
-  Mishal.
+- **D8 — figure label collision.** `fig:anchor` previously carried an invented illustrative
+  **FR-07** label that collided with the real FR-07. **Closed:** updated `diagrams/anchor-reanchoring.tex`
+  to `EX-01`.
 - **D9 — T1..T11 are mostly not run as scenarios.** TODO §3.4 ticks only T10
   (`apps/worker/test/e2e-gate.test.ts`). A `test_case` cell means "scenario specified", not
   "test passing"; a row's note names the tests that do run.
@@ -211,7 +213,7 @@ overwrites the 14 derived non-functional owners.
   `designed` row's module is still a plan.
 - **D12 — NFR owners are derived.** ch4's owner column exists only for FRs. NFR owners
   come from proposal §16 (technical ownership), TODO §1.1 and TODO §4; each is flagged in
-  `notes`. **[decide]**: have Mishal (ch4 owner) confirm or overwrite them.
+  `notes`. **Closed:** Mishal confirmed all 14 derived NFR owners.
 - **D13 — unwired diagrams have no figure label.** Haaniah's three diagrams
   (`05_ingestion_sequence.tex`, `06_state_machines.tex`, `11_deployment.tex`) are not yet
   `\input` into any chapter (TODO §5), so those rows cite the file path with "(unwired)"
