@@ -113,8 +113,8 @@ All commands run from the repository root.
 \texttt{npm run typecheck --workspace @unify/web} & Web app types \\
 \texttt{npm run lint --workspace @unify/web} & Web app lint \\
 \texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
-  analyser, migrations (121 tests) \\
-\texttt{npm test --workspace @unify/web} & Web suite (254 tests) \\
+  analyser, migrations (135 tests) \\
+\texttt{npm test --workspace @unify/web} & Web suite (292 tests) \\
 \texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
   the 15 pilot cases \\
 \bottomrule
@@ -131,7 +131,8 @@ tests), as did all three typechecks, the web lint and the web build. On
 1~December (commit \texttt{7beb47e}) the same checks passed, with 243 web tests.
 On 5~December, on the evaluation build \texttt{abaf1d3} and an existing install,
 the contracts (123), worker (121) and web (254) suites, the three typechecks,
-the web lint and the web build passed.
+the web lint and the web build passed. With the acceptance tests added the same
+day (\texttt{f33f588}), the worker suite is 135 and the web suite 292.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
 \toprule

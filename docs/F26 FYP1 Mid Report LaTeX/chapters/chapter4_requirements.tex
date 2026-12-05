@@ -329,7 +329,8 @@ outside the done category. It does honour the record's
 freshness guard: a due finding is held back while the ticket's Jira project is
 stale or has no checkpoint, and raised on the first sweep after it is current.
 
-FR-14 is implemented in part. Bounded notify-set
+FR-14 meets its controlled-test acceptance check and is marked implemented
+(team decision, 5~December). Bounded notify-set
 resolution exists: a one-to-two hop walk from the changed node over the
 \texttt{OWNS}, \texttt{ASSIGNED\_TO} and \texttt{WATCHES} edge types, followed by
 per-user filtering by role and channel, with an unroutable outcome recorded
@@ -787,11 +788,18 @@ Three cautions apply to every row. First, the statuses were restated on
 30~November 2026, with FR-29 restated on 5~December, and supersede the dated status paragraphs earlier in this
 chapter. A status of \emph{partially implemented} means code for the requirement
 exists in the repository, but its acceptance check below does not yet pass in
-full, or is not shown to. Thirty rows carry it (FR-01 to FR-07, FR-09,
-FR-11 to FR-22, FR-25, FR-28, NFR-01, NFR-02 and NFR-09 to NFR-14).
-Four rows are marked \emph{implemented}: FR-08 and FR-10 on tests that use a
-stub model, FR-29 on tests that use an in-memory database, and NFR-04 on the
-degraded-mode run of 1~December. The remaining nine are \emph{designed}, and their
+full, or is not shown to. Twenty-four rows carry it (FR-02 to FR-06,
+FR-11 to FR-13, FR-16, FR-17, FR-19 to FR-22, FR-25, FR-28, NFR-01, NFR-02 and
+NFR-09 to NFR-14). Ten rows are marked \emph{implemented}. FR-08 and FR-10 rest
+on tests with a stub model, NFR-04 on the degraded-mode run of 1~December, and
+FR-29 on tests with an in-memory database. FR-01, FR-07, FR-09, FR-14, FR-15 and
+FR-18 were added on 5~December (\texttt{f33f588}), on tests with an in-memory or
+embedded database and scripted models. Three of those carry a stated reading:
+FR-07 is accepted on its check although design constraints are not yet
+verification units; for FR-09, ``every finding'' means every verification
+finding, since rule findings run no passes; and FR-14 is accepted on controlled
+tests, without Slack or a demonstrated live receipt. The remaining nine are
+\emph{designed}, and their
 module paths are plans. The phase column gives the denominator of any completion
 figure: 35 rows are FYP-1 scope and eight (FR-22, FR-23, FR-24, FR-26, FR-27,
 NFR-07, NFR-12 and NFR-13) are FYP-2 scope. The three non-functional rows
@@ -813,7 +821,7 @@ confirmation.
 \paragraph{Completion against the handbook gate.} The FYP Handbook 2026 asks
 for at least 60\% of committed work to be meaningfully implemented by the end of
 FYP-1 unless scope is formally revised (pp.~10, 28 and~39). Of the 35 FYP-1
-rows, 31 have code: 4 pass their acceptance check in full and 27 in part. Four
+rows, 31 have code: 10 pass their acceptance check and 21 in part. Four
 are designed only. A partial row is not counted here as complete, and the phase
 boundary still awaits supervisor confirmation.
 

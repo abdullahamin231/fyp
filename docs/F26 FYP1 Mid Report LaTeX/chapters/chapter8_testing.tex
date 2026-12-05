@@ -89,11 +89,11 @@ Unit (contracts) & Schema and behaviour tests for the shared Zod contracts
 Unit + integration (worker) & Packet assembly, bounded verifier loop, gate
   end to end with a stub model; linking and publishing against PGlite with the
   project's migrations; the analyser on throwaway git repositories &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 121 of 121
+  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 135 of 135
   pass (5 December) \\
 Unit + integration (web) & Integration pipeline, rule evaluation and web
   library code &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 254 of 254 pass
+  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 292 of 292 pass
   (5 December) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
@@ -238,6 +238,21 @@ TC-25 & Queued criterion with no model server (1 December) & Abstention with the
   reason; no invented span & \texttt{INSUFFICIENT\_\allowbreak{}EVIDENCE},
   \texttt{MODEL\_\allowbreak{}UNAVAILABLE}; 7 of 7 checks &
   \texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-01-\allowbreak{}verifier-degraded/} \\
+TC-26 & A signed webhook from each source, redelivery, and a replayed Rule~2
+  trigger (FR-01, FR-15) & One event per source; no second event or finding & As
+  expected; in-memory database &
+  \texttt{acceptance/\allowbreak{}webhooks.\allowbreak{}test.\allowbreak{}ts} \\
+TC-27 & Every finding state against every reviewer action (FR-18) & Accepted or
+  refused as specified; accepted ones audited & 30 of 30 pairs &
+  \texttt{acceptance/\allowbreak{}lifecycle.\allowbreak{}test.\allowbreak{}ts} \\
+TC-28 & Ticket with three criteria; verdict finding reopened after a newer
+  version (FR-07, FR-03) & Three queued units; cited packet unchanged & As
+  expected; rule findings not covered &
+  \texttt{acceptance-\allowbreak{}criteria.\allowbreak{}test.\allowbreak{}ts} \\
+TC-29 & Five model behaviours; an artefact carrying an instruction, with a
+  scripted model that obeys it (FR-09, NFR-10) & One to three logged passes;
+  nothing decisive passes the gate & As expected; real model not tested &
+  \texttt{acceptance-\allowbreak{}verifier.\allowbreak{}test.\allowbreak{}ts} \\
 TC-21 & Ingestion engine with a mock vendor: redelivery, out-of-order
   delivery, a missed delivery, an outage & One correct final state; missed
   delivery reconciled as a system event; checkpoints marked stale, then cleared
@@ -547,27 +562,30 @@ precision on the labelled oracle sample) are a later and stricter step.
 \hline\textbf{Group} & \textbf{Requirements} & \textbf{Evidence and limit} \\
 \hline\endhead
 Acceptance check passes in tests
-  & FR-08, FR-10, FR-29, NFR-04
+  & FR-01, FR-07 to FR-10, FR-14, FR-15, FR-18, FR-29, NFR-04
   & Packets are byte-identical for identical inputs with omissions listed; the
     gate rejects fabricated citations (T10), with a stub model. The workflow
     proposal is stored only after approval, with an in-memory database. A run
-    with no model server abstains while the rest keeps working. \\
+    with no model server abstains while the rest keeps working. Webhook
+    records, replay, routing, the finding lifecycle, three-criterion tickets and
+    pass logs are shown against stand-ins (TC-26 to TC-29; limits in
+    Chapter~4). \\
 Partly implemented: linking and analysis
   & FR-04, FR-06, FR-25
   & Explicit keys, design URLs and manual links (TC-10 to TC-15 and web tests);
     analyser on the pilot cases (TC-17 to TC-19). Link precision and
     whole-repository indexing are outstanding. \\
 Partly implemented: ingestion and reliability
-  & FR-01 to FR-03, FR-07, FR-15, FR-16
+  & FR-02, FR-03, FR-16
   & Three adapters, reconciliation, snapshots, criterion nodes and stale marking
     are tested against in-memory and embedded databases; the live runs are
     manual (Section~\ref{sec:live-integration}). \\
 Partly implemented: verification, rules and routing
-  & FR-05, FR-09, FR-11 to FR-14, FR-28
+  & FR-05, FR-11 to FR-13, FR-28
   & Bounded loop, Rules~1 and~2, in-application routing, gate thresholds. No Slack
     delivery; one real-model smoke run only. \\
 Partly implemented: reviewer actions and records
-  & FR-17 to FR-22
+  & FR-17, FR-19 to FR-22
   & Stored findings, audited transitions, versioned rule edits, disputes, audit
     export and requirement nodes; each lacks part of its acceptance check. \\
 Not implemented
@@ -758,8 +776,8 @@ open with owners.
   \textbf{Next validation action} \\
 \hline\endhead
 Functional correctness & Typechecks, web lint and web build pass; contracts 123,
-  worker 121 and web 254, 498 passing with no failures (5 December 2026, commit
-  \texttt{abaf1d3}); the analyser matches the pilot cases (TC-17); the linker ran
+  worker 135 and web 292, 550 passing with no failures (5 December 2026, commit
+  \texttt{f33f588}); the analyser matches the pilot cases (TC-17); the linker ran
   live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;

@@ -38,13 +38,13 @@ in-application delivery, and presents them on a reviewer surface bound to the
 database. Not built are the Rule~3 evaluator, Slack delivery, the commit-pinned
 \texttt{SATISFIES} anchor and policy P4, and the single-host deployment. Rule~1,
 the scheduled re-check and the state map are not verified live. Of the 35
-requirements in FYP-1 scope, the traceability matrix marks 4 implemented, 27
+requirements in FYP-1 scope, the traceability matrix marks 10 implemented, 21
 partially implemented and 4 designed (Chapter~4).
 
 \section{Testing and Validation Status}
 
-On 5~December the contracts suite (123 tests), the worker suite (121) and the
-web suite (254), 498 in total, passed, as did the typechecks, the web lint and
+On 5~December the contracts suite (123 tests), the worker suite (135) and the
+web suite (292), 550 in total, passed, as did the typechecks, the web lint and
 the web production build. A workflow runs typechecks, lint and tests on pull
 requests. Most tests use a stub model or an in-memory database stand-in; the
 three providers have been exercised live by hand, the real model once on a

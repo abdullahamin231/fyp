@@ -30,6 +30,10 @@ TC-22 & Analyser output through graph provider and packet builder & Slots fill; 
 TC-23 & Workflow proposal, approval and Rule 2 & Stored only after approval; approved state silent & As expected & No history: four-hour default & D-14: no grace period or freshness guard, closed\\
 TC-24 & Real model on a smoke fixture & Schema-valid, gated verdict & \texttt{PARTIAL}, one citation & Output replayed with no citation and a fabricated span & None recorded\\
 TC-25 & No model server & Abstention with reason & 7 of 7 checks & Connection refused & None recorded\\
+TC-26 & Webhook from each source; replayed trigger & One event each; no second finding & As expected & Redelivery; wrong signature & None recorded\\
+TC-27 & Every state against every action & Accepted or refused as specified & 30 of 30 & Empty reason; terminal state & None recorded\\
+TC-28 & Three-criterion ticket; reopened verdict finding & Three units; cited packet kept & As expected & Newer version; attempted packet update & Rule findings store no snapshot, open\\
+TC-29 & Five model behaviours; injected instruction & Passes logged; nothing decisive from an obeying model & As expected & Malformed, unavailable, fabricated & No stop reason on last pass row of a verified run, open\\
 INT-01 & Adapter and webhook path review & Supported payloads normalise & Recorded; provider rehearsal separate & Numeric pull-request identifiers & U-005: numeric numbers read as unknown, fixed; Figma webhook identity open\\
 INT-02 & Bad authenticity, duplicate, ignored event, missing changelog, oversized body & Reject, deduplicate, ignore or keep safely & Guards implemented; fixture execution pending & All inputs are failure inputs & U-006: passcode kept in raw payload, open\\
 \bottomrule
