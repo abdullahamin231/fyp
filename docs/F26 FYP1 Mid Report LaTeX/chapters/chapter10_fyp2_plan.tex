@@ -29,7 +29,7 @@ Section~\ref{sec:live-integration}). What remains of construction is specific an
 divides by phase. FYP-1 still owes the evaluator for Rule~3 and a live check of
 the Rule~1 evaluator and the scheduled rule re-check added on 1~December,
 together with the frozen evaluation set, the demonstration of hard gate~2, and
-the scenarios T1--T11; degraded mode was demonstrated on 1~December. FYP-2 takes Slack delivery of routed findings (role-edge
+the scenarios against live sources, with T10 against the real model; degraded mode was demonstrated on 1~December. FYP-2 takes Slack delivery of routed findings (role-edge
 derivation and in-application routing, which satisfy the FR-14 acceptance check,
 were built in Iteration~2), the commit-pinned \texttt{SATISFIES} anchor and
 policy P4, and the single-host deployment. The remaining shape of FYP-2 is
@@ -103,8 +103,8 @@ Slice C --- verification and reviewer surface & Packaged local model service;
   the link threshold; benchmark export; Slack delivery & Abdullah \\
 Deployment & Single-host Docker Compose composition and a cold-start check &
   All three \\
-End-to-end scenarios & T1--T9 and T11 run and recorded; T10 against the real
-  model & All three \\
+End-to-end scenarios & T1--T5 and T7--T9 repeated against live sources; T6
+  and T11 once Rule~3 and a full-rescan mode exist; T10 against the real model & All three \\
 \hline\end{longtable}
 
 Three research deliverables from the panel feedback also remain and are
@@ -141,8 +141,8 @@ the two members who did not produce it.
 2 (FYP-1) & Reliable ingestion; evidence graph and analyser; verifier and gate;
   rules, routing and real data; model runtime & Reliability demonstrated;
   evaluation set frozen; T1--T11; degraded mode; hard gates & Closed, gate
-  partly met: degraded mode shown; set not frozen; T1--T11 and hard gate~2
-  outstanding \\
+  partly met: degraded mode shown; set not frozen; scenarios run only against stand-ins; T6, T11 and
+  hard gate~2 outstanding \\
 3 (FYP-2) & Stretch construction: requirement anchors with re-anchoring, policy
   P4, comment checks and documentation score, Slack delivery, single-host
   deployment & Anchors survive moves and renames; cold start on a clean host &
@@ -155,7 +155,7 @@ the two members who did not produce it.
 
 \paragraph{Owed before the FYP-1 final evaluation.} These do not form a further
 iteration: the Rule~3 evaluator; live checks of Rule~1, the scheduled re-check
-and the state map; the frozen evaluation set; scenarios T1--T11; hard gate~2;
+and the state map; the frozen evaluation set; the scenarios against live sources; hard gate~2;
 and the local-model measurements.
 
 \paragraph{Completion figure.} The handbook gate is at least 60\% of committed
@@ -249,7 +249,7 @@ what makes both criteria testable.
 
 The web application renders most pages on the server and needs its database, so
 the demonstration depends on that back end being available. The migrations
-exist, numbered through \texttt{00047}. The composition file and the container
+exist, numbered through \texttt{00048}. The composition file and the container
 definitions are part of the remaining foundation work and do not exist yet.
 
 % ---------------------------------------------------------------------------

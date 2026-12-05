@@ -72,7 +72,7 @@ Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
 Evaluation-data pilot & Pilot complete, not frozen & 15 cases from 3
   TypeScript/React repositories; 127 of 138 integrity checks pass, 11 failing on missing test logs;
   $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~\ref{ch:testing}) \\
-Requirements met (FYP-1 scope) & 10 of 35 implemented & 21 partially implemented,
+Requirements met (FYP-1 scope) & 12 of 35 implemented & 19 partially implemented,
   4 designed (Ch.~4); handbook gate is 60\% meaningfully implemented \\
 Process evidence & Maintained & 363 commits and 73 merged pull requests on
   5~December; per-member artefacts and GenAI register (Ch.~\ref{ch:devevidence}) \\
@@ -82,14 +82,14 @@ Process evidence & Maintained & 363 commits and 73 merged pull requests on
 
 Three risks carry into the second year. Local inference has not been measured on
 the team's hardware, so the ceiling on verification quality is unknown. The
-system is not proven end to end: of the scenarios T1--T11 only T10 is recorded
-as run. And the comparable products have been read but not trialled, so that
+system is not proven end to end: the scenarios have run only against stand-in
+vendors and, for T10, a stub model; T6 and T11 cannot run. And the comparable products have been read but not trialled, so that
 comparison rests on documentation until the dated trials are recorded.
 
 The rest of FYP-1 builds the Rule~3 evaluator, verifies Rules~1 and~2 against
 live sources, freezes the evaluation data before any component is tuned
 against it, demonstrates the second hard gate, run-to-run agreement (rejection of uncited
-verdicts and degraded mode have been shown), and runs the scenarios T1--T11. FYP-2
+verdicts and degraded mode have been shown), and repeats the scenarios against live sources. FYP-2
 is mainly measurement. Its construction is Slack delivery, the commit-pinned
 requirement anchor with policy P4 and the single-host deployment. The
 fine-tuning experiment is run and reported either way; a rule written in advance

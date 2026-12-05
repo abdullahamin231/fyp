@@ -79,13 +79,13 @@ now (\S\ref{sec:ch9-security}).
 \subsection{Database}
 
 The schema is \texttt{supabase/migrations/} and is the source of truth: apply
-the files in numeric order, \texttt{00001} through \texttt{00047}, to an empty
+the files in numeric order, \texttt{00001} through \texttt{00048}, to an empty
 database; a worker test applies the whole chain.
 
 \begin{verbatim}
 psql "$DATABASE_URL" -f supabase/migrations/00001_enums.sql
 psql "$DATABASE_URL" -f supabase/migrations/00002_tenancy.sql
-# ... through 00047_workflow_state_map.sql
+# ... through 00048_pull_request_version_order.sql
 \end{verbatim}
 
 \noindent The ordering matters in three places: \texttt{00003} needs the enum
@@ -113,8 +113,8 @@ All commands run from the repository root.
 \texttt{npm run typecheck --workspace @unify/web} & Web app types \\
 \texttt{npm run lint --workspace @unify/web} & Web app lint \\
 \texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
-  analyser, migrations (135 tests) \\
-\texttt{npm test --workspace @unify/web} & Web suite (292 tests) \\
+  analyser, migrations (136 tests) \\
+\texttt{npm test --workspace @unify/web} & Web suite (299 tests) \\
 \texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
   the 15 pilot cases \\
 \bottomrule
@@ -132,7 +132,9 @@ tests), as did all three typechecks, the web lint and the web build. On
 On 5~December, on the evaluation build \texttt{abaf1d3} and an existing install,
 the contracts (123), worker (121) and web (254) suites, the three typechecks,
 the web lint and the web build passed. With the acceptance tests added the same
-day (\texttt{f33f588}), the worker suite is 135 and the web suite 292.
+day (\texttt{f33f588}), the worker suite is 135 and the web suite 292; after the ingestion fixes
+(\texttt{ee6f1aa}) they are 136 and 299. The end-to-end scenarios need a local
+Supabase in Docker (\texttt{apps/web/src/scenarios/README.md}).
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
 \toprule

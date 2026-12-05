@@ -35,7 +35,7 @@ Feature & State & Requirements\\
 \midrule
 \endhead
 Ingestion from GitHub, Jira and Figma & Built; live runs manual & FR-01 to FR-03, FR-07\\
-Source reliability and staleness & Built; end-to-end scenarios outstanding & FR-15, FR-16\\
+Source reliability and staleness & Built; scenarios pass on a local database; live outage not rehearsed & FR-15, FR-16\\
 Linking with provenance and confirmation thresholds & Explicit and manual linking built; thresholds partly & FR-04, FR-05, FR-28\\
 Code, test and comment analysis & Built for changed symbols; repository indexing not built & FR-06, FR-25\\
 Comment contradiction and documentation score & Designed & FR-26, FR-27\\
@@ -693,14 +693,12 @@ have not been measured yet, and saying so is the point.
 NFR-01 & Sending the same delivery twice creates no second event, edge or
   finding; a reordered batch converges to the same final state & Controlled
   event suite, replayed in normal, duplicate and shuffled order &
-  100\% of controlled tests & Partially measured: duplicate safety passes
-  (TC-14); out-of-order convergence passes only in the in-memory ingestion
-  engine (TC-21) \\
+  100\% of controlled tests & Passes: end-to-end scenarios on a local
+  database, vendors stood in for (T7, TC-30) \\
 NFR-02 & Events arriving before, during and after a simulated vendor outage
   are all present after recovery & Fault-injection harness with a paused
-  delivery stream & Zero lost events & Not yet exercised by the harness; one
-  manual live run recovered a Jira edit made with the webhook disabled
-  (Section~\ref{sec:live-integration}) \\
+  delivery stream & Zero lost events & Partly: lost Jira edits and a lost GitHub merge are
+  recovered in scenarios; intermediate GitHub changes are not recorded \\
 NFR-03 & Incremental evaluation and a full rescan produce the same findings &
   Benchmark run of both modes over the same inputs & $\geq$ 99\% agreement &
   Not yet measured; Rule~3 has no evaluator and no full-rescan mode
@@ -788,9 +786,9 @@ Three cautions apply to every row. First, the statuses were restated on
 30~November 2026, with FR-29 restated on 5~December, and supersede the dated status paragraphs earlier in this
 chapter. A status of \emph{partially implemented} means code for the requirement
 exists in the repository, but its acceptance check below does not yet pass in
-full, or is not shown to. Twenty-four rows carry it (FR-02 to FR-06,
-FR-11 to FR-13, FR-16, FR-17, FR-19 to FR-22, FR-25, FR-28, NFR-01, NFR-02 and
-NFR-09 to NFR-14). Ten rows are marked \emph{implemented}. FR-08 and FR-10 rest
+full, or is not shown to. Twenty-two rows carry it (FR-03 to FR-06,
+FR-11 to FR-13, FR-16, FR-17, FR-19 to FR-22, FR-25, FR-28, NFR-02 and
+NFR-09 to NFR-14). Twelve rows are marked \emph{implemented}. FR-08 and FR-10 rest
 on tests with a stub model, NFR-04 on the degraded-mode run of 1~December, and
 FR-29 on tests with an in-memory database. FR-01, FR-07, FR-09, FR-14, FR-15 and
 FR-18 were added on 5~December (\texttt{f33f588}), on tests with an in-memory or
@@ -798,7 +796,9 @@ embedded database and scripted models. Three of those carry a stated reading:
 FR-07 is accepted on its check although design constraints are not yet
 verification units; for FR-09, ``every finding'' means every verification
 finding, since rule findings run no passes; and FR-14 is accepted on controlled
-tests, without Slack or a demonstrated live receipt. The remaining nine are
+tests, without Slack or a demonstrated live receipt. FR-02 and NFR-01
+rest on end-to-end scenarios against a local database with the vendors stood in
+for (\texttt{ee6f1aa}). The remaining nine are
 \emph{designed}, and their
 module paths are plans. The phase column gives the denominator of any completion
 figure: 35 rows are FYP-1 scope and eight (FR-22, FR-23, FR-24, FR-26, FR-27,
@@ -810,8 +810,9 @@ provisional targets. Phase does not change status: the provenance gate behind
 NFR-12 and the abstention path behind NFR-13 are implemented and tested with a
 stub model, while NFR-07 is still only designed.
 Second, a dash in the test column means no T1--T11 scenario applies, not that the
-requirement is verified; a scenario named there is specified, and of the eleven
-only T10 is recorded as run. Third, the demo-step column is provisional and must
+requirement is verified; a scenario named there is specified, and of the eleven,
+T1 to T5 and T7 to T9 have run end to end without a model, T10 with a stub
+model, and T6 and T11 cannot run (Chapter~\ref{ch:testing}). Third, the demo-step column is provisional and must
 be renumbered once the final evaluation's demo script numbers its steps. Of six
 discrepancies between this matrix, the proposal and chapter~4, recorded in
 \texttt{docs/traceability/README.md}, four are now decided; the demo-step tokens
@@ -821,7 +822,7 @@ confirmation.
 \paragraph{Completion against the handbook gate.} The FYP Handbook 2026 asks
 for at least 60\% of committed work to be meaningfully implemented by the end of
 FYP-1 unless scope is formally revised (pp.~10, 28 and~39). Of the 35 FYP-1
-rows, 31 have code: 10 pass their acceptance check and 21 in part. Four
+rows, 31 have code: 12 pass their acceptance check and 19 in part. Four
 are designed only. A partial row is not counted here as complete, and the phase
 boundary still awaits supervisor confirmation.
 

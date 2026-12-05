@@ -38,13 +38,13 @@ in-application delivery, and presents them on a reviewer surface bound to the
 database. Not built are the Rule~3 evaluator, Slack delivery, the commit-pinned
 \texttt{SATISFIES} anchor and policy P4, and the single-host deployment. Rule~1,
 the scheduled re-check and the state map are not verified live. Of the 35
-requirements in FYP-1 scope, the traceability matrix marks 10 implemented, 21
+requirements in FYP-1 scope, the traceability matrix marks 12 implemented, 19
 partially implemented and 4 designed (Chapter~4).
 
 \section{Testing and Validation Status}
 
-On 5~December the contracts suite (123 tests), the worker suite (135) and the
-web suite (292), 550 in total, passed, as did the typechecks, the web lint and
+On 5~December the contracts suite (123 tests), the worker suite (136) and the
+web suite (299), 558 in total, passed, as did the typechecks, the web lint and
 the web production build. A workflow runs typechecks, lint and tests on pull
 requests. Most tests use a stub model or an in-memory database stand-in; the
 three providers have been exercised live by hand, the real model once on a
@@ -63,15 +63,15 @@ established by measurement.
 Three risks dominate. The model is unmeasured: Inkling~2 Mini and its hardware
 are recorded (Section~\ref{sec:ch6-model-runtime}), but its latency, memory use,
 repeat agreement and verdict quality are not, so the ceiling on verifier quality
-is unknown. The system is not proven end to end: of the scenarios T1--T11 only
-T10 is recorded as run, and the reliability claims rest on component tests. And
+is unknown. The system is not proven end to end: the scenarios T1--T5 and T7--T9 pass only
+on a local database with stand-in vendors, and T6 and T11 cannot run. And
 the comparable products have been read but not trialled, so the gap in
 Chapter~2 is documented rather than demonstrated under controlled conditions.
 
 \section{Remaining Work and Continuation into FYP-2}
 
 FYP-1 still owes the Rule~3 evaluator, live verification of Rules~1 and~2, a
-frozen evaluation set, the second hard gate and the end-to-end scenarios.
+frozen evaluation set, the second hard gate and the scenarios against live sources.
 FYP-2, planned in Chapter~\ref{ch:fyp2plan} as Iterations~3 and~4, is mainly measurement. Its
 construction is Slack delivery, the \texttt{SATISFIES} anchor with policy P4 and
 the single-host deployment; it also runs the ablations, measures local inference

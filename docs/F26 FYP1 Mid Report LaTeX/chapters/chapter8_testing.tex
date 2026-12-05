@@ -89,11 +89,11 @@ Unit (contracts) & Schema and behaviour tests for the shared Zod contracts
 Unit + integration (worker) & Packet assembly, bounded verifier loop, gate
   end to end with a stub model; linking and publishing against PGlite with the
   project's migrations; the analyser on throwaway git repositories &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 135 of 135
+  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 136 of 136
   pass (5 December) \\
 Unit + integration (web) & Integration pipeline, rule evaluation and web
   library code &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 292 of 292 pass
+  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 299 of 299 pass
   (5 December) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
@@ -113,9 +113,9 @@ External review (pilot of the review instrument) & Ten industry engineers,
   \texttt{docs/\allowbreak{}dataset/\allowbreak{}tools/\allowbreak{}agreement\_\allowbreak{}multi.\allowbreak{}py} &
   Complete; inconclusive at this sample size; re-run planned (D-08) \\
 System / end-to-end & Scenario matrix T1--T11 from Chapter~4 &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Partly: T10 and
-  the stale-source case run end to end through the gate with a stub model; live
-  sources exercised manually, not by an automated suite \\
+  \texttt{vitest -c vitest.\allowbreak{}scenarios.\allowbreak{}config.\allowbreak{}ts} in \texttt{apps/\allowbreak{}web};
+  T10 in \texttt{apps/\allowbreak{}worker} & Partly: T1--T5 and T7--T9 pass on a local
+  database with stand-in vendors; T10 with a stub model; T6 and T11 cannot run \\
 Performance & Latency and memory measurement & -- & Analyser time only
   (median 0.3\,s per case); model not measured \\
 \hline\end{longtable}
@@ -253,6 +253,11 @@ TC-29 & Five model behaviours; an artefact carrying an instruction, with a
   scripted model that obeys it (FR-09, NFR-10) & One to three logged passes;
   nothing decisive passes the gate & As expected; real model not tested &
   \texttt{acceptance-\allowbreak{}verifier.\allowbreak{}test.\allowbreak{}ts} \\
+TC-30 & End-to-end scenarios T1--T5 and T7--T9 through the webhook route,
+  poller and reconcilers on a local Supabase, vendors stood in for & Expected
+  chain, rule findings, convergence, recovery and routing & 12 of 15 at first
+  run; 16 of 16 after fixes, one case added (D-16 to D-19) &
+  \texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-scenarios/} \\
 TC-21 & Ingestion engine with a mock vendor: redelivery, out-of-order
   delivery, a missed delivery, an outage & One correct final state; missed
   delivery reconciled as a system event; checkpoints marked stale, then cleared
@@ -562,13 +567,14 @@ precision on the labelled oracle sample) are a later and stricter step.
 \hline\textbf{Group} & \textbf{Requirements} & \textbf{Evidence and limit} \\
 \hline\endhead
 Acceptance check passes in tests
-  & FR-01, FR-07 to FR-10, FR-14, FR-15, FR-18, FR-29, NFR-04
+  & FR-01, FR-02, FR-07 to FR-10, FR-14, FR-15, FR-18, FR-29, NFR-01, NFR-04
   & Packets are byte-identical for identical inputs with omissions listed; the
     gate rejects fabricated citations (T10), with a stub model. The workflow
     proposal is stored only after approval, with an in-memory database. A run
     with no model server abstains while the rest keeps working. Webhook
     records, replay, routing, the finding lifecycle, three-criterion tickets and
-    pass logs are shown against stand-ins (TC-26 to TC-29; limits in
+    pass logs are shown against stand-ins, and duplicate, reordered and outage
+    delivery end to end on a local database (TC-26 to TC-30; limits in
     Chapter~4). \\
 Partly implemented: linking and analysis
   & FR-04, FR-06, FR-25
@@ -576,7 +582,7 @@ Partly implemented: linking and analysis
     analyser on the pilot cases (TC-17 to TC-19). Link precision and
     whole-repository indexing are outstanding. \\
 Partly implemented: ingestion and reliability
-  & FR-02, FR-03, FR-16
+  & FR-03, FR-16
   & Three adapters, reconciliation, snapshots, criterion nodes and stale marking
     are tested against in-memory and embedded databases; the live runs are
     manual (Section~\ref{sec:live-integration}). \\
@@ -757,9 +763,18 @@ D-14 & Rule~2 applied no grace period and ignored its source-freshness guard. &
   \texttt{e4c0280}). \\
 D-15 & Jira reconciliation wrote no checkpoint, so a recovered source stayed
   unrecorded. & Medium & Haaniah & \textbf{Closed 27 Nov} (\texttt{273e98a}). \\
+D-16 & A late, older pull-request delivery reverted a merged pull request to
+  open. & High & Haaniah & \textbf{Closed 5 Dec} (migration 00048). \\
+D-17 & A failed Jira search marked no source stale. & Medium & Haaniah &
+  \textbf{Closed 5 Dec} (\texttt{ee6f1aa}). \\
+D-18 & Jira edits made between two reconciliation passes were not recorded. &
+  Medium & Haaniah & \textbf{Closed 5 Dec}; not tried on live Jira. \\
+D-19 & A merge or close whose webhook was lost was never recovered. & High &
+  Haaniah & \textbf{Closed 5 Dec} within a seven-day window; not tried on live
+  GitHub. \\
 \hline\end{longtable}
 
-Eight of the fifteen defects (D-03, D-07, D-10 to D-15) are closed, D-02, D-04 and
+Twelve of the nineteen defects (D-03, D-07 and D-10 to D-19) are closed, D-02, D-04 and
 D-09 are partly closed, D-05 was not reproduced, and D-01, D-06 and D-08 remain
 open with owners.
 
@@ -776,8 +791,8 @@ open with owners.
   \textbf{Next validation action} \\
 \hline\endhead
 Functional correctness & Typechecks, web lint and web build pass; contracts 123,
-  worker 135 and web 292, 550 passing with no failures (5 December 2026, commit
-  \texttt{f33f588}); the analyser matches the pilot cases (TC-17); the linker ran
+  worker 136 and web 299, 558 passing with no failures (5 December 2026, commit
+  \texttt{ee6f1aa}); the analyser matches the pilot cases (TC-17); the linker ran
   live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;

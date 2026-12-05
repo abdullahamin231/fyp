@@ -61,15 +61,16 @@ decisions.
 \end{itemize}
 
 \paragraph{Schema changes.} The migration chain now runs from \texttt{00001}
-through \texttt{00047}. Those added in the second half of the iteration cover
+through \texttt{00048}. Those added in the second half of the iteration cover
 routing outcomes (\texttt{00040}), person identities (\texttt{00041}), audit
 actions for watching and person changes (\texttt{00042}, \texttt{00043}), the
 reason a checkpoint is stale (\texttt{00044}), notification identity
 (\texttt{00045}), analyser content hashes (\texttt{00046}) and the workspace
-workflow state map (\texttt{00047}). The data dictionary is in
+workflow state map (\texttt{00047}) and the ordering of pull-request deliveries
+(\texttt{00048}). The data dictionary is in
 Appendix~\ref{ch:appendix-dictionary}. Migrations up to \texttt{00045} are
-recorded as applied to the live project; application of \texttt{00046} and
-\texttt{00047} is not recorded.
+recorded as applied to the live project; application of \texttt{00046} to
+\texttt{00048} is not recorded.
 
 \section{Implementation}
 
@@ -135,7 +136,8 @@ implements part of it. A failed Figma poll, or a
 failed GitHub or Jira reconciliation, marks the checkpoint of that repository,
 project or file as stale, with the reason and time, and the next successful pass
 over it clears the flag. A Jira failure that cannot be attributed to a project,
-such as a failed search, marks nothing. While any source in a workspace is
+such as a failed search, marked nothing until
+5~December; it now marks every ingested project stale until a search succeeds. While any source in a workspace is
 stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
 There is no time threshold, findings already published are not downgraded, and
 the two rule evaluators hold a due finding back while its source is not
@@ -147,6 +149,28 @@ only in tests that supplied the stale state directly. The new behaviour is
 covered by automated tests against an in-memory database. The database
 migration it needs, \texttt{00044}, is applied to the live project, but the
 behaviour has not been verified there.
+
+\subsection{Delivery faults found by the scenarios (5 December)}
+
+Running the scenario matrix end to end exposed faults that component tests had
+not, and they were fixed (\texttt{ee6f1aa}).
+
+\begin{itemize}
+  \item A late, older pull-request delivery turned a merged pull request back
+    into an open one. The linker now records it without changing newer state
+    (migration \texttt{00048}).
+  \item A failed Jira search marked nothing stale, so findings were not held
+    back.
+  \item Reconciliation recorded only the current state of a Jira issue. It now
+    records the edits in between from the issue's changelog.
+  \item Reconciliation listed only open pull requests, so a merge or close whose
+    webhook was lost was never learnt. It now also reads those closed or merged
+    in the last seven days.
+\end{itemize}
+
+\noindent The last two have not been tried against live Jira or GitHub. A
+recovered merge records the design version held at recovery, so Rule~1 can miss
+a design change made during the outage.
 
 \subsection{Model runtime and verification (Abdullah Amin)}
 
@@ -222,7 +246,9 @@ and the GitHub, Jira and Figma APIs.
 At the evaluation build 498 tests pass (contracts 123, web 254, worker 121), as
 do the web production build, the typechecks and the web lint. Acceptance tests
 added afterwards on 5~December, with no change to product code (\texttt{f33f588}),
-bring the total to 550 (contracts 123, web 292, worker 135). Most use a stub model or an in-memory database.
+and the fixes above (\texttt{ee6f1aa}) bring the total to 558 (contracts 123,
+web 299, worker 136). Sixteen end-to-end scenario tests, run separately against
+a local database, also pass. Most use a stub model or an in-memory database.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
 \caption{Recorded runs against real services.}\label{tab:iter2-runs}\\
@@ -256,7 +282,8 @@ demonstrated. The following are not met.
 
 \begin{itemize}
   \item The evaluation set is not frozen and the supervisor audit is pending.
-  \item Of the scenarios T1--T11 only T10 is recorded as run, with a stub model.
+  \item The scenarios have run only against stand-in vendors (TC-30), and T10
+    with a stub model; T6 and T11 cannot run.
   \item Hard gate~2, run-to-run agreement, has not been measured, nor have
     latency or GPU memory use.
   \item Rule~3 is defined and seeded but has no evaluator. Rule~1, the scheduled

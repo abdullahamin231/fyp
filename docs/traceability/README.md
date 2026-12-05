@@ -107,8 +107,8 @@ independent. A completion figure must name its denominator: an FYP-1 figure is o
 
 | Value | Meaning |
 |---|---|
-| `implemented` | The acceptance check in ch4 §Acceptance Criteria passes on code in this repository, shown by a test that was run. 10 rows: FR-01, FR-07, FR-08, FR-09, FR-10, FR-14, FR-15, FR-18, FR-29, NFR-04. |
-| `partially_implemented` | Code for the requirement exists, but its acceptance check does not pass in full, or the repository does not show that it does. 24 rows; each note names the files or tests and what is missing. |
+| `implemented` | The acceptance check in ch4 §Acceptance Criteria passes on code in this repository, shown by a test that was run. 12 rows: FR-01, FR-02, FR-07, FR-08, FR-09, FR-10, FR-14, FR-15, FR-18, FR-29, NFR-01, NFR-04. |
+| `partially_implemented` | Code for the requirement exists, but its acceptance check does not pass in full, or the repository does not show that it does. 22 rows; each note names the files or tests and what is missing. |
 | `designed` | Committed design exists (ch4/ch5 + a diagram or use case); no code implements the requirement. 9 rows. |
 | `not_started` | Neither design nor code. Currently zero rows — every requirement has at least its ch4 statement and acceptance check. |
 
@@ -133,6 +133,9 @@ FR-01, FR-07, FR-09, FR-14, FR-15 and FR-18 were marked `implemented` on 2026-12
 against `f33f588` (contracts 123, web 292, worker 135 passed). The team's readings for
 FR-07, FR-09 and FR-14 are in those rows' notes and in
 `docs/evidence/2026-12-05-acceptance-tests/`.
+
+FR-02 and NFR-01 were marked `implemented` on 2026-12-05 against `ee6f1aa`, on the
+end-to-end scenarios (16 of 16 on a local Supabase; contracts 123, web 299, worker 136).
 
 FR-29 was restated on 2026-12-05 against `abaf1d3` (contracts 123, web 254, worker 121
 passed).
