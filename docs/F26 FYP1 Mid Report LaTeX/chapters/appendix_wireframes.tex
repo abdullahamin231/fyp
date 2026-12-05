@@ -1,12 +1,50 @@
 \chapter{Wireframes and UI Screens}
 \label{ch:appendix-wireframes}
 
+\section{Built Screens}
+
+The screenshots below were taken on 5~December 2026 from the deployed
+application, signed in to a test workspace. The data in them is test data: the
+findings come from verifier smoke runs and do not show the quality of any
+verdict.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ThesisFigs/ui-overview.png}
+  \caption{Built screen: overview, with open findings and verdict counts.}\label{fig:ui-overview}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ThesisFigs/ui-conflicts.png}
+  \caption{Built screen: conflicts list. The three findings come from verifier smoke runs on a fixture, including one with no model server.}\label{fig:ui-conflicts}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ThesisFigs/ui-conflict-detail.png}
+  \caption{Built screen: conflict detail for the real-model smoke run of 28 November: verdict, changed file, commit, criterion evidence and reviewer actions.}\label{fig:ui-conflict-detail}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ThesisFigs/ui-graph.png}
+  \caption{Built screen: evidence graph: two smoke-run chains and a Jira ticket with its criteria and Figma design nodes. Grey boxes cover the Figma file key.}\label{fig:ui-graph}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ThesisFigs/ui-rules.png}
+  \caption{Built screen: rule configuration. Three rule records are shown active; Rule~3 has no evaluator.}\label{fig:ui-rules}
+\end{figure}
+\clearpage
+
+\section{Design Wireframes}
+
 These are the design screens produced before the reviewer surface was built
 (\texttt{docs/stitch-reference/}). They are wireframes, not screenshots of the
 running system: names, counts and findings shown in them are invented, and some
-screens show features, such as Slack delivery, that are not built. The built
-routes are listed in Chapter~\ref{ch:testing}, and a screenshot of the running
-graph explorer is Figure~\ref{fig:live-graph}.
+screens show features, such as Slack delivery, that are not built.
 
 \begin{figure}[p]
   \centering

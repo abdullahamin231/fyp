@@ -46,20 +46,20 @@ Claude (Anthropic)
 & Set statuses against repository evidence, marked rows lacking it and corrected inaccurate generated status statements; the team kept repository-level splits after reading the split manifest and schema.
 & Retained rows and statements checked against source. Workbook \S4. \\
 Claude Code (Anthropic, Claude Sonnet 5.5)
-& \textbf{Haaniah Ismail}: report version~2.0 revision of 5~December: commit-citation repair, Forms 10 and 13, restructuring into Iterations 1 and 2, the Implementation Details and User Manual chapters, data dictionary and other added sections; matrix update for FR-29; Chapter~4 acceptance tests and runbook (\texttt{f33f588}); end-to-end scenarios, ingestion fixes and migration 00048 (\texttt{ee6f1aa}); the resulting status changes; the as-built and schema diagrams and corrections to five others
-& Core-assist; L3 \tbc{category and level}
-& Supplied the gap review the revision answers. \tbc{what Haaniah checked, rewrote or rejected}
+& \textbf{Haaniah Ismail}: report version~2.0 revision of 5~December: commit-citation repair, Forms 10 and 13, restructuring into Iterations 1 and 2, the Implementation Details and User Manual chapters, data dictionary and other added sections; matrix update for FR-29; Chapter~4 acceptance tests and runbook (\texttt{f33f588}); end-to-end scenarios, ingestion fixes and migration 00048 (\texttt{ee6f1aa}); the resulting status changes; the as-built and schema diagrams and corrections to five others; capture of the application screenshots
+& Core-assist; L3
+& Supplied the gap review and evidence plan, and decided which fixes to make and which requirement statuses to mark. Manual steps, not AI-assisted: applied migrations 00046--00048 to the live project, ran the check query and signed in for the screenshots.
 & Commit identifiers matched to the main branch by patch identity; data dictionary generated from the migration chain; suites, typechecks, lint and build run. No separate chapter-owner review of the drafted text is recorded. \\
-\tbc{specific assistant used under the workbook's Claude disclosure}
+Claude (Opus 5.5), listed in workbook \S4 for T-26
 & \textbf{Abdullah Amin}: model-selection protocol and runtime documentation (T-26)
-& Support \tbc{level}
+& Core-assist; L3
 & Chose thresholds, weighting and fallback conditions and recorded them before measurement; retained the proposed structure with edits.
 & Unmeasured rows left marked as such; disclosed that the first model download preceded the protocol and hardware record. Workbook \S\S2C, 4. \\
-GenAI assistant \tbc{exact model}
+Claude (Opus 5.5)
 & \textbf{Abdullah Amin}: verification worker, evidence packet, gate code and tests
-& Core-assist; recorded as L2 in the earlier worksheet \tbc{reconcile L2 with the L3 mapping}
+& Core-assist; L3 (the earlier worksheet recorded L2)
 & Diagnosed the queue and packet mismatch, wrote the packet builder, modified and integrated generated verifier and gate code.
-& Shared contract enums checked; worker tests run. AI-assisted review replayed saved output through the gate: missing citations rejected, unknown citations downgraded. \tbc{which portions and tests were written, adapted or retained} \\
+& Shared contract enums checked; worker tests run. AI-assisted review replayed saved output through the gate: missing citations rejected, unknown citations downgraded. The mid worksheet records that verifier loop code and gate enums were generated and reviewed, that generated code was modified and integrated into the worker, and that \texttt{verifier/loop.ts}, the packet builder, \texttt{extract.test.ts} and \texttt{loop.test.ts} were written by the member. \\
 Claude through the OpenCode agent
 & \textbf{Abdullah Amin}: pilot annotation setup for annotator A; earlier traceability generator and report drafts
 & Support (L2) annotation mechanics; Core-assist (L3) generator; report drafts recorded as L3
@@ -82,7 +82,7 @@ Copilot SDK in VS Code
 & Structural and annotation-rule checks; assistant summaries kept distinct from the student's judgements. \texttt{docs/genai\_register.md}. \\
 Claude (Anthropic), Gemini 3.1 Pro, FAST report template
 & \textbf{Mishal Fatima and team}: diagram drafts, \LaTeX{} placement, report chapters, worksheet and formatting
-& Support \tbc{Gemini level}; Claude drafts recorded as L3
+& Core-assist; L3
 & Selected the diagram set and TikZ format, corrected cross-references, wrote the external-review paragraph.
 & Compilation and visual checks. The anchor example in the diagrams is invented and marked as illustrative. \\
 \bottomrule
@@ -96,7 +96,7 @@ Claude (Anthropic), Gemini 3.1 Pro, FAST report template
 \endhead
 Ollama serving Inkling~2 Mini (\texttt{inkling-2-mini:26b-a5b})
 & \textbf{Abdullah Amin and team}: local verifier in the worker (T-25, T-29)
-& Core-assist at runtime \tbc{team}; model behaviour is L2 in the project's usage register
+& Core-assist at runtime; model behaviour is L2 in the project's usage register, which is a separate scale
 & Selected and pinned the model; integrated bounded passes, packet assembly, structured output, citation checks and abstention. Deterministic code controls state and actions.
 & 28~November smoke run: three passes, \texttt{PARTIAL}, one citation. 1~December with no model server: \texttt{INSUFFICIENT\_EVIDENCE}, no citations. Model digest, licence, repeat agreement and a real provider-to-verdict run are not verified. \texttt{docs/evidence/}. \\
 GitHub, Jira and Figma APIs and OAuth
@@ -108,7 +108,7 @@ Supabase (PostgreSQL and Auth), \texttt{supabase-js}, Next.js, React, Zod, Vites
 & \textbf{Team}: web and worker infrastructure, contracts, storage, migrations, tests
 & Support; frameworks and infrastructure
 & Designed the schema, SQL functions, authorisation rules, packet and verdict contracts, review screens and project checks.
-& 558 tests, typechecks, lint and build pass (\texttt{ee6f1aa}); build checked at the build. Deployed migration state and permissions to be verified; managed storage locality unconfirmed. \\
+& 558 tests, typechecks, lint and build pass (\texttt{ee6f1aa}). Migrations up to 00048 recorded as applied to the live project; deployed permissions to be verified; managed storage locality unconfirmed. \\
 Public repositories \texttt{react-hook-form}, \texttt{excalidraw}, \texttt{mantine}
 & \textbf{Mishal Fatima and team}: source material for the pilot
 & Support; external source data
@@ -118,7 +118,7 @@ Public repositories \texttt{react-hook-form}, \texttt{excalidraw}, \texttt{manti
 \end{longtable}
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
-\caption{Repository contributions awaiting the member's confirmation of tool, category and personal checks.}\label{tab:form13-pending}\\
+\caption{Further repository contributions, with each member's reported checks.}\label{tab:form13-pending}\\
 \toprule
 \textbf{Member and contribution} & \textbf{Validation and limit} & \textbf{Commit}\\
 \midrule
@@ -127,11 +127,11 @@ Public repositories \texttt{react-hook-form}, \texttt{excalidraw}, \texttt{manti
 \textbf{Member and contribution} & \textbf{Validation and limit} & \textbf{Commit}\\
 \midrule
 \endhead
-\textbf{Mishal Fatima}: Rule~2 Jira checkpoint guard; FR-29 workflow state map proposal and implementation; Rule~2 scenario test. \tbc{tool, category, level, checks; share of T-32}
-& Tests cover stale and missing checkpoints, workspace isolation, proposal and approval. No screen calls the FR-29 actions; migration 00047 applied on 5~December.
+\textbf{Mishal Fatima}: Rule~2 Jira checkpoint guard; FR-29 workflow state map proposal and implementation; Rule~2 scenario test. Core-assist; L3. T-32 commits (\texttt{7beb47e}, \texttt{c5d42e7}) are authored by Haaniah Ismail; none is by Mishal. Tool: Claude (Opus 5.5). Personal checks, as reported by the member: ran the tests locally and they passed; tried the work in the application and against the live database; read the code and changed approaches to fit the architecture.
+& Tests cover stale and missing checkpoints, workspace isolation, proposal and approval. No screen calls the FR-29 actions; migration 00047 applied on 5~December. No output of the live checks is committed.
 & \texttt{e4c0280}, \texttt{e0f7c05}, \texttt{a650f01} \\
-\textbf{Abdullah Amin}: verifier evidence and replay scripts; content hashes that avoid rewriting unchanged analyser evidence; interface restructuring of 5~December. \tbc{tool, category, level, checks}
-& AI-assisted review reproduced the citation replay and local SQL tests. Migration 00046 applied on 5~December; its hosted behaviour and equivalence with a full rescan are unverified.
+\textbf{Abdullah Amin}: verifier evidence and replay scripts; content hashes that avoid rewriting unchanged analyser evidence; interface restructuring of 5~December. Core-assist; L3. Tool: Claude (Opus 5.5). Personal checks, as reported by the member: ran the tests locally and they passed; tried the work in the application and against the live database; read the code and changed approaches to fit the architecture.
+& AI-assisted review reproduced the citation replay and local SQL tests. Migration 00046 applied on 5~December; no output of the live checks is committed, and equivalence with a full rescan is unverified.
 & \texttt{9578622}, \texttt{47f9975}, \texttt{abaf1d3} \\
 \bottomrule
 \end{longtable}
