@@ -50,16 +50,16 @@ Claude Code (Anthropic, Claude Sonnet 5.5)
 & Core-assist; L3
 & Supplied the gap review and evidence plan, and decided which fixes to make and which requirement statuses to mark. Manual steps, not AI-assisted: applied migrations 00046--00048 to the live project, ran the check query and signed in for the screenshots.
 & Commit identifiers matched to the main branch by patch identity; data dictionary generated from the migration chain; suites, typechecks, lint and build run. No separate chapter-owner review of the drafted text is recorded. \\
-\tbc{specific assistant used under the workbook's Claude disclosure}
+Claude (Opus 5.5), listed in workbook \S4 for T-26
 & \textbf{Abdullah Amin}: model-selection protocol and runtime documentation (T-26)
 & Core-assist; L3
 & Chose thresholds, weighting and fallback conditions and recorded them before measurement; retained the proposed structure with edits.
 & Unmeasured rows left marked as such; disclosed that the first model download preceded the protocol and hardware record. Workbook \S\S2C, 4. \\
-GenAI assistant \tbc{exact model}
+Claude (Opus 5.5)
 & \textbf{Abdullah Amin}: verification worker, evidence packet, gate code and tests
 & Core-assist; L3 (the earlier worksheet recorded L2)
 & Diagnosed the queue and packet mismatch, wrote the packet builder, modified and integrated generated verifier and gate code.
-& Shared contract enums checked; worker tests run. AI-assisted review replayed saved output through the gate: missing citations rejected, unknown citations downgraded. \tbc{which portions and tests were written, adapted or retained} \\
+& Shared contract enums checked; worker tests run. AI-assisted review replayed saved output through the gate: missing citations rejected, unknown citations downgraded. The mid worksheet records that verifier loop code and gate enums were generated and reviewed, that generated code was modified and integrated into the worker, and that \texttt{verifier/loop.ts}, the packet builder, \texttt{extract.test.ts} and \texttt{loop.test.ts} were written by the member. \\
 Claude through the OpenCode agent
 & \textbf{Abdullah Amin}: pilot annotation setup for annotator A; earlier traceability generator and report drafts
 & Support (L2) annotation mechanics; Core-assist (L3) generator; report drafts recorded as L3
@@ -127,10 +127,10 @@ Public repositories \texttt{react-hook-form}, \texttt{excalidraw}, \texttt{manti
 \textbf{Member and contribution} & \textbf{Validation and limit} & \textbf{Commit}\\
 \midrule
 \endhead
-\textbf{Mishal Fatima}: Rule~2 Jira checkpoint guard; FR-29 workflow state map proposal and implementation; Rule~2 scenario test. Core-assist; L3. \tbc{tool, personal checks, share of T-32}
+\textbf{Mishal Fatima}: Rule~2 Jira checkpoint guard; FR-29 workflow state map proposal and implementation; Rule~2 scenario test. Core-assist; L3. T-32 commits (\texttt{7beb47e}, \texttt{c5d42e7}) are authored by Haaniah Ismail; none is by Mishal. Tool: Claude (Opus 5.5). \tbc{personal checks}
 & Tests cover stale and missing checkpoints, workspace isolation, proposal and approval. No screen calls the FR-29 actions; migration 00047 applied on 5~December.
 & \texttt{e4c0280}, \texttt{e0f7c05}, \texttt{a650f01} \\
-\textbf{Abdullah Amin}: verifier evidence and replay scripts; content hashes that avoid rewriting unchanged analyser evidence; interface restructuring of 5~December. Core-assist; L3. \tbc{tool, personal checks}
+\textbf{Abdullah Amin}: verifier evidence and replay scripts; content hashes that avoid rewriting unchanged analyser evidence; interface restructuring of 5~December. Core-assist; L3. Tool: Claude (Opus 5.5). \tbc{personal checks}
 & AI-assisted review reproduced the citation replay and local SQL tests. Migration 00046 applied on 5~December; its hosted behaviour and equivalence with a full rescan are unverified.
 & \texttt{9578622}, \texttt{47f9975}, \texttt{abaf1d3} \\
 \bottomrule
