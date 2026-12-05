@@ -1,11 +1,19 @@
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { Icon } from "@/components/ui/icon";
-import { Badge, ToolPill, type Tone } from "@/components/ui/badge";
+import { ToolPill } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/stat-card";
+import { SeverityBadge, VerdictBadge, statusMeta } from "@/components/ui/verdict";
 import { ConflictFilterBar } from "@/components/conflicts/conflict-filters";
-import { applyConflictFilters, conflictsCsv, parseConflictFilters, ruleOptions } from "@/lib/domain/conflict-filters";
+import {
+  applyConflictFilters,
+  conflictsCsv,
+  parseConflictFilters,
+  ruleOptions,
+} from "@/lib/domain/conflict-filters";
 import { listFindings } from "@/lib/data/queries";
-import type { Finding, FindingStatus, Severity } from "@/lib/types";
+import type { Finding } from "@/lib/types";
 
 /**
  * Conflict inbox — a server component over the RLS client.
@@ -19,163 +27,68 @@ import type { Finding, FindingStatus, Severity } from "@/lib/types";
 function countsFor(findings: Finding[]) {
   return {
     all: findings.length,
-    open: findings.filter((f) => f.status === "open").length,
-    acknowledged: findings.filter((f) => f.status === "acknowledged").length,
-    resolved: findings.filter((f) => f.status === "resolved").length,
-    suppressed: findings.filter((f) => f.status === "suppressed").length,
+    open: findings.filter((finding) => finding.status === "open").length,
+    acknowledged: findings.filter((finding) => finding.status === "acknowledged").length,
+    resolved: findings.filter((finding) => finding.status === "resolved").length,
+    suppressed: findings.filter((finding) => finding.status === "suppressed").length,
   };
 }
 
-const severityTone: Record<Severity, Tone> = {
-  critical: "critical",
-  warning: "warning",
-  info: "info",
-};
+function ConflictRow({ finding }: { finding: Finding }) {
+  const status = statusMeta[finding.status];
+  const verdict = finding.verdict ?? "INSUFFICIENT_EVIDENCE";
 
-const severityLabel: Record<Severity, string> = {
-  critical: "Critical",
-  warning: "Warning",
-  info: "Info",
-};
-
-const statusPresentation: Record<
-  FindingStatus,
-  { label: string; tone: Tone; icon: string }
-> = {
-  open: { label: "Open - Action", tone: "critical", icon: "error" },
-  acknowledged: { label: "Acknowledged", tone: "neutral", icon: "check" },
-  resolved: { label: "Resolved", tone: "success", icon: "check_circle" },
-  suppressed: { label: "Suppressed", tone: "neutral", icon: "do_not_disturb_on" },
-  disputed: { label: "Disputed", tone: "warning", icon: "forum" },
-  superseded: { label: "Superseded", tone: "neutral", icon: "history" },
-};
-
-function statCardsFor(findingsByStatus: ReturnType<typeof countsFor>) {
-  return [
-    {
-      label: "Open",
-      value: String(findingsByStatus.open),
-      meta: "Needs a decision",
-      metaTone: "text-error",
-      icon: "error",
-      iconClass: "bg-error-container/20 text-error",
-    },
-    {
-      label: "Acknowledged",
-      value: String(findingsByStatus.acknowledged),
-      meta: "Owned by a human",
-      metaTone: "text-tertiary",
-      icon: "sync",
-      iconClass: "bg-tertiary-container/30 text-tertiary",
-    },
-    {
-      label: "Resolved",
-      value: String(findingsByStatus.resolved),
-      meta: "Closed by rule",
-      metaTone: "text-secondary",
-      icon: "check_circle",
-      iconClass: "bg-secondary/20 text-secondary",
-    },
-    {
-      label: "Suppressed",
-      value: String(findingsByStatus.suppressed),
-      meta: "Policy bypass",
-      metaTone: "text-on-surface-variant",
-      icon: "do_not_disturb_on",
-      iconClass: "bg-surface-container-highest text-on-surface-variant",
-    },
-  ];
-}
-
-function PersonCell({ name, role, initials }: { name: string; role: string; initials: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex -space-x-1.5 overflow-hidden">
-        <div
-          className="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-bold text-micro-label flex items-center justify-center ring-2 ring-surface-container-low"
-          title={`${name} (${role})`}
+    <tr className="group transition-colors hover:bg-surface-container">
+      <td className="px-4 py-3 align-top">
+        <SeverityBadge severity={finding.severity} />
+      </td>
+      <td className="px-4 py-3">
+        <Link
+          href={`/conflicts/${finding.id}`}
+          className="block font-body-md text-body-md font-medium text-on-surface transition-colors hover:text-primary"
         >
-          {initials}
-        </div>
-      </div>
-      <div className="flex flex-col min-w-0">
-        <span className="font-body-sm text-[12px] text-on-surface font-medium truncate">
-          {name}
-        </span>
-        <span className="font-mono-code text-micro-label text-muted truncate">{role}</span>
-      </div>
-    </div>
-  );
-}
-
-function ConflictRow({ finding, index }: { finding: Finding; index: number }) {
-  const status = statusPresentation[finding.status];
-  const primary = finding.assignedTo[0] ?? "Unassigned";
-  const initials = primary
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-  return (
-    <tr
-      className={`hover:bg-surface-container transition-colors group ${
-        index % 2 === 1 ? "bg-surface-container-low/40" : ""
-      }`}
-    >
-      <td className="py-3.5 px-3 whitespace-nowrap">
-        <Badge tone={severityTone[finding.severity]} pulse={finding.severity === "critical"}>
-          {severityLabel[finding.severity]}
-        </Badge>
-      </td>
-      <td className="py-3.5 px-4">
-        <div className="flex flex-col">
-          <Link
-            href={`/conflicts/${finding.id}`}
-            className="font-body-md text-body-md font-semibold text-on-surface hover:text-primary transition cursor-pointer"
-          >
-            {finding.title}
-          </Link>
-          <div className="flex items-center gap-2 mt-0.5">
-            <span className="font-mono-code text-micro-label text-primary">#{finding.id}</span>
-            <span className="font-mono-code text-micro-label text-on-surface-variant truncate">
-              {finding.team}
-            </span>
-          </div>
+          {finding.title}
+        </Link>
+        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono-code text-micro-label text-muted">
+          <span>{finding.policyTitle}</span>
+          <span aria-hidden className="text-outline">·</span>
+          <span className={`inline-flex items-center gap-1 ${status.text}`}>
+            <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+            {status.label}
+          </span>
         </div>
       </td>
-      <td className="py-3.5 px-4">
+      <td className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          {finding.artifacts.map((artifact) => (
-            <ToolPill key={`${artifact.tool}-${artifact.ref}`} tool={artifact.tool}>
+          <VerdictBadge verdict={verdict} compact />
+          {finding.artifacts.slice(0, 2).map((artifact) => (
+            <ToolPill
+              key={`${artifact.tool}-${artifact.ref}`}
+              tool={artifact.tool}
+              className="max-w-[150px] truncate"
+            >
               {artifact.ref}
             </ToolPill>
           ))}
+          {finding.artifacts.length > 2 ? (
+            <span className="font-mono-code text-micro-label text-muted">
+              +{finding.artifacts.length - 2}
+            </span>
+          ) : null}
         </div>
       </td>
-      <td className="py-3.5 px-3 whitespace-nowrap">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-highest font-mono-code text-micro-label font-semibold text-on-surface">
-          <Icon name={status.icon} className="text-[12px]" />
-          {status.label}
-        </span>
-      </td>
-      <td className="py-3.5 px-3 whitespace-nowrap font-mono-code text-[12px] text-on-surface-variant">
+      <td className="whitespace-nowrap px-4 py-3 align-top font-mono-code text-micro-label text-muted">
         {finding.ageLabel} ago
       </td>
-      <td className="py-3.5 px-4">
-        <PersonCell name={primary} role={finding.team} initials={initials} />
-      </td>
-      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-        <div className="flex items-center justify-end gap-1">
-          <Link
-            href={`/conflicts/${finding.id}`}
-            className="px-2.5 py-1 rounded-md bg-primary-container hover:brightness-110 text-on-primary-container font-body-sm text-body-sm font-semibold transition inline-flex items-center gap-1 shadow-sm"
-          >
-            <span>Investigate</span>
-            <Icon name="arrow_forward" className="text-[14px]" />
-          </Link>
-        </div>
+      <td className="px-4 py-3 text-right align-top">
+        <Link
+          href={`/conflicts/${finding.id}`}
+          aria-label={`Open ${finding.title}`}
+          className="inline-flex text-muted transition-colors hover:text-on-surface"
+        >
+          <Icon name="chevron_right" className="text-[18px]" />
+        </Link>
       </td>
     </tr>
   );
@@ -189,48 +102,47 @@ export default async function ConflictInboxPage({
   const filters = parseConflictFilters(await searchParams);
   const allFindings = await listFindings();
   const findingsByStatus = countsFor(allFindings);
-  const statCards = statCardsFor(findingsByStatus);
   const findings = applyConflictFilters(allFindings, filters);
+  const criticalOpen = allFindings.filter(
+    (finding) => finding.status === "open" && finding.severity === "critical",
+  ).length;
+  const reviewOpen = allFindings.filter(
+    (finding) => finding.status === "open" && finding.reviewRequired,
+  ).length;
 
   return (
     <AppShell>
-      <div className="flex items-end justify-between">
-        <div>
-          <h2 className="font-headline-lg text-headline-lg text-on-surface">Conflict Inbox</h2>
-        </div>
-      </div>
-
-      {/* Stat cards */}
-      <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-gutter">
-        {statCards.map((card) => (
-          <div
-            key={card.label}
-            className="p-4 rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between relative overflow-hidden group hover:bg-surface-container transition"
+      <PageHeader
+        title="Conflicts"
+        actions={
+          <Link
+            href="/alerts"
+            className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant px-2.5 py-1.5 font-body-sm text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                {card.label}
-              </span>
-              <span
-                className={`w-6 h-6 rounded-md flex items-center justify-center ${card.iconClass}`}
-              >
-                <Icon name={card.icon} className="text-[15px]" />
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-headline-md text-headline-md text-on-surface font-bold">
-                {card.value}
-              </span>
-              <span className={`font-mono-code text-micro-label font-medium ${card.metaTone}`}>
-                {card.meta}
-              </span>
-            </div>
-            <div className="mt-2 text-on-surface-variant font-mono-code text-micro-label truncate">
-              <span className="sr-only">Counted over </span>7d
-            </div>
+            <Icon name="notifications_active" className="text-[16px]" />
+            Live alerts
+          </Link>
+        }
+        meta={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-code text-micro-label text-muted">
+            <span>
+              <span className="text-on-surface">{findingsByStatus.open}</span> open
+            </span>
+            <span>
+              <span className={criticalOpen > 0 ? "text-error" : "text-on-surface"}>
+                {criticalOpen}
+              </span>{" "}
+              critical
+            </span>
+            <span>
+              <span className={reviewOpen > 0 ? "text-tertiary" : "text-on-surface"}>
+                {reviewOpen}
+              </span>{" "}
+              need review
+            </span>
           </div>
-        ))}
-      </section>
+        }
+      />
 
       <ConflictFilterBar
         filters={filters}
@@ -239,42 +151,50 @@ export default async function ConflictInboxPage({
         csv={conflictsCsv(findings)}
       />
 
-      {/* Data table */}
       <section
         aria-label="Conflict data table"
-        className="rounded-xl bg-surface-container-low overflow-hidden shadow-sm flex flex-col"
+        className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low"
       >
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse select-text">
+          <table className="w-full border-collapse text-left select-text">
             <thead>
-              <tr className="bg-surface-container-lowest/80 text-on-surface-variant font-label-caps text-label-caps uppercase tracking-wider select-none">
-                <th className="py-3.5 px-3 w-28">Severity</th>
-                <th className="py-3.5 px-4 min-w-[240px]">Conflict / Policy</th>
-                <th className="py-3.5 px-4 min-w-[260px]">Affected Artifacts (Cross-Tool)</th>
-                <th className="py-3.5 px-3 w-36">Status</th>
-                <th className="py-3.5 px-3 w-24">Age</th>
-                <th className="py-3.5 px-4 min-w-[180px]">Assigned Recipients</th>
-                <th className="py-3.5 px-4 text-right w-36">Actions</th>
+              <tr className="border-b border-outline-variant bg-surface-container-lowest/80 font-label-caps text-label-caps uppercase tracking-wider text-muted select-none">
+                <th className="w-28 px-4 py-3">Severity</th>
+                <th className="min-w-[260px] px-4 py-3">Conflict</th>
+                <th className="min-w-[280px] px-4 py-3">Evidence</th>
+                <th className="w-28 px-4 py-3">Age</th>
+                <th className="w-12 px-4 py-3 text-right">
+                  <span className="sr-only">Open</span>
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant/40 text-on-surface font-body-md text-body-md">
+            <tbody className="divide-y divide-outline-variant/60 font-body-md text-body-md text-on-surface">
               {findings.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 px-4 text-center">
-                    <Icon name="inbox" className="text-[28px] text-muted mb-2" />
-                    <p className="font-body-md text-body-md font-semibold text-on-surface">
-                      {allFindings.length === 0 ? "No findings yet" : "No findings match these filters"}
-                    </p>
+                  <td colSpan={5} className="px-4 py-12">
+                    <EmptyState
+                      icon={allFindings.length === 0 ? "inbox" : "filter_alt_off"}
+                      title={
+                        allFindings.length === 0
+                          ? "No findings yet"
+                          : "No findings match these filters"
+                      }
+                      description={
+                        allFindings.length === 0
+                          ? "Once a source delivers evidence, conflicts will appear here."
+                          : "Try clearing the search or widening the severity and rule filters."
+                      }
+                    />
                   </td>
                 </tr>
               ) : null}
-              {findings.map((finding, index) => (
-                <ConflictRow key={finding.id} finding={finding} index={index} />
+              {findings.map((finding) => (
+                <ConflictRow key={finding.id} finding={finding} />
               ))}
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between px-4 py-3 border-t border-outline-variant/60 font-mono-code text-micro-label text-on-surface-variant">
+        <div className="flex items-center justify-between border-t border-outline-variant/60 px-4 py-2.5 font-mono-code text-micro-label text-muted">
           <span>
             showing {findings.length} of {findingsByStatus.all} findings
           </span>

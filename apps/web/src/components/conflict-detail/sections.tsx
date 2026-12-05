@@ -49,15 +49,18 @@ const statusTone: Record<string, string> = {
 export function EvidenceChainSection({
   finding,
   policy,
+  bare = false,
 }: {
   finding: Finding;
   policy: Policy;
+  /** Skip the outer card when the section is already inside a disclosure. */
+  bare?: boolean;
 }) {
   const chain = evidenceChainFor(finding, policy);
   const marks = timelineFor(finding, policy);
 
   return (
-    <section className="rounded-xl bg-surface-container-low p-margin-page shadow-md">
+    <section className={bare ? "" : "rounded-xl bg-surface-container-low p-margin-page shadow-md"}>
       <div className="flex flex-wrap items-center justify-between gap-stack-comfortable mb-gutter">
         <div className="flex items-center gap-2">
           <Icon name="account_tree" className="text-secondary text-[22px]" />
@@ -280,11 +283,18 @@ export function VerificationPassesSection({ finding }: { finding: Finding }) {
 
 /* ------------------------------------------------------------- evidence case */
 
-export function EvidenceCaseSection({ finding }: { finding: Finding }) {
+export function EvidenceCaseSection({
+  finding,
+  bare = false,
+}: {
+  finding: Finding;
+  /** Skip the outer card when the section is already inside a disclosure. */
+  bare?: boolean;
+}) {
   const evidenceCase = evidenceCaseFor(finding);
 
   return (
-    <section className="rounded-xl bg-surface-container-low p-margin-page shadow-md">
+    <section className={bare ? "" : "rounded-xl bg-surface-container-low p-margin-page shadow-md"}>
       <div className="flex flex-wrap items-center justify-between gap-stack-comfortable mb-gutter">
         <div className="flex items-center gap-2">
           <Icon name="gavel" className="text-secondary text-[22px]" />

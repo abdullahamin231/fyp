@@ -73,13 +73,11 @@ export function PageHeader({
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {breadcrumb ? (
-          <p className="font-mono-code text-micro-label text-on-surface-variant mb-1">{breadcrumb}</p>
+          <p className="font-mono-code text-micro-label text-muted mb-1">{breadcrumb}</p>
         ) : null}
-        <h2 className="font-headline-lg text-headline-lg text-on-surface">{title}</h2>
+        <h2 className="font-page-title text-page-title text-on-surface">{title}</h2>
         {description ? (
-          <p className="font-body-md text-body-md text-on-surface-variant mt-1 max-w-3xl">
-            {description}
-          </p>
+          <p className="font-body-md text-body-md text-muted mt-1 max-w-2xl">{description}</p>
         ) : null}
         {meta ? <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div> : null}
       </div>

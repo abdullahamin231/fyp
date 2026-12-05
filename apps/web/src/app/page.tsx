@@ -2,224 +2,302 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { Icon } from "@/components/ui/icon";
-import { VERDICTS, type Severity, type Verdict } from "@/lib/types";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/stat-card";
+import { VerdictBadge, severityMeta, verdictMeta } from "@/components/ui/verdict";
 import { listFindings } from "@/lib/data/queries";
-import { loadExplorerGraph } from "@/lib/data/graph";
-import { EvidencePreview } from "@/components/graph/evidence-preview";
+import { VERDICTS, type Finding, type Severity, type Verdict } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Dashboard",
-  description:
-    "Unified dashboard — decisive findings, verdict distribution and the cross-platform evidence graph.",
+  title: "Overview",
+  description: "Release readiness, open decisions and evidence coverage.",
 };
 
-const verdictMeta: Record<
-  Verdict,
-  { label: string; short: string; color: string; bar: string; icon: string }
-> = {
-  SUPPORTED: {
-    label: "Supported",
-    short: "SUPPORTED",
-    color: "text-verdict-supported",
-    bar: "bg-verdict-supported",
-    icon: "check_circle",
-  },
-  CONTRADICTED: {
-    label: "Contradicted",
-    short: "CONTRADICTED",
-    color: "text-verdict-contradicted",
-    bar: "bg-verdict-contradicted",
-    icon: "cancel",
-  },
-  PARTIAL: {
-    label: "Partial",
-    short: "PARTIAL",
-    color: "text-verdict-partial",
-    bar: "bg-verdict-partial",
-    icon: "adjust",
-  },
-  INSUFFICIENT_EVIDENCE: {
-    label: "Insufficient evidence",
-    short: "INSUFFICIENT",
-    color: "text-verdict-insufficient",
-    bar: "bg-verdict-insufficient",
-    icon: "help",
-  },
+const severityRank: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
+
+type ReadinessTone = "error" | "warning" | "success" | "muted";
+
+const readinessTone: Record<ReadinessTone, { text: string; dot: string; soft: string }> = {
+  error: { text: "text-error", dot: "bg-error", soft: "bg-error/10" },
+  warning: { text: "text-tertiary", dot: "bg-tertiary", soft: "bg-tertiary/10" },
+  success: { text: "text-secondary", dot: "bg-secondary", soft: "bg-secondary/10" },
+  muted: { text: "text-muted", dot: "bg-outline", soft: "bg-surface-container-high" },
 };
 
-const severityTone: Record<Severity, string> = {
-  critical: "bg-error-container/25 text-error",
-  warning: "bg-tertiary-container/25 text-tertiary",
-  info: "bg-primary/15 text-primary",
-};
+function readinessFor(findings: Finding[]): {
+  label: string;
+  sentence: string;
+  tone: ReadinessTone;
+} {
+  const open = findings.filter((finding) => finding.status === "open");
+  const critical = open.filter((finding) => finding.severity === "critical").length;
+  const warning = open.filter((finding) => finding.severity === "warning").length;
 
-const severityIcon: Record<Severity, string> = {
-  critical: "sync_problem",
-  warning: "variables",
-  info: "info",
-};
+  if (findings.length === 0) {
+    return {
+      label: "No evidence",
+      sentence: "Connect a source to start building the evidence graph.",
+      tone: "muted",
+    };
+  }
+  if (critical > 0) {
+    return {
+      label: "Blocked",
+      sentence: `${critical} critical conflict${critical === 1 ? "" : "s"} block${critical === 1 ? "s" : ""} release.`,
+      tone: "error",
+    };
+  }
+  if (warning > 0) {
+    return {
+      label: "At risk",
+      sentence: `${warning} warning${warning === 1 ? "" : "s"} need${warning === 1 ? "s" : ""} a decision.`,
+      tone: "warning",
+    };
+  }
+  if (open.length > 0) {
+    return {
+      label: "Needs review",
+      sentence: `${open.length} open finding${open.length === 1 ? "" : "s"} awaiting review.`,
+      tone: "warning",
+    };
+  }
+  return {
+    label: "Clear",
+    sentence: "No open conflicts. The evidence is consistent.",
+    tone: "success",
+  };
+}
+
+function Metric({
+  label,
+  value,
+  tone = "text-on-surface",
+}: {
+  label: string;
+  value: number;
+  tone?: string;
+}) {
+  return (
+    <div>
+      <dt className="font-label-caps text-label-caps uppercase tracking-wider text-muted">{label}</dt>
+      <dd className={`mt-1 font-headline-md text-headline-md font-semibold ${tone}`}>{value}</dd>
+    </div>
+  );
+}
+
+function DecisionRow({ finding }: { finding: Finding }) {
+  const verdict: Verdict = finding.verdict ?? "INSUFFICIENT_EVIDENCE";
+  return (
+    <Link
+      href={`/conflicts/${finding.id}`}
+      className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-container"
+    >
+      <span
+        aria-hidden
+        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${severityMeta[finding.severity].dot}`}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-body-md text-body-md font-medium text-on-surface group-hover:text-primary">
+            {finding.title}
+          </span>
+          <VerdictBadge verdict={verdict} compact />
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono-code text-micro-label text-muted">
+          <span>{finding.policyTitle}</span>
+          <span aria-hidden className="text-outline">·</span>
+          <span>{finding.ageLabel} ago</span>
+          {finding.artifacts.slice(0, 2).map((artifact) => (
+            <span key={`${artifact.tool}-${artifact.ref}`} className="text-on-surface-variant">
+              {artifact.ref}
+            </span>
+          ))}
+        </div>
+      </div>
+      <Icon
+        name="chevron_right"
+        className="mt-0.5 shrink-0 text-[18px] text-muted group-hover:text-on-surface"
+      />
+    </Link>
+  );
+}
+
+function HealthRow({
+  label,
+  value,
+  tone = "text-on-surface",
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+      <dt className="font-body-sm text-body-sm text-on-surface-variant">{label}</dt>
+      <dd className={`font-mono-code text-body-sm ${tone}`}>{value}</dd>
+    </div>
+  );
+}
 
 export default async function DashboardPage() {
-  const [findings, graph] = await Promise.all([
-    listFindings(),
-    loadExplorerGraph(),
-  ]);
-
+  const findings = await listFindings();
+  const open = findings.filter((finding) => finding.status === "open");
+  const critical = open.filter((finding) => finding.severity === "critical");
+  const review = open.filter((finding) => finding.reviewRequired);
   const criteria = findings.flatMap((finding) => finding.criteria);
+  const citations = criteria.flatMap((criterion) => criterion.evidence);
+  const resolvedCitations = citations.filter((citation) => citation.resolved).length;
+  const openGaps = criteria.reduce(
+    (total, criterion) =>
+      total +
+      (criterion.missingEvidence?.length ?? 0) +
+      criterion.evidence.filter((citation) => !citation.resolved).length,
+    0,
+  );
   const verdictCounts = VERDICTS.map((verdict) => ({
     verdict,
     count: criteria.filter((criterion) => criterion.verdict === verdict).length,
   }));
-  const reviewed = criteria.filter((criterion) => criterion.reviewRequired).length;
-  const critical = findings.filter((finding) => finding.severity === "critical").slice(0, 3);
+  const decisions = [...open]
+    .sort((a, b) => severityRank[a.severity] - severityRank[b.severity])
+    .slice(0, 6);
+  const readiness = readinessFor(findings);
+  const tone = readinessTone[readiness.tone];
 
   return (
-    <AppShell contentClassName="w-full space-y-gutter">
-      <div>
-        <h2 className="font-headline-lg text-headline-lg text-on-surface">Overview</h2>
-      </div>
+    <AppShell>
+      <PageHeader title="Overview" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-gutter">
-        {/* Decisive findings */}
-        <section className="lg:col-span-3 rounded-xl bg-surface-container-low shadow-sm overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Icon name="warning" className="text-error" fill />
-              <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                Critical findings
-              </h3>
+      <section className={`rounded-xl border border-outline-variant p-5 ${tone.soft}`}>
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+          <div className="min-w-0">
+            <p className="font-label-caps text-label-caps uppercase tracking-wider text-muted">
+              Release readiness
+            </p>
+            <div className="mt-2 flex items-center gap-3">
+              <span aria-hidden className={`h-3 w-3 rounded-full ${tone.dot}`} />
+              <h2 className={`font-headline-lg text-headline-lg ${tone.text}`}>{readiness.label}</h2>
             </div>
-            <Link
-              href="/conflicts"
-              className="font-label-caps text-label-caps text-primary hover:text-accent-hover transition-colors"
-            >
-              Open inbox
-            </Link>
-          </div>
-
-          <div className="flex-1 divide-y divide-outline-variant">
-            {critical.map((finding) => (
-              <Link
-                key={finding.id}
-                href={`/conflicts/${finding.id}`}
-                className="flex items-start gap-4 p-4 hover:bg-surface-container transition-colors group"
-              >
-                <div
-                  className={`mt-0.5 flex items-center justify-center w-9 h-9 rounded-lg shrink-0 ${severityTone[finding.severity]}`}
-                >
-                  <Icon name={severityIcon[finding.severity]} className="text-[19px]" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-baseline gap-4 mb-1.5">
-                    <span className="text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors">
-                      {finding.title}
-                    </span>
-                    <span className="text-micro-label text-muted shrink-0">
-                      {finding.ageLabel}
-                    </span>
-                  </div>
-                  <p className="text-body-sm text-on-surface-variant leading-relaxed">
-                    {finding.summary}
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="font-mono-code text-micro-label text-muted">
-                      {finding.id}
-                    </span>
-                    <span className="text-outline">•</span>
-                    <span className="font-mono-code text-micro-label text-muted">
-                      {finding.policy ?? "verdict"}
-                    </span>
-                    {finding.verdict ? (
-                      <>
-                        <span className="text-outline">•</span>
-                        <span
-                          className={`font-label-caps text-label-caps uppercase tracking-wider ${
-                            verdictMeta[finding.verdict].color
-                          }`}
-                        >
-                          {verdictMeta[finding.verdict].short}
-                        </span>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Verdict distribution — the product's headline signal */}
-        <section className="lg:col-span-2 rounded-xl bg-surface-container-low shadow-sm flex flex-col">
-          <div className="px-4 py-3 border-b border-outline-variant">
-            <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-              Evidence verdicts
-            </h3>
-            <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-              {criteria.length} criteria evaluated · {reviewed} flagged for review
+            <p className="mt-1 max-w-2xl font-body-md text-body-md text-on-surface-variant">
+              {readiness.sentence}
             </p>
           </div>
 
-          <div className="p-4 flex flex-col gap-4 flex-1">
-            {verdictCounts.map(({ verdict, count }) => {
-              const meta = verdictMeta[verdict];
-              const share = criteria.length ? (count / criteria.length) * 100 : 0;
-              return (
-                <div key={verdict}>
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Icon name={meta.icon} className={`text-[17px] ${meta.color}`} />
-                      <span className="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant truncate">
-                        {meta.short}
-                      </span>
-                    </span>
-                    <span className={`font-mono-code text-body font-bold ${meta.color}`}>
-                      {count}
-                    </span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${meta.bar}`}
-                      style={{ width: `${share}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-
-      {/* Cross-platform evidence graph */}
-      <section className="rounded-xl bg-surface-container-low shadow-sm overflow-hidden h-[440px] relative">
-        <div className="relative z-10 h-full flex flex-col">
-          <div className="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Icon name="hub" className="text-primary" />
-              <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                Cross-platform evidence graph
-              </h3>
-            </div>
-            <div className="flex gap-2">
-              <span className="px-2.5 py-1 rounded bg-surface-container-highest border border-outline-variant text-micro-label font-mono-code text-on-surface-variant">
-                {graph.nodes.length} nodes
-              </span>
-              <span className="px-2.5 py-1 rounded bg-surface-container-highest border border-outline-variant text-micro-label font-mono-code text-on-surface-variant">
-                {graph.edges.length} edges
-              </span>
-            </div>
-          </div>
-
-          <div className="flex-1 relative">
-            {graph.nodes.length === 0 ? (
-              <p className="h-full grid place-items-center text-body-sm text-muted text-center px-6">
-                No artifacts linked yet
-              </p>
-            ) : (
-              <EvidencePreview graph={graph} />
-            )}
-          </div>
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
+            <Metric label="Blocking" value={critical.length} tone="text-error" />
+            <Metric label="Open" value={open.length} />
+            <Metric label="Need review" value={review.length} tone="text-tertiary" />
+            <Metric label="Criteria" value={criteria.length} />
+          </dl>
         </div>
       </section>
+
+      <div className="grid grid-cols-1 gap-gutter xl:grid-cols-3 xl:items-start">
+        <section className="rounded-xl border border-outline-variant bg-surface-container-low xl:col-span-2">
+          <div className="flex items-center justify-between gap-3 border-b border-outline-variant px-4 py-3">
+            <div>
+              <h2 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
+                Needs your decision
+              </h2>
+              <p className="font-body-sm text-body-sm text-muted">
+                Open conflicts, highest severity first.
+              </p>
+            </div>
+            <Link
+              href="/conflicts"
+              className="shrink-0 font-body-sm text-body-sm text-primary transition-colors hover:text-accent-hover"
+            >
+              All conflicts
+            </Link>
+          </div>
+
+          {decisions.length === 0 ? (
+            <div className="p-4">
+              <EmptyState
+                icon="task_alt"
+                title="Nothing needs a decision"
+                description="No open conflicts in this workspace."
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-outline-variant">
+              {decisions.map((finding) => (
+                <DecisionRow key={finding.id} finding={finding} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <div className="flex flex-col gap-gutter">
+          <section className="rounded-xl border border-outline-variant bg-surface-container-low">
+            <div className="border-b border-outline-variant px-4 py-3">
+              <h2 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
+                Verdicts
+              </h2>
+              <p className="font-body-sm text-body-sm text-muted">
+                {criteria.length} criteria evaluated
+              </p>
+            </div>
+
+            <div className="p-4">
+              {criteria.length === 0 ? (
+                <p className="font-body-sm text-body-sm text-muted">No criteria evaluated yet.</p>
+              ) : (
+                <>
+                  <div className="flex h-2 overflow-hidden rounded-full bg-surface-container-high">
+                    {verdictCounts.map(({ verdict, count }) => (
+                      <span
+                        key={verdict}
+                        className={`h-full ${verdictMeta[verdict].dot}`}
+                        style={{ width: `${(count / criteria.length) * 100}%` }}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-4 space-y-2.5">
+                    {verdictCounts.map(({ verdict, count }) => (
+                      <div key={verdict} className="flex items-center justify-between gap-3">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            aria-hidden
+                            className={`h-2 w-2 shrink-0 rounded-full ${verdictMeta[verdict].dot}`}
+                          />
+                          <span className="truncate font-body-sm text-body-sm text-on-surface-variant">
+                            {verdictMeta[verdict].label}
+                          </span>
+                        </span>
+                        <span className={`font-mono-code text-body-sm ${verdictMeta[verdict].text}`}>
+                          {count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-outline-variant bg-surface-container-low">
+            <div className="border-b border-outline-variant px-4 py-3">
+              <h2 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
+                Evidence health
+              </h2>
+            </div>
+            <dl className="divide-y divide-outline-variant">
+              <HealthRow
+                label="Citations resolved"
+                value={`${resolvedCitations}/${citations.length}`}
+                tone={resolvedCitations === citations.length ? "text-secondary" : "text-tertiary"}
+              />
+              <HealthRow
+                label="Open gaps"
+                value={String(openGaps)}
+                tone={openGaps === 0 ? "text-secondary" : "text-tertiary"}
+              />
+              <HealthRow label="Findings" value={String(findings.length)} />
+            </dl>
+          </section>
+        </div>
+      </div>
     </AppShell>
   );
 }

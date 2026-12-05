@@ -11,11 +11,13 @@ import {
   activeHref,
   navGroups,
   navHref,
+  secondaryNav,
   settingsNav,
   type NavItem,
   type NavBadge,
 } from "@/lib/nav";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
+import { SearchLauncher } from "@/components/layout/search-launcher";
 import {
   WorkspaceSwitcher,
   useWorkspaces,
@@ -175,6 +177,12 @@ function SideNav({
   onToggle: () => void;
 }) {
   const open = !collapsed || hovering;
+  // "More" starts closed so the six decision surfaces stay dominant, but it
+  // opens automatically whenever one of its routes is active. That keeps every
+  // secondary surface reachable without letting it compete for attention.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreActive = secondaryNav.some((item) => item.href === active);
+  const showMore = moreOpen || moreActive;
 
   return (
     <aside
@@ -220,23 +228,80 @@ function SideNav({
           ) : null}
         </div>
 
-        {navGroups.map((group, index) => (
-          <div key={group.label ?? index}>
-            <GroupLabel show={open} divider={!open && index > 0}>
-              {group.label}
-            </GroupLabel>
-            <nav className="flex flex-col gap-1 pt-2 pb-1">
-              {group.items.map((item) => (
-                <NavEntry
-                  key={item.href}
-                  item={item}
-                  active={active === item.href}
-                  open={open}
-                />
-              ))}
-            </nav>
-          </div>
-        ))}
+        {navGroups.map((group, index) => {
+          if (group.collapsible) {
+            // Rail mode has no room for a disclosure; hovering the rail reveals
+            // the same "More" button, so an icon-only hint is enough here.
+            if (!open) {
+              return (
+                <div key={group.label ?? index}>
+                  <GroupLabel show={false} divider />
+                  <div
+                    aria-hidden
+                    className="flex justify-center py-1 text-muted"
+                  >
+                    <span className="material-symbols-outlined text-[18px] leading-none">
+                      more_horiz
+                    </span>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div key={group.label ?? index}>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((value) => !value)}
+                  aria-expanded={showMore}
+                  className="group/more flex h-9 w-full cursor-pointer items-end px-3 pb-1.5 text-left"
+                >
+                  <span className="rail-label flex w-full items-center justify-between font-label-caps text-label-caps uppercase tracking-wider text-muted transition-colors group-hover/more:text-on-surface">
+                    {group.label}
+                    <span
+                      aria-hidden
+                      className={`material-symbols-outlined text-[16px] leading-none transition-transform ${
+                        showMore ? "rotate-180" : ""
+                      }`}
+                    >
+                      expand_more
+                    </span>
+                  </span>
+                </button>
+                {showMore ? (
+                  <nav className="flex flex-col gap-1 pt-2 pb-1">
+                    {group.items.map((item) => (
+                      <NavEntry
+                        key={item.href}
+                        item={item}
+                        active={active === item.href}
+                        open={open}
+                      />
+                    ))}
+                  </nav>
+                ) : null}
+              </div>
+            );
+          }
+
+          return (
+            <div key={group.label ?? index}>
+              <GroupLabel show={open} divider={!open && index > 0}>
+                {group.label}
+              </GroupLabel>
+              <nav className="flex flex-col gap-1 pt-2 pb-1">
+                {group.items.map((item) => (
+                  <NavEntry
+                    key={item.href}
+                    item={item}
+                    active={active === item.href}
+                    open={open}
+                  />
+                ))}
+              </nav>
+            </div>
+          );
+        })}
       </div>
 
       <div className="border-t border-outline-variant py-2 shrink-0 bg-surface-container-low">
@@ -290,20 +355,7 @@ function TopBar({
         </span>
       </button>
 
-      <div className="relative w-full max-w-md">
-        <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-muted text-[17px] leading-none">
-          search
-        </span>
-        <input
-          type="text"
-          aria-label="Search"
-          placeholder="Search artifacts, conflicts, policies"
-          className="w-full pl-8 pr-14 py-1.5 rounded-md bg-surface-container border border-outline-variant text-on-surface placeholder-muted font-mono-code text-mono-code focus:outline-none focus:border-outline focus:ring-1 focus:ring-primary/40 transition"
-        />
-        <kbd className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-highest border border-outline-variant font-mono-code text-[11px] text-muted">
-          ⌘K
-        </kbd>
-      </div>
+      <SearchLauncher />
 
       <WorkspaceSwitcher workspaces={workspaces} />
 
@@ -384,7 +436,7 @@ export function AppShell({
           onToggle={toggleCollapsed}
         />
         <main className="w-full py-16 px-margin-page bg-background min-h-screen">
-          <div className={contentClassName}>{children}</div>
+          <div className={`mx-auto max-w-[1600px] ${contentClassName}`}>{children}</div>
         </main>
       </div>
     </div>

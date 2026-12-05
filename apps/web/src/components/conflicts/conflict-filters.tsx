@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import type { ConflictFilters } from "@/lib/domain/conflict-filters";
 
 const selectClass =
-  "w-full appearance-none px-3 py-1.5 pr-8 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container cursor-pointer transition";
+  "w-full appearance-none rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1.5 pr-7 font-body-sm text-body-sm text-on-surface transition focus:border-outline focus:outline-none";
 
 const STATUS_TABS: { id: ConflictFilters["status"]; label: string }[] = [
   { id: "all", label: "All" },
@@ -49,9 +49,12 @@ export function ConflictFilterBar({
   }
 
   return (
-    <section aria-label="Table filters and toolbar" className="rounded-xl bg-surface-container-low p-3.5 shadow-sm flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" className="inline-flex p-1 rounded-lg bg-surface-container-lowest">
+    <section
+      aria-label="Table filters and toolbar"
+      className="rounded-xl border border-outline-variant bg-surface-container-low p-2.5"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" className="inline-flex flex-wrap rounded-md bg-surface-container-lowest p-0.5">
           {STATUS_TABS.map((tab) => {
             const active = tab.id === filters.status;
             return (
@@ -60,64 +63,93 @@ export function ConflictFilterBar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => set("status", tab.id)}
-                className={`px-3 py-1 rounded-md font-body-sm text-body-sm font-semibold transition flex items-center gap-1.5 ${
-                  active ? "bg-surface-container-high text-on-surface shadow-sm" : "text-on-surface-variant hover:text-on-surface"
+                className={`flex items-center gap-1.5 rounded px-2.5 py-1 font-body-sm text-body-sm transition ${
+                  active
+                    ? "bg-surface-container-high font-medium text-on-surface"
+                    : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
                 {tab.label}
-                <span className="font-mono-code text-micro-label text-muted">{counts[tab.id] ?? 0}</span>
+                <span className="font-mono-code text-[11px] text-muted">{counts[tab.id] ?? 0}</span>
               </button>
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={exportCsv}
-          className="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition"
-          title="Export the filtered findings as CSV"
-        >
-          <Icon name="download" className="text-[18px]" />
-        </button>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-1">
         <form
-          className="md:col-span-6 relative"
+          className="relative min-w-[180px] flex-1"
           onSubmit={(event) => {
             event.preventDefault();
             set("q", q.trim());
           }}
         >
-          <Icon name="filter_alt" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-[18px]" />
+          <Icon
+            name="search"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-muted"
+          />
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
             onBlur={() => q.trim() !== filters.q && set("q", q.trim())}
-            className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-mono-code text-mono-code focus:outline-none focus:bg-surface-container transition placeholder:text-muted"
-            placeholder="Filter by finding, ticket, PR or artifact... (Enter)"
+            className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-1.5 pl-8 pr-3 font-mono-code text-mono-code text-on-surface transition placeholder:text-muted focus:border-outline focus:outline-none"
+            placeholder="Search conflicts…"
             type="search"
           />
         </form>
-        <div className="md:col-span-2 relative">
-          <select aria-label="Severity" value={filters.severity} onChange={(event) => set("severity", event.target.value)} className={selectClass}>
-            <option value="all">Severity: All</option>
-            <option value="critical">Critical</option>
-            <option value="warning">Warning</option>
-            <option value="info">Info</option>
-          </select>
-          <Icon name="expand_more" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted text-[18px] pointer-events-none" />
-        </div>
-        <div className="md:col-span-4 relative">
-          <select aria-label="Rule" value={filters.rule} onChange={(event) => set("rule", event.target.value)} className={selectClass}>
-            <option value="all">Rule: All</option>
-            {rules.map((rule) => (
-              <option key={rule.value} value={rule.value}>
-                {rule.label}
-              </option>
-            ))}
-          </select>
-          <Icon name="expand_more" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted text-[18px] pointer-events-none" />
-        </div>
+
+        <details className="relative">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-outline-variant px-2.5 py-1.5 font-body-sm text-body-sm text-on-surface-variant transition-colors hover:text-on-surface [&::-webkit-details-marker]:hidden">
+            <Icon name="tune" className="text-[16px]" />
+            Filters
+          </summary>
+          <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-lg border border-outline-variant bg-surface-container-high p-3 shadow-xl">
+            <div className="grid gap-2.5">
+              <label className="grid gap-1">
+                <span className="font-label-caps text-label-caps uppercase tracking-wider text-muted">
+                  Severity
+                </span>
+                <select
+                  aria-label="Severity"
+                  value={filters.severity}
+                  onChange={(event) => set("severity", event.target.value)}
+                  className={selectClass}
+                >
+                  <option value="all">All severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="warning">Warning</option>
+                  <option value="info">Info</option>
+                </select>
+              </label>
+              <label className="grid gap-1">
+                <span className="font-label-caps text-label-caps uppercase tracking-wider text-muted">
+                  Rule
+                </span>
+                <select
+                  aria-label="Rule"
+                  value={filters.rule}
+                  onChange={(event) => set("rule", event.target.value)}
+                  className={selectClass}
+                >
+                  <option value="all">All rules</option>
+                  {rules.map((rule) => (
+                    <option key={rule.value} value={rule.value}>
+                      {rule.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <button
+          type="button"
+          onClick={exportCsv}
+          className="rounded-md border border-outline-variant p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+          title="Export the filtered findings as CSV"
+        >
+          <Icon name="download" className="text-[18px]" />
+        </button>
       </div>
     </section>
   );

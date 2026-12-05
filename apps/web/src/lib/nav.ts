@@ -15,27 +15,30 @@ export type NavItem = {
 };
 
 /**
- * Navigation derived verbatim from the Stitch screens' canonical SideNavBar
- * (`docs/stitch-reference/screens/*.html`, the `w-64` fixed rail with the
- * "Intelligence & Rules" group). The Operations / Settings groups keep every
- * route reachable using the reference's item styling.
+ * The six surfaces a reviewer needs. Everything else (alerts, ingestion,
+ * artifact graph, evaluation, workspaces) is reachable from the surface that
+ * owns it or from settings, rather than competing for a rail row.
  */
-export const intelligenceNav: NavItem[] = [
-  { label: "Conflict Inbox", href: "/conflicts", icon: "inbox", path: "conflict-inbox" },
-  { label: "Inkling Chat", href: "/chat", icon: "chat", path: "inkling-chat" },
-  { label: "Policy Configuration", href: "/policies", icon: "rule", path: "policy-configuration" },
-  { label: "Graph Explorer", href: "/graph", icon: "account_tree", path: "graph-explorer" },
-  { label: "Artifact Graph", href: "/graph/artifacts", icon: "hub", path: "artifact-graph" },
-  { label: "Link Management", href: "/links", icon: "link", path: "link-management" },
-  { label: "Audit Trail", href: "/audit", icon: "history", path: "audit-trail" },
+export const primaryNav: NavItem[] = [
+  { label: "Overview", href: "/", icon: "space_dashboard", path: "dashboard" },
+  { label: "Conflicts", href: "/conflicts", icon: "inbox", path: "conflict-inbox" },
+  { label: "Evidence", href: "/graph", icon: "account_tree", path: "graph-explorer" },
+  { label: "Rules", href: "/policies", icon: "rule", path: "policy-configuration" },
+  { label: "Activity", href: "/activity", icon: "history", path: "activity-feed" },
+  { label: "Audit", href: "/audit", icon: "fact_check", path: "audit-trail" },
 ];
 
-export const operationsNav: NavItem[] = [
-  { label: "Dashboard", href: "/", icon: "dashboard", path: "dashboard" },
+/**
+ * Secondary surfaces stay reachable, but behind a collapsed "More" group so
+ * they never compete with the six decision surfaces. Nothing is removed.
+ */
+export const secondaryNav: NavItem[] = [
+  { label: "Conflict Alerts", href: "/alerts", icon: "notifications_active", path: "conflict-alerts" },
+  { label: "Inkling Chat", href: "/chat", icon: "chat", path: "inkling-chat" },
+  { label: "Link Management", href: "/links", icon: "link", path: "link-management" },
+  { label: "Artifact Graph", href: "/graph/artifacts", icon: "hub", path: "artifact-graph" },
+  { label: "Search", href: "/search", icon: "search", path: "search" },
   { label: "Ingestion", href: "/ingest", icon: "input", path: "ingestion" },
-  { label: "Activity Feed", href: "/activity", icon: "rss_feed", path: "activity-feed" },
-  { label: "Conflict Alerts", href: "/alerts", icon: "warning", path: "conflict-alerts" },
-  { label: "Search & Filters", href: "/search", icon: "search", path: "search" },
   { label: "Evaluation", href: "/evaluation", icon: "monitoring", path: "evaluation" },
   { label: "Workspaces", href: "/workspaces", icon: "groups", path: "workspaces" },
 ];
@@ -46,9 +49,9 @@ export const settingsNav: NavItem[] = [
   { label: "Slack Delivery", href: "/settings/slack", icon: "chat", path: "slack-configuration" },
 ];
 
-export const navGroups: Array<{ label?: string; items: NavItem[] }> = [
-  { label: "Intelligence & Rules", items: intelligenceNav },
-  { label: "Review & Operations", items: operationsNav },
+export const navGroups: Array<{ label?: string; items: NavItem[]; collapsible?: boolean }> = [
+  { label: "Workspace", items: primaryNav },
+  { label: "More", items: secondaryNav, collapsible: true },
 ];
 
 /** The link target for `item` while `slug` is the active workspace. */
@@ -57,9 +60,8 @@ export function navHref(item: NavItem, slug: string | null): string {
 }
 
 /**
- * Longest-prefix match so `/graph/artifacts` activates Artifact Graph rather
- * than Graph Explorer, and `/conflicts/<id>` activates the Conflict Inbox
- * rather than nothing.
+ * Longest-prefix match so `/graph/artifacts` activates Evidence rather than
+ * nothing, and `/conflicts/<id>` activates Conflicts rather than nothing.
  */
 export function activeHref(pathname: string, items: NavItem[]): string | null {
   let best: { href: string; len: number } | null = null;
