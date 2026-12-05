@@ -1,0 +1,52 @@
+
+> @unify/web@0.1.0 prebuild
+> npm run build --workspace @unify/contracts
+
+
+> @unify/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @unify/web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 1696ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.5s
+  Running TypeScript ...
+  Finished TypeScript in 9.6s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/28) ...
+  Generating static pages using 11 workers (7/28) 
+  Generating static pages using 11 workers (14/28) 
+  Generating static pages using 11 workers (21/28) 
+Error occurred prerendering page "/chat". Read more: https://nextjs.org/docs/messages/prerender-error
+Error occurred prerendering page "/settings/slack". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: @supabase/ssr: Your project's URL and API key are required to create a Supabase client!
+
+Check your Supabase project's API settings to find these values
+
+https://supabase.com/dashboard/project/_/settings/api
+    at <unknown> (https://supabase.com/dashboard/project/_/settings/api)
+    at <unknown> (src\components\layout\workspace-switcher.tsx:49:20)
+    at <unknown> (src\components\layout\workspace-switcher.tsx:116:1)
+  47 | export function useWorkspaces(): Workspaces {
+  48 |   const router = useRouter();
+> 49 |   const supabase = createClient();
+     |                    ^
+  50 |   const [memberships, setMemberships] = useState<Membership[]>([]);
+  51 |   const [activeId, setActiveId] = useState<string | null>(null);
+  52 |   const [loaded, setLoaded] = useState(false); {
+  digest: '2370198881'
+}
+Export encountered an error on /chat/page: /chat, exiting the build.
+⨯ Next.js build worker exited with code: 1 and signal: null
+npm error Lifecycle script `build` failed with error:
+npm error code 1
+npm error path <clone>\apps\web
+npm error workspace @unify/web@0.1.0
+npm error location <clone>\apps\web
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c next build

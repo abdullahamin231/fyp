@@ -9,7 +9,7 @@ application, for product managers, designers, developers and reviewers.
 
 The system can be brought up and re-run from a clean machine. Commands,
 configuration and migrations below are those of the evaluation build
-\texttt{abaf1d3} (5~December 2026); where a step could not be executed it is
+\texttt{3da387c} (5~December 2026); where a step could not be executed it is
 marked as such rather than described as done.
 
 \subsection{Prerequisites}
@@ -31,7 +31,8 @@ marked as such rather than described as done.
 \end{itemize}
 
 No global tooling is required beyond these. A CI workflow added on 13~October
-runs the typechecks, web lint and tests on pull requests.
+runs the typechecks, web lint, tests and, since 5~December, the web build on
+pull requests.
 
 \subsection{Install}
 
@@ -76,6 +77,9 @@ are secrets and must never be committed; the repository carries no
 Figma are stored in the database rather than in configuration, in plain text for
 now (\S\ref{sec:ch9-security}).
 
+\noindent The web production build does not need these settings; the running
+application does.
+
 \subsection{Database}
 
 The schema is \texttt{supabase/migrations/} and is the source of truth: apply
@@ -114,8 +118,8 @@ All commands run from the repository root.
 \texttt{npm run lint --workspace @unify/web} & Web app lint \\
 \texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
   analyser, migrations (136 tests) \\
-\texttt{npm test --workspace @unify/web} & Web suite (299 tests) \\
-\texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
+\texttt{npm test --workspace @unify/web} & Web suite (305 tests) \\
+\texttt{npm run analyse:evaluate --workspace @unify/worker -- --clones <dir> --fetch} & Analyser against
   the 15 pilot cases \\
 \bottomrule
 \end{longtable}
@@ -123,76 +127,54 @@ All commands run from the repository root.
 
 \subsection{Verified output}
 
-Every command below was run in full on Node v24.14.1 with npm 9.2.0, against a
-clean install, on the commit of 12~October (\texttt{d1b9472}). The table is the observed
-result of that date, not an expectation. On 30~November (commit
-\texttt{acb7268}) the contracts, worker and web suites passed (123, 120 and 209
-tests), as did all three typechecks, the web lint and the web build. On
-1~December (commit \texttt{7beb47e}) the same checks passed, with 243 web tests.
-On 5~December, on the evaluation build \texttt{abaf1d3} and an existing install,
-the contracts (123), worker (121) and web (254) suites, the three typechecks,
-the web lint and the web build passed. With the acceptance tests added the same
-day (\texttt{f33f588}), the worker suite is 135 and the web suite 292; after the ingestion fixes
-(\texttt{ee6f1aa}) they are 136 and 299. The end-to-end scenarios need a local
-Supabase in Docker (\texttt{apps/web/src/scenarios/README.md}).
+On 5~December the repository was cloned afresh from GitHub at the evaluation
+build \texttt{3da387c} and the commands were run on Windows~11 with Node v24.21.0
+and npm 11.19.0. The logs are in
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-fresh-clone/}.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
+\toprule
+\textbf{Command} & \textbf{Result} & \textbf{Observed} \\
+\midrule
+\endfirsthead
 \toprule
 \textbf{Command} & \textbf{Result} & \textbf{Observed} \\
 \midrule
 \endhead
-\texttt{npm install} & Pass & Installs cleanly; see the note below on
-  \texttt{@electric-sql/pglite} \\
+\texttt{npm install} & Pass & Contracts built by the post-install hook \\
 \texttt{npm run build:contracts} & Pass & Compiles \\
-\texttt{npm run test:contracts} & Pass & 115/115 \\
-\texttt{npm run typecheck --workspace @unify/contracts} & \textbf{Fail} &
-  6 errors, all in \texttt{test/rule-meta.test.ts} --- defect D-10 \\
-\texttt{npm run typecheck --workspace @unify/worker} & Pass & 0 errors \\
-\texttt{npm test --workspace @unify/worker} & Pass & 76/76 --- 46 packet,
-  loop and gate, 10 linking, 20 analyser \\
-\texttt{npm run typecheck --workspace @unify/web} & Pass & 0 errors \\
-\texttt{npm run build --workspace @unify/web} & Pass & Next.js 16.4 production
-  build completes \\
-\texttt{npm run lint --workspace @unify/web} & \textbf{Fail} & 1 error
-  (\texttt{react-hooks/set-state-in-effect}) and 1 warning \\
-\texttt{python3 -m pytest} in \texttt{unify\_poc/} & \textbf{Fail} & Cannot
-  collect --- defect D-01 \\
+\texttt{npm run test:contracts} & Pass & 123/123 \\
+Typechecks: contracts, worker, web & Pass & No errors \\
+\texttt{npm test --workspace @unify/worker} & Pass & 136/136 \\
+\texttt{npm test --workspace @unify/web} & Pass & 305/305 \\
+\texttt{npm run lint --workspace @unify/web} & Pass & No findings \\
+\texttt{npm run build --workspace @unify/web}, no configuration & Pass & 24
+  page routes and 11 route handlers \\
+Analyser evaluation, with \texttt{--fetch} & Pass & Files 29/29, changed spans
+  16/17, unchanged spans 30/30, tests 14/14; median 1.0\,s, maximum 10.8\,s \\
+End-to-end scenarios on an empty local Supabase with all migrations applied &
+  Pass & 16/16; vendors stood in for \\
+\texttt{npm audit}, with and without development tools & Pass & No known
+  advisories \\
 \bottomrule
 \end{longtable}
 
-\noindent The two test suites that gate the demonstration --- contracts
-(115/115) and the worker (76/76) --- both pass, and the two remaining failures
-are a test-file typecheck and a separate Python proof-of-concept, neither of
-which the worker or the web app depends on.
-
-\medskip\noindent\textbf{A dependency was missing from the reporting
-environment.} Before a fresh \texttt{npm install}, the worker typecheck failed
-with five \texttt{Cannot find module '@electric-sql/pglite'} errors, because
-\texttt{node\_modules} was stale relative to \texttt{package-lock.json} even
-though the package is correctly declared in
-\texttt{apps/worker/package.json}. A plain \texttt{npm install} resolved it.
-This is worth recording because it is indistinguishable, from the outside, from
-a code defect: an incomplete install looks exactly like a broken module.
-
 \subsection{What this procedure does not yet establish}
 
-Three gaps are recorded here rather than left for a reader to discover.
+\textbf{An earlier clone failed.} At \texttt{ae86d6d} the web build needed the
+public Supabase settings (D-21) and the dependency audit reported advisories.
+Both were corrected in the evaluation build.
 
-\textbf{D-10 is closed.} The six contracts typecheck errors recorded on
-12~October no longer occur: the typecheck passed on 30~November.
+\textbf{A non-author has not yet reproduced the setup.} The fresh clone above was
+run by AI-assisted tooling on a team member's machine, with its package cache and
+container images already present. It is not an independent reproduction. The test
+still to be passed is whether someone who does not know the repository can reach
+these results with only this section, the evaluation commit and their own
+database.
 
-\textbf{D-01 is still open.} \texttt{unify\_poc/}, the earlier Python
-proof-of-concept, cannot collect its own tests --- \texttt{ModuleNotFoundError:
-No module named 'unify'} --- so the package layout and the test
-\texttt{sys.path} disagree. Nothing in the TypeScript system depends on it,
-but it is a directory in the repository that fails its own test command.
-
-\textbf{A non-author has not yet reproduced the setup.} The instructions have
-been followed by team members who already know the repository. The test a
-reproduction procedure has to pass is whether someone who does not --- with
-only this section, the evaluation commit and their own database --- can reach
-the results in the table above. That run is scheduled before the FYP-1 final
-evaluation and is listed in Chapter~\ref{ch:devevidence} as a remaining deliverable.
+\textbf{No live vendor is involved.} The checks do not contact GitHub, Jira,
+Figma or a model server, apart from fetching the public repositories used by the
+analyser evaluation.
 
 \subsection{Running the system}
 

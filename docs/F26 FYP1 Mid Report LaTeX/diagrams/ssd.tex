@@ -1,0 +1,111 @@
+% System sequence diagrams for the six detailed use cases of Chapter 4.
+% The system is a black box; only actors, external systems and the messages
+% crossing the boundary are shown. Lifelines sit at x = 0, 6 and 12.
+\providecommand{\ssdlife}[3]{}
+\renewcommand{\ssdlife}[3]{% x, label, bottom
+  \node[draw, fill=gray!10, minimum width=3.0cm, minimum height=0.6cm, font=\footnotesize\bfseries, align=center] at (#1,0) {#2};
+  \draw[dashed, gray] (#1,-0.32) -- (#1,#3);}
+\providecommand{\ssdmsg}[4]{}
+\renewcommand{\ssdmsg}[4]{% from x, to x, y, label
+  \draw[-{Stealth[length=2mm]}] (#1,#3) -- node[above, font=\footnotesize, align=center, inner sep=1.5pt] {#4} (#2,#3);}
+\providecommand{\ssdret}[4]{}
+\renewcommand{\ssdret}[4]{%
+  \draw[-{Stealth[length=2mm]}, dashed] (#1,#3) -- node[above, font=\footnotesize, align=center, inner sep=1.5pt] {#4} (#2,#3);}
+\providecommand{\ssdframe}[5]{}
+\renewcommand{\ssdframe}[5]{% left x, right x, top y, bottom y, label
+  \draw[gray!70!black] (#1,#3) rectangle (#2,#4);
+  \node[anchor=north west, draw=gray!70!black, fill=white, font=\footnotesize\bfseries, inner sep=2pt] at (#1,#3) {#5};}
+\providecommand{\ssdsplit}[4]{}
+\renewcommand{\ssdsplit}[4]{% left x, right x, y, guard
+  \draw[gray!70!black, dashed] (#1,#3) -- (#2,#3);
+  \node[anchor=north west, font=\footnotesize, inner sep=2pt, fill=white] at ([xshift=1pt,yshift=-1pt]#1,#3) {#4};}
+\providecommand{\ssdfigure}[3]{}
+\renewcommand{\ssdfigure}[3]{% picture body, caption, label
+  \begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=0.88cm, y=1cm]#1\end{tikzpicture}
+  \caption{#2}\label{#3}
+  \end{figure}}
+
+\ssdfigure{
+  \ssdlife{0}{Code reviewer}{-8.7}\ssdlife{6}{:UNIFY}{-8.7}\ssdlife{12}{Local model}{-8.7}
+  \ssdmsg{0}{6}{-1.1}{selectPullRequest(pr, base, head)}
+  \ssdret{6}{0}{-2.0}{linked criteria and design constraints}
+  \ssdframe{4.4}{13.7}{-2.4}{-4.9}{loop [each criterion]}
+  \ssdmsg{6}{12}{-3.4}{verify(evidence packet)}
+  \ssdret{12}{6}{-4.4}{verdict with citations}
+  \ssdframe{-1.7}{9.8}{-5.2}{-6.9}{alt}
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (0.3,-5.75) {[source stale] SOURCE\_STALE shown};
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (0.3,-6.15) {[model unavailable] verification shown as unavailable};
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (0.3,-6.55) {[citations unresolved] INSUFFICIENT\_EVIDENCE};
+  \ssdret{6}{0}{-7.4}{evidence case per criterion}
+  \ssdmsg{0}{6}{-8.3}{openCitation(span)}
+}{System sequence diagram for UC-01, verifying a change. Pipeline built; run once on a real model.}{fig:ssd-uc01}
+
+\ssdfigure{
+  \ssdlife{0}{Code owner}{-6.5}\ssdlife{8}{:UNIFY}{-6.5}
+  \ssdmsg{8}{0}{-1.1}{notifyUncertainLink(link)}
+  \ssdmsg{0}{8}{-2.0}{openLink(link)}
+  \ssdret{8}{0}{-2.9}{both artefacts and link evidence}
+  \ssdframe{-3.0}{9.7}{-3.3}{-5.4}{alt}
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize] at (-2.0,-3.52) {[accept]};
+  \ssdmsg{0}{8}{-4.1}{confirmLink(reason)}
+  \ssdsplit{-3.0}{9.7}{-4.35}{[reject]}
+  \ssdmsg{0}{8}{-5.1}{rejectLink(reason)}
+  \ssdret{8}{0}{-6.1}{decision recorded with actor and reason}
+}{System sequence diagram for UC-02, confirming or rejecting a link. Manual confirmation built; confidence thresholds partly.}{fig:ssd-uc02}
+
+\ssdfigure{
+  \ssdlife{0}{Assigned user}{-8.1}\ssdlife{8}{:UNIFY}{-8.1}
+  \ssdmsg{8}{0}{-1.1}{notifyFinding(finding)}
+  \ssdmsg{0}{8}{-2.0}{openFinding(finding)}
+  \ssdret{8}{0}{-2.9}{finding and its evidence}
+  \ssdframe{-3.0}{9.7}{-3.3}{-7.0}{alt}
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize] at (-2.0,-3.52) {[act]};
+  \ssdmsg{0}{8}{-4.1}{acknowledge / resolve / reopen(reason)}
+  \ssdsplit{-3.0}{9.7}{-4.4}{[suppress]}
+  \ssdmsg{0}{8}{-5.35}{suppress(reason, expiry)}
+  \ssdsplit{-3.0}{9.7}{-5.65}{[dispute]}
+  \ssdmsg{0}{8}{-6.65}{dispute(correction)}
+  \ssdret{8}{0}{-7.7}{new state and audit entry}
+}{System sequence diagram for UC-03, resolving or disputing a finding. Built in part.}{fig:ssd-uc03}
+
+\ssdfigure{
+  \ssdlife{0}{Developer}{-7.6}\ssdlife{6}{:UNIFY}{-7.6}\ssdlife{12}{Product manager}{-7.6}
+  \ssdmsg{6}{0}{-1.1}{divergenceFinding(both sides)}
+  \ssdmsg{6}{12}{-1.1}{divergenceFinding(both sides)}
+  \ssdframe{-1.7}{13.7}{-1.5}{-4.2}{alt}
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize] at (-0.7,-1.72) {[code is wrong]};
+  \ssdmsg{0}{6}{-2.6}{codeChanged(commit)}
+  \ssdsplit{-1.7}{13.7}{-2.9}{[requirement is wrong]}
+  \ssdmsg{12}{6}{-3.9}{requirementChanged(ticket)}
+  \ssdframe{-1.7}{7.7}{-4.6}{-6.0}{opt [re-anchoring fails]}
+  \ssdmsg{6}{0}{-5.6}{anchorBroken(anchor)}
+  \ssdmsg{0}{6}{-7.1}{resolveFinding(reason) [UC-03]}
+}{System sequence diagram for UC-04, reviewing a requirement--code divergence. Designed; not built.}{fig:ssd-uc04}
+
+\ssdfigure{
+  \ssdlife{0}{Product manager}{-7.4}\ssdlife{6}{:UNIFY}{-7.4}\ssdlife{12}{Jira}{-7.4}
+  \ssdmsg{0}{6}{-1.1}{requestProposal(project)}
+  \ssdmsg{6}{12}{-2.0}{readWorkflowTransitions()}
+  \ssdret{12}{6}{-2.9}{transitions}
+  \ssdret{6}{0}{-3.8}{state map, grace period, preview}
+  \ssdframe{-1.7}{7.7}{-4.2}{-6.3}{alt}
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize] at (-0.7,-4.42) {[approve or edit]};
+  \ssdmsg{0}{6}{-5.0}{approve(configuration)}
+  \ssdsplit{-1.7}{7.7}{-5.25}{[reject]}
+  \ssdmsg{0}{6}{-6.0}{rejectProposal()}
+  \ssdret{6}{0}{-7.0}{new rule version, or current one kept}
+}{System sequence diagram for UC-05, approving a proposed workflow configuration. Server actions built; no screen calls them.}{fig:ssd-uc05}
+
+\ssdfigure{
+  \ssdlife{0}{Product manager}{-7.3}\ssdlife{6}{:UNIFY}{-7.3}\ssdlife{12}{GitHub}{-7.3}
+  \ssdmsg{0}{6}{-1.1}{connectRepository(repository)}
+  \ssdmsg{6}{12}{-2.0}{readRepository() [read-only]}
+  \ssdret{12}{6}{-2.9}{files and metadata}
+  \ssdret{6}{0}{-3.8}{eligibility score against threshold}
+  \ssdframe{-1.7}{7.7}{-4.2}{-6.0}{opt [below threshold]}
+  \ssdret{6}{0}{-4.85}{link quality warning}
+  \ssdmsg{0}{6}{-5.7}{acceptWarning()}
+  \ssdret{6}{0}{-6.8}{admitted; indexing started}
+}{System sequence diagram for UC-06, connecting a repository and viewing its eligibility score. Repository connection built; score and indexing designed.}{fig:ssd-uc06}

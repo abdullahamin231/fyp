@@ -93,15 +93,14 @@ Unit + integration (worker) & Packet assembly, bounded verifier loop, gate
   pass (5 December) \\
 Unit + integration (web) & Integration pipeline, rule evaluation and web
   library code &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 299 of 299 pass
+  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 305 of 305 pass
   (5 December) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
   \texttt{npm run analyse:\allowbreak{}evaluate} & Complete; 11 of 11 changed
   symbols found, 21 of 21 unchanged not flagged \\
-Unit (proof of concept) & Assertion-based component tests for the
-  proof-of-concept adapters &
-  \texttt{python3 -m pytest} & Present but failing to collect (D-01) \\
+Unit (proof of concept) & Component tests for the proof-of-concept adapters &
+  \texttt{python3 -m pytest} & Removed 5 December with the orphaned files (D-01) \\
 Data integrity & Scripted per-case checks over the dataset package &
   \texttt{docs/\allowbreak{}dataset/\allowbreak{}tools/\allowbreak{}check\_\allowbreak{}integrity.\allowbreak{}py} & Running (report committed) \\
 Annotation agreement & Blind double labelling, raw agreement, Cohen's kappa,
@@ -121,8 +120,8 @@ Performance & Latency and memory measurement & -- & Analyser time only
 \hline\end{longtable}
 
 A CI workflow added on 13 October runs the typechecks, the web lint and the
-tests on pull requests. The dataset scripts and the production build are not part
-of it (D-02).
+tests on pull requests; the web build was added on 5 December. The dataset
+scripts are not part of it (D-02).
 
 % ---------------------------------------------------------------------------
 \begin{landscape}
@@ -142,7 +141,7 @@ TC-01 & \texttt{npm run typecheck} over \texttt{apps/web} (re-run 5 Dec) & No
 TC-02 & \texttt{npm run lint} over \texttt{apps/web} (re-run 5 Dec) & No
   findings, exit code 0 & Exit code 0 & Command output \\
 TC-03 & \texttt{npm run build}; full production build (re-run 5 Dec) & Build
-  succeeds; every route emitted & Succeeded: 24 page routes (5 static, 19
+  succeeds; every route emitted & On a fresh clone with no settings: succeeded; 24 page routes (5 static, 19
   server-rendered) and 11 route handlers & Build log \\
 TC-04 & The conflict-detail route \texttt{conflicts/[id]} after the mock data
   was removed & Built as a server-rendered route that reads findings from the
@@ -162,13 +161,13 @@ TC-06 & \texttt{agreement.py} over both annotation sheets & Raw agreement,
 TC-07 & \texttt{python3 -m pytest tests/\allowbreak{}} in \texttt{unify\_poc} & Adapter
   mapping tests pass & Collection error: \texttt{ModuleNotFoundError: No module
   named 'unify'}; the module's own imports (\texttt{adapter},
-  \texttt{normalizer}) are absent from the tree & Command output; defect D-01 \\
+  \texttt{normalizer}) are absent from the tree & Command output; defect D-01, closed 5 Dec by removing the files \\
 TC-08 & Type-level check: assign a non-vocabulary string to a
   \texttt{Verdict} & Compile error & Compile error by construction
   (\texttt{VERDICTS} is a const tuple) & \texttt{src/\allowbreak{}lib/\allowbreak{}types.\allowbreak{}ts} \\
 TC-09 & \texttt{npm test} in \texttt{packages/\allowbreak{}contracts}; twelve
   suites over the shared contracts & All tests pass & 123 of 123 pass (5
-  December, commit \texttt{abaf1d3}) & Command output \\
+  December, commit \texttt{3da387c}) & Command output \\
 TC-10 & Key extraction: PR titles, branch names and commit messages with and
   without keys, including \texttt{feature/\allowbreak{}UNI-123-login},
   \texttt{[UNI-7]}, \texttt{uni-123}, \texttt{XUNI-1}, \texttt{UNI-0123},
@@ -292,8 +291,8 @@ report says so: cross-split duplicate detection (no split is frozen) and a
 checksum manifest of frozen cases (cases are not frozen). Reporting what the
 test does not cover is part of the result.
 
-\paragraph{Proof of concept.} The single remaining Python test module does not
-collect. This is a genuine failure, not a formatting issue: the file imports
+\paragraph{Proof of concept.} The single remaining Python test module did not
+collect until it was removed on 5 December. This is a genuine failure, not a formatting issue: the file imports
 from a package that has not been laid out in the tree, and the modules it
 depends on were removed from the repository. It is discussed as the edge case
 below and tracked as D-01.
@@ -628,10 +627,8 @@ package directory in the tree holds a single module whose own imports
 FIGMA\_\allowbreak{}RE}) reference files deleted by the \texttt{07a72c9} ``start fresh''
 commit. \emph{Interpretation.} This establishes only that the surviving files
 are not runnable; it says nothing about the quality of the code they contain,
-and it does not affect the front end. \emph{Corrective action.} D-01: either
-restore the two modules from history and make the test pass, or remove the
-orphan before the evaluation tag. Owner: Abdullah. This is a decision to be
-taken, not a fix that has been applied.
+and it does not affect the front end. \emph{Corrective action.} On 5 December the two orphaned files were removed
+(\texttt{3da387c}); they remain in the repository history.
 
 \paragraph{Executable demo cases: deterministic linking.}
 The linking demonstration (\texttt{npm run demo:\allowbreak{}linking} in
@@ -712,11 +709,10 @@ evidence.
 \hline\endhead
 D-01 & \texttt{unify\_poc} test module cannot be collected: package layout and
   two imported modules are missing from the tree. & High (credibility of the
-  repository walkthrough) & Abdullah & Restore the modules from git history and
-  make the suite pass, or delete the orphan before the evaluation tag. \\
+  repository walkthrough) & Abdullah & \textbf{Closed 5 Dec}: orphaned files removed (\texttt{3da387c}). \\
 D-02 & No CI: typecheck, lint, build and dataset checks run only when someone
   runs them. & Medium & Abdullah & \textbf{Partly closed 13 Oct:} a pull-request
-  workflow runs typechecks, lint and tests. Remaining: the build, the integrity
+  workflow runs typechecks, lint and tests. Build added 5 Dec. Remaining: the integrity
   script and required review. \\
 D-03 & Agreement measurement blocked: annotator A's sheet had no verdicts. &
   Medium (blocked a panel requirement) & Abdullah & \textbf{Closed 9 Oct:}
@@ -776,11 +772,13 @@ D-20 & Code merged on 3~December reads a column added by migration 00047, which
   had not been applied to the live project, so on code reading Rule~2 could not
   evaluate a merged change there. & High & All three & \textbf{Closed 5 Dec}:
   00046 and 00047 applied; a live Rule~2 run is still owed. \\
+D-21 & On a fresh clone the web production build failed while prerendering unless
+  the public Supabase settings were present. & Low & All three & \textbf{Closed 5 Dec} (\texttt{3da387c}); a CI job now builds with no settings. \\
 \hline\end{longtable}
 
-Thirteen of the twenty defects (D-03, D-07 and D-10 to D-20) are closed, D-02, D-04 and
-D-09 are partly closed, D-05 was not reproduced, and D-01, D-06 and D-08 remain
-open with owners.
+Fifteen of the twenty-one defects (D-01, D-03, D-07 and D-10 to D-21) are closed,
+D-02, D-04 and D-09 are partly closed, D-05 was not reproduced, and D-06 and D-08
+remain open.
 
 % ---------------------------------------------------------------------------
 \section{Current Validation Status}
@@ -795,13 +793,13 @@ open with owners.
   \textbf{Next validation action} \\
 \hline\endhead
 Functional correctness & Typechecks, web lint and web build pass; contracts 123,
-  worker 136 and web 299, 558 passing with no failures (5 December 2026, commit
-  \texttt{ee6f1aa}); the analyser matches the pilot cases (TC-17); the linker ran
+  worker 136 and web 305, 564 passing with no failures (5 December 2026, evaluation build
+  \texttt{3da387c}); 16 end-to-end scenarios pass on a local database; the analyser matches the pilot cases (TC-17); the linker ran
   live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;
     Rule 3 is a record with no evaluator; the 30 November and 1 December changes
-    have not been verified against the live project.
+    have no recorded verification against the live project.
   & Component tests (D-04); real pull requests (D-09); scenario matrix
     T1--T11 against live sources \\
 Performance / resource use & Analyser: median 0.3\,s, max 4\,s per pilot

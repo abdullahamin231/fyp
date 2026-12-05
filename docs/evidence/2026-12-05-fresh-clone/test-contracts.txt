@@ -1,0 +1,17 @@
+
+> test:contracts
+> npm run test --workspace @unify/contracts
+
+
+> @unify/contracts@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <clone>/packages/contracts
+
+
+ Test Files  12 passed (12)
+      Tests  123 passed (123)
+   Start at  23:42:51
+   Duration  1.14s (import 52%, transform 43%, tests 3%, worker 2%)
+

@@ -259,6 +259,17 @@ Requirements & #8 \\
   {FR-25, FR-27.}
 
 % ---------------------------------------------------------------------------
+\section{System Sequence Diagrams}
+\label{sec:ssd}
+
+One system sequence diagram is given for each detailed use case. UNIFY is shown
+as a single system, with the messages that cross its boundary. The diagrams show
+the use cases as specified; each caption states how much of the flow is built.
+
+\input{diagrams/ssd}
+\clearpage
+
+% ---------------------------------------------------------------------------
 \section{Functional Requirements}
 \label{sec:fr}
 
@@ -798,7 +809,7 @@ verification units; for FR-09, ``every finding'' means every verification
 finding, since rule findings run no passes; and FR-14 is accepted on controlled
 tests, without Slack or a demonstrated live receipt. FR-02 and NFR-01
 rest on end-to-end scenarios against a local database with the vendors stood in
-for (\texttt{ee6f1aa}). The remaining nine are
+for (\texttt{ee6f1aa}), repeated on the evaluation build \texttt{3da387c}. The remaining nine are
 \emph{designed}, and their
 module paths are plans. The phase column gives the denominator of any completion
 figure: 35 rows are FYP-1 scope and eight (FR-22, FR-23, FR-24, FR-26, FR-27,

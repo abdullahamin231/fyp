@@ -4,7 +4,7 @@
 
 This chapter covers the second and last iteration of FYP-1, from the completion
 run of 19~October to the evaluation build of 5~December 2026
-(\texttt{abaf1d3}). It turns the foundations of Iteration~1 into a pipeline that
+(\texttt{3da387c}). It turns the foundations of Iteration~1 into a pipeline that
 ingests from the three bound providers, evaluates rules, routes findings to
 people, and has been run once against the real local model.
 
@@ -243,12 +243,11 @@ and the GitHub, Jira and Figma APIs.
 
 \section{Testing and Demonstration Evidence}
 
-At the evaluation build 498 tests pass (contracts 123, web 254, worker 121), as
-do the web production build, the typechecks and the web lint. Acceptance tests
-added afterwards on 5~December, with no change to product code (\texttt{f33f588}),
-and the fixes above (\texttt{ee6f1aa}) bring the total to 558 (contracts 123,
-web 299, worker 136). Sixteen end-to-end scenario tests, run separately against
-a local database, also pass. Most use a stub model or an in-memory database.
+At the evaluation build \texttt{3da387c} 564 tests pass (contracts 123, web 305,
+worker 136), as do the typechecks, the web lint and, with its public settings
+supplied, the web production build (Chapter~\ref{ch:manual}). Sixteen end-to-end
+scenario tests, run separately against a local database, also pass. Most tests
+use a stub model or an in-memory database.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
 \caption{Recorded runs against real services.}\label{tab:iter2-runs}\\
