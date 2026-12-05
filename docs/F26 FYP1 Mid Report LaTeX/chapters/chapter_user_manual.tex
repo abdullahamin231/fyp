@@ -1,0 +1,301 @@
+\chapter{User Manual}
+\label{ch:manual}
+
+This chapter has two parts: installation, for whoever runs UNIFY, and use of the
+application, for product managers, designers, developers and reviewers.
+
+\section{Installation and Setup}
+\label{sec:ch6-repro}
+
+The system can be brought up and re-run from a clean machine. Commands,
+configuration and migrations below are those of the evaluation build
+\texttt{abaf1d3} (5~December 2026); where a step could not be executed it is
+marked as such rather than described as done.
+
+\subsection{Prerequisites}
+
+\begin{itemize}
+\item \textbf{Node.js 24 with npm}, the version the CI workflow and setup script
+  use. The repository is a single
+  npm workspace root: \texttt{packages/contracts}, \texttt{apps/worker} and
+  \texttt{apps/web} are the three workspaces listed in the root
+  \texttt{package.json}.
+\item \textbf{Git}, to check out the evaluation commit.
+\item \textbf{PostgreSQL 15 or later}, or a hosted Supabase project. The
+  committed database layer is plain SQL and does not depend on a Supabase-only
+  feature for the linking, analyser or verifier paths; a local PostgreSQL
+  instance is sufficient for the worker and contracts suites.
+\item \textbf{Python 3.10 or later}, needed only by the dataset scripts. The
+  application and worker, including the analyser's Python parser, are
+  TypeScript.
+\end{itemize}
+
+No global tooling is required beyond these. A CI workflow added on 13~October
+runs the typechecks, web lint and tests on pull requests.
+
+\subsection{Install}
+
+\begin{verbatim}
+git clone https://github.com/abdullahamin231/fyp.git
+cd fyp
+npm install
+\end{verbatim}
+
+\texttt{npm install} at the root installs all three workspaces and then runs
+the root \texttt{postinstall} hook, which builds \texttt{@unify/contracts}.
+That build must succeed before the worker or web app can be compiled, because
+both import the generated contract types; the \texttt{prebuild} and
+\texttt{pretest} hooks in each workspace rebuild it automatically, so a
+contract change never needs a manual rebuild step.
+
+\subsection{Configuration}
+
+The worker and the web app read their configuration from \texttt{.env} files in
+\texttt{apps/worker} and \texttt{apps/web}. The main variable names, and what
+each one is for:
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
+\toprule
+\textbf{Variable} & \textbf{Used by / purpose} \\
+\midrule
+\endhead
+\texttt{SUPABASE\_URL} & Worker: REST endpoint of the evidence store \\
+\texttt{SUPABASE\_SERVICE\_ROLE\_KEY} & Worker: the only key permitted to
+  write to the graph, per NFR-09 \\
+\texttt{SUPABASE\_SECRET\_KEY} & Web app and poll loop: server-side key \\
+\texttt{NEXT\_PUBLIC\_SUPABASE\_URL} & Web app: browser-side client endpoint \\
+\texttt{NEXT\_PUBLIC\_SUPABASE\_ANON\_KEY} & Web app: browser-side key; RLS,
+  not the key itself, is the boundary \\
+\bottomrule
+\end{longtable}
+
+\noindent The \texttt{NEXT\_PUBLIC\_}-prefixed variables are compiled into the
+browser bundle by Next.js and are therefore not secrets. The two worker keys
+are secrets and must never be committed; the repository carries no
+\texttt{.env} file, and the integration credentials for GitHub, Jira and
+Figma are stored in the database rather than in configuration, in plain text for
+now (\S\ref{sec:ch9-security}).
+
+\subsection{Database}
+
+The schema is \texttt{supabase/migrations/} and is the source of truth: apply
+the files in numeric order, \texttt{00001} through \texttt{00047}, to an empty
+database; a worker test applies the whole chain.
+
+\begin{verbatim}
+psql "$DATABASE_URL" -f supabase/migrations/00001_enums.sql
+psql "$DATABASE_URL" -f supabase/migrations/00002_tenancy.sql
+# ... through 00047_workflow_state_map.sql
+\end{verbatim}
+
+\noindent The ordering matters in three places: \texttt{00003} needs the enum
+types from \texttt{00001}; \texttt{00010} adds the partial unique index the
+linker's duplicate safety depends on; and \texttt{00015} and \texttt{00016}
+create the \texttt{link\_pull\_request\_event} and \texttt{publish\_analysis}
+functions used by the linker and the analyser respectively. Running the
+linking tests against a database missing \texttt{00010} fails on the
+\texttt{ON CONFLICT} predicate rather than silently duplicating rows, which is
+the behaviour the test suite was written to catch.
+
+\subsection{Checks and demonstration}
+
+All commands run from the repository root.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}}
+\toprule
+\textbf{Command} & \textbf{What it establishes} \\
+\midrule
+\endhead
+\texttt{npm run build:contracts} & Contract package compiles \\
+\texttt{npm run test:contracts} & Contracts suite (123 tests) \\
+\texttt{npm run typecheck --workspace @unify/worker} & Worker types, including
+  tests \\
+\texttt{npm run typecheck --workspace @unify/web} & Web app types \\
+\texttt{npm run lint --workspace @unify/web} & Web app lint \\
+\texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
+  analyser, migrations (121 tests) \\
+\texttt{npm test --workspace @unify/web} & Web suite (254 tests) \\
+\texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
+  the 15 pilot cases \\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Verified output}
+
+Every command below was run in full on Node v24.14.1 with npm 9.2.0, against a
+clean install, on the commit of 12~October (\texttt{d1b9472}). The table is the observed
+result of that date, not an expectation. On 30~November (commit
+\texttt{acb7268}) the contracts, worker and web suites passed (123, 120 and 209
+tests), as did all three typechecks, the web lint and the web build. On
+1~December (commit \texttt{7beb47e}) the same checks passed, with 243 web tests.
+On 5~December, on the evaluation build \texttt{abaf1d3} and an existing install,
+the contracts (123), worker (121) and web (254) suites, the three typechecks,
+the web lint and the web build passed.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
+\toprule
+\textbf{Command} & \textbf{Result} & \textbf{Observed} \\
+\midrule
+\endhead
+\texttt{npm install} & Pass & Installs cleanly; see the note below on
+  \texttt{@electric-sql/pglite} \\
+\texttt{npm run build:contracts} & Pass & Compiles \\
+\texttt{npm run test:contracts} & Pass & 115/115 \\
+\texttt{npm run typecheck --workspace @unify/contracts} & \textbf{Fail} &
+  6 errors, all in \texttt{test/rule-meta.test.ts} --- defect D-10 \\
+\texttt{npm run typecheck --workspace @unify/worker} & Pass & 0 errors \\
+\texttt{npm test --workspace @unify/worker} & Pass & 76/76 --- 46 packet,
+  loop and gate, 10 linking, 20 analyser \\
+\texttt{npm run typecheck --workspace @unify/web} & Pass & 0 errors \\
+\texttt{npm run build --workspace @unify/web} & Pass & Next.js 16.4 production
+  build completes \\
+\texttt{npm run lint --workspace @unify/web} & \textbf{Fail} & 1 error
+  (\texttt{react-hooks/set-state-in-effect}) and 1 warning \\
+\texttt{python3 -m pytest} in \texttt{unify\_poc/} & \textbf{Fail} & Cannot
+  collect --- defect D-01 \\
+\bottomrule
+\end{longtable}
+
+\noindent The two test suites that gate the demonstration --- contracts
+(115/115) and the worker (76/76) --- both pass, and the two remaining failures
+are a test-file typecheck and a separate Python proof-of-concept, neither of
+which the worker or the web app depends on.
+
+\medskip\noindent\textbf{A dependency was missing from the reporting
+environment.} Before a fresh \texttt{npm install}, the worker typecheck failed
+with five \texttt{Cannot find module '@electric-sql/pglite'} errors, because
+\texttt{node\_modules} was stale relative to \texttt{package-lock.json} even
+though the package is correctly declared in
+\texttt{apps/worker/package.json}. A plain \texttt{npm install} resolved it.
+This is worth recording because it is indistinguishable, from the outside, from
+a code defect: an incomplete install looks exactly like a broken module.
+
+\subsection{What this procedure does not yet establish}
+
+Three gaps are recorded here rather than left for a reader to discover.
+
+\textbf{D-10 is closed.} The six contracts typecheck errors recorded on
+12~October no longer occur: the typecheck passed on 30~November.
+
+\textbf{D-01 is still open.} \texttt{unify\_poc/}, the earlier Python
+proof-of-concept, cannot collect its own tests --- \texttt{ModuleNotFoundError:
+No module named 'unify'} --- so the package layout and the test
+\texttt{sys.path} disagree. Nothing in the TypeScript system depends on it,
+but it is a directory in the repository that fails its own test command.
+
+\textbf{A non-author has not yet reproduced the setup.} The instructions have
+been followed by team members who already know the repository. The test a
+reproduction procedure has to pass is whether someone who does not --- with
+only this section, the evaluation commit and their own database --- can reach
+the results in the table above. That run is scheduled before the FYP-1 final
+evaluation and is listed in Chapter~\ref{ch:devevidence} as a remaining deliverable.
+
+\subsection{Running the system}
+
+\begin{enumerate}
+  \item Set the web application's variables in \texttt{apps/web/.env.local},
+    including the Supabase values, \texttt{OAUTH\_STATE\_SECRET} and, for each
+    provider used, its OAuth client values.
+  \item Start the web application: \texttt{npm run dev --workspace @unify/web}.
+  \item Start the poll loop from \texttt{apps/web}: \texttt{npm run poll}. It
+    polls Figma, reconciles GitHub and Jira, and re-checks rules with a grace
+    period. While it is stopped, delayed findings are not raised.
+  \item For verification, copy \texttt{apps/worker/.env.example} to
+    \texttt{.env}, serve the model with Ollama and start the worker:
+    \texttt{npm run dev --workspace @unify/worker}. Without a model server the
+    worker records \texttt{INSUFFICIENT\_EVIDENCE} with the reason.
+\end{enumerate}
+
+\section{Using the Application}
+
+\subsection{Account and workspace}
+
+Create an account on \emph{Sign up} and sign in. Under \emph{Workspaces}, create
+a workspace by giving it a display name and a slug (lower-case letters, numbers
+and hyphens). Invite teammates by email address; no email is sent, and the
+invitation appears in the invitee's application.
+
+\subsection{Connecting the tools}
+
+\begin{enumerate}
+  \item An administrator registers the workspace's GitHub, Jira and Figma
+    applications under \emph{Provider Apps} (client identifier, client secret and
+    webhook secret). Secrets are currently stored in plain text, so use test
+    accounts only.
+  \item Connect each provider from the workspace's integrations page and approve
+    the read-only access requested.
+  \item For GitHub and Jira, configure the webhook in the provider with the
+    workspace's webhook address and secret
+    (\texttt{docs/INTEGRATIONS.md}).
+  \item For Figma, enter a file key under \emph{Watch file}. The first poll
+    records a baseline without importing the file's history.
+  \item Under workspace settings, register the repositories to be analysed and,
+    optionally, their test command.
+\end{enumerate}
+
+\subsection{Preparing work so that it can be checked}
+
+Name the Jira issue key in the pull request's title, branch or a commit message;
+that is how the two are linked. Write the issue's acceptance criteria in the
+configured criteria field or in an acceptance-criteria section of the
+description. Link the relevant Figma frame from the issue. Publish a named
+Figma version when a design change matters.
+
+\subsection{Daily use}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
+\caption{Main screens and what to do on them.}\label{tab:manual-screens}\\
+\toprule
+Screen & Use\\
+\midrule
+\endfirsthead
+\toprule
+Screen & Use\\
+\midrule
+\endhead
+Overview & Current state of the workspace and entry to open findings.\\
+Conflicts & List and filter findings. Open one to read the evidence case, timeline, artefact previews and technical provenance.\\
+Conflict detail & Acknowledge, resolve, dispute or suppress the finding, giving a reason where asked. \emph{Watch} an artefact to be notified about it.\\
+Evidence & Explore the graph of tickets, criteria, designs, pull requests and tests.\\
+Link Management & Create a link manually, inspect a link's provenance, and confirm or reject it.\\
+Rules & Read each rule's trigger and guards; changing the grace period, severity or template saves a new rule version.\\
+Activity and Audit & Review what happened; filter the append-only audit log and export it as CSV or JSONL.\\
+Settings & Manage members and roles, assign unresolved provider accounts to members, and set routing roles.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Reading a verdict}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}}
+\toprule
+Verdict & Meaning\\
+\midrule
+\endhead
+\texttt{SUPPORTED} & Cited evidence supports the criterion.\\
+\texttt{CONTRADICTED} & Cited evidence conflicts with the criterion.\\
+\texttt{PARTIAL} & Part of the criterion is supported.\\
+\texttt{INSUFFICIENT\_EVIDENCE} & The system abstains; read the reason code.\\
+\bottomrule
+\end{longtable}
+
+\noindent Freshness and \emph{review required} are shown separately. No verdict
+changes anything in GitHub, Jira or Figma.
+
+\subsection{Troubleshooting}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}}
+\toprule
+Symptom & Check\\
+\midrule
+\endhead
+A pull request is not linked & The issue key appears in the title, branch or commits, and the ticket has been ingested.\\
+A source is shown as stale & The recorded reason; reconnect the provider if access was revoked. The next successful pass clears it.\\
+A delayed finding never appears & The poll loop is running.\\
+A finding notified nobody & The provider account is assigned to a member and a role edge or watch exists.\\
+Verdicts always abstain & The worker is running and Ollama is serving the pinned model.\\
+\bottomrule
+\end{longtable}
+
+\noindent These steps describe the application's screens and have not yet been
+followed from this chapter by someone outside the team.

@@ -21,6 +21,35 @@ confirmation and configuration loops (FR-28, FR-29). These are marked as new in
 the tables.
 
 % ---------------------------------------------------------------------------
+\section{List of Features}
+\label{sec:features}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
+\caption{Features, the requirements behind them and their state on 5 December 2026.}\label{tab:features}\\
+\toprule
+Feature & State & Requirements\\
+\midrule
+\endfirsthead
+\toprule
+Feature & State & Requirements\\
+\midrule
+\endhead
+Ingestion from GitHub, Jira and Figma & Built; live runs manual & FR-01 to FR-03, FR-07\\
+Source reliability and staleness & Built; end-to-end scenarios outstanding & FR-15, FR-16\\
+Linking with provenance and confirmation thresholds & Explicit and manual linking built; thresholds partly & FR-04, FR-05, FR-28\\
+Code, test and comment analysis & Built for changed symbols; repository indexing not built & FR-06, FR-25\\
+Comment contradiction and documentation score & Designed & FR-26, FR-27\\
+Criterion verification with a provenance gate & Built; tested with a stub model & FR-08 to FR-11\\
+Deterministic rules & Rules~1 and~2 evaluate; Rule~3 does not & FR-12, FR-13\\
+Routing and notification & In-application only & FR-14\\
+Reviewer evidence case, resolution and disputes & Built in part & FR-17, FR-18, FR-20\\
+Configuration and its proposal from history & Versioned edits built in part; proposal built without a screen & FR-19, FR-29\\
+Audit and benchmark export & Audit export built; benchmark export not built & FR-21\\
+Requirement-to-code traceability & Requirement entities only & FR-22 to FR-24\\
+\bottomrule
+\end{longtable}
+
+% ---------------------------------------------------------------------------
 \section{User Interactions / Use Cases}
 \label{sec:user-interactions}
 
@@ -252,7 +281,7 @@ is ``link artifacts across tools and record resolver provenance'' --- anyone
 cross-referencing the two documents by identifier would reach the wrong
 requirement; the mapping above is the reference.
 
-\paragraph{Implementation status of the new requirements (11 October).}
+\paragraph{Implementation status of the new requirements (5 December).}
 FR-25 is built in part: the change analyser (Chapter~6,
 Section~\ref{sec:impl-linking-analyser}) produces a symbol card with every
 listed field for each function or class a change touches, checked on the 15
@@ -266,12 +295,13 @@ nodes exist, since the Jira ingestion function upserts a Requirement node for an
 \texttt{nfr}-labelled issue, with retirement and revival. The commit-pinned
 \texttt{SATISFIES} anchor, the re-anchoring pass and policy P4 do not exist;
 \texttt{SATISFIES} appears only in graph queries and interface presentation, and
-nothing creates it. FR-26 (comment--code contradictions), FR-27 (documentation
-score) and FR-29 (proposed state map) are designed but not implemented; their
-acceptance checks in Table~\ref{tab:acceptance} are planned for FYP-II.
+nothing creates it. FR-26 (comment--code contradictions) and FR-27 (documentation
+score) are designed but not implemented; their
+acceptance checks in Table~\ref{tab:acceptance} are planned for FYP-II. FR-29
+(proposed state map) was implemented on 3~December (\texttt{a650f01}): its
+check passes against an in-memory database, and no screen calls it yet.
 
-\paragraph{Implementation status of FR-12, FR-14 and FR-21 (17 November; FR-12
-updated 1 December).}
+\paragraph{Implementation status of FR-12, FR-14 and FR-21 (5 December).}
 FR-12 is split by rule. Rules~1 (design-version drift) and~2 (workflow-state
 inconsistency) have evaluators. Rule~3 is defined in the contracts package,
 seeded in the rules migration and designed, but has no evaluator. Rule~2 fired
@@ -293,12 +323,13 @@ of colour, font or a deeper layer goes unnoticed, a rename counts as a change,
 and a link to a whole file is not judged. Amending the record needs a new rule
 version. Second, the recorded version is the one the graph holds when the merge
 is delivered, and nothing is recorded for a design or ticket linked afterwards.
-Third, Rule~2 has no workspace state map, so a merged change is inconsistent
-with any ticket outside the done category. It does honour the record's
+Third, Rule~2 uses a workspace state map only since 3~December, and only once
+one is approved; until then a merged change is inconsistent with any ticket
+outside the done category. It does honour the record's
 freshness guard: a due finding is held back while the ticket's Jira project is
 stale or has no checkpoint, and raised on the first sweep after it is current.
 
-FR-14 is implemented in part (updated 27 November). Bounded notify-set
+FR-14 is implemented in part. Bounded notify-set
 resolution exists: a one-to-two hop walk from the changed node over the
 \texttt{OWNS}, \texttt{ASSIGNED\_TO} and \texttt{WATCHES} edge types, followed by
 per-user filtering by role and channel, with an unroutable outcome recorded
@@ -675,8 +706,9 @@ NFR-03 & Incremental evaluation and a full rescan produce the same findings &
   exists \\
 NFR-04 & With the model server stopped, ingestion and Rules 1--3 continue and
   affected criteria are marked verification-unavailable & Worker suite with
-  the model client forced to fail & No criterion silently skipped & Behaviour
-  covered by the loop tests; no end-to-end run with the server stopped \\
+  the model client forced to fail & No criterion silently skipped & Demonstrated
+  on 1~December with no model server (Rules~1 and~2; Rule~3 has no
+  evaluator) \\
 NFR-05 & A participant in the PM role completes the acceptance task unaided &
   Moderated task-based session, one participant per role & Task completed
   without developer help & Not yet run; the interface has been checked against
@@ -686,7 +718,8 @@ NFR-06 & Prompts and interventions per 100 ingested events are reported
   batch & Reported per role, no target & Not yet instrumented \\
 NFR-07 & p95 analysis time for one pull request & Timed over the pilot cases
   on the declared hardware & $<$ 60\,s & Partly measured: analyser median
-  0.3\,s, max 4\,s; model inference time not measured \\
+  0.3\,s, max 4\,s (11~October), 2.0\,s and 21\,s on a second machine
+  (5~December); model inference time not measured \\
 NFR-08 & The whole system, including the local model server, comes up on one
   host under Docker Compose & Cold start on a clean host, then the smoke suite
   & Single host, one Compose file & Deployment view designed; not yet run as a
@@ -694,8 +727,8 @@ NFR-08 & The whole system, including the local model server, comes up on one
 NFR-09 & Each integration requests only read scopes; tokens are encrypted at
   rest and readable only by the API service & Scope inspection per provider,
   plus a role check against the database & Read-only, least privilege &
-  Not met: tokens are stored in plain text for now (encryption planned for early
-  December 2026) and the default GitHub scope also grants write access. The
+  Not met: tokens are stored in plain text for now (encryption not yet
+  reinstated) and the default GitHub scope also grants write access. The
   linker's service-role boundary is tested (TC-15) \\
 NFR-10 & Output that does not parse against the schema cannot influence
   anything, and instructions inside artifacts are never executed & Injected
@@ -712,7 +745,7 @@ NFR-12 & Every \texttt{SUPPORTED} or \texttt{CONTRADICTED} finding carries
   resolvable provenance & Gate check on each decisive verdict, over the gold
   set & 100\% provenance; unsupported confident assertions $\leq$ 2\% &
   Provenance enforced by the gate; the 2\% rate is not yet measured, as no
-  real model has been evaluated \\
+  real model has been scored \\
 NFR-13 & Ambiguous cases are abstained rather than decided, and correctly &
   Labelled ambiguous subset of the evaluation set & $\geq$ 80\% correct
   abstention & Abstention path tested; accuracy not yet measured against the
@@ -720,13 +753,14 @@ NFR-13 & Ambiguous cases are abstained rather than decided, and correctly &
 NFR-14 & Re-running the same packet with the same pinned model and settings
   yields the same verdict class & Three repeated runs per packet at
   temperature 0 & Identical verdict class; $\geq$ 95\% agreement (hard gate 2)
-  & Determinism tests exist for the gate; not yet run against a real model \\
+  & Determinism tests exist for the gate; one real-model run, repeat agreement
+  not measured \\
 \hline
 \end{longtable}
 
 \noindent Four of these --- NFR-05, NFR-06, NFR-08 and NFR-11 --- need
 something the committed system does not yet have: a user session, counters, a
-cold start and an egress capture. They are listed in Chapter~9 as remaining
+cold start and an egress capture. They are listed in Chapter~\ref{ch:devevidence} as remaining
 validation rather than treated as satisfied by the design. For NFR-11, model
 egress rests on the configured local model client alone until the capture is
 taken, and storage locality is not met by the FYP-1 build.
@@ -750,18 +784,19 @@ table cannot drift from the file it comes from. The generator's run also reports
 which cells are still gaps.
 
 Three cautions apply to every row. First, the statuses were restated on
-30~November 2026 and supersede the dated status paragraphs earlier in this
+30~November 2026, with FR-29 restated on 5~December, and supersede the dated status paragraphs earlier in this
 chapter. A status of \emph{partially implemented} means code for the requirement
 exists in the repository, but its acceptance check below does not yet pass in
-full, or is not shown to. Thirty-one rows carry it (FR-01 to FR-07, FR-09,
-FR-11 to FR-22, FR-25, FR-28, NFR-01, NFR-02, NFR-04 and NFR-09 to NFR-14).
-Two rows are marked \emph{implemented}, FR-08 and FR-10, on tests that use a
-stub model. The remaining ten are \emph{designed}, and their
+full, or is not shown to. Thirty rows carry it (FR-01 to FR-07, FR-09,
+FR-11 to FR-22, FR-25, FR-28, NFR-01, NFR-02 and NFR-09 to NFR-14).
+Four rows are marked \emph{implemented}: FR-08 and FR-10 on tests that use a
+stub model, FR-29 on tests that use an in-memory database, and NFR-04 on the
+degraded-mode run of 1~December. The remaining nine are \emph{designed}, and their
 module paths are plans. The phase column gives the denominator of any completion
-figure: 34 rows are FYP-1 scope and nine (FR-22, FR-23, FR-24, FR-26, FR-27,
-FR-29, NFR-07, NFR-12 and NFR-13) are FYP-2 scope. The three non-functional rows
+figure: 35 rows are FYP-1 scope and eight (FR-22, FR-23, FR-24, FR-26, FR-27,
+NFR-07, NFR-12 and NFR-13) are FYP-2 scope. The three non-functional rows
 are FYP-2 because each is accepted on a numeric target finalised with evidence,
-which Chapter~10 places in Iteration~4: NFR-07 is marked provisional above, and
+which Chapter~\ref{ch:fyp2plan} places in Iteration~4: NFR-07 is marked provisional above, and
 the 2\% and 80\% figures of NFR-12 and NFR-13 are among the proposal's
 provisional targets. Phase does not change status: the provenance gate behind
 NFR-12 and the abstention path behind NFR-13 are implemented and tested with a
@@ -774,6 +809,13 @@ discrepancies between this matrix, the proposal and chapter~4, recorded in
 \texttt{docs/traceability/README.md}, four are now decided; the demo-step tokens
 await that script and non-functional ownership awaits the chapter owner's
 confirmation.
+
+\paragraph{Completion against the handbook gate.} The FYP Handbook 2026 asks
+for at least 60\% of committed work to be meaningfully implemented by the end of
+FYP-1 unless scope is formally revised (pp.~10, 28 and~39). Of the 35 FYP-1
+rows, 31 have code: 4 pass their acceptance check in full and 27 in part. Four
+are designed only. A partial row is not counted here as complete, and the phase
+boundary still awaits supervisor confirmation.
 
 \begin{landscape}
 \input{../traceability/chapter4_table}

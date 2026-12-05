@@ -30,31 +30,33 @@ association is a provenance-carrying edge, and a verification design in which
 the model is bounded on both sides --- retrieval decides what it may see, and a
 deterministic gate decides whether what it produced may be shown.
 
-As of 1~December 2026 the committed system ingests from GitHub, Jira and Figma,
-builds the evidence graph, analyses code changes, assembles context packets, runs
-the bounded verifier and its gate, evaluates Rules~1 and~2, routes findings with
+Two iterations were completed in FYP-1. As of 5~December 2026 the committed
+system ingests from GitHub, Jira and Figma, builds the evidence graph, analyses
+code changes, assembles context packets, runs the bounded verifier and its gate,
+evaluates Rules~1 and~2, proposes a workflow state map, routes findings with
 in-application delivery, and presents them on a reviewer surface bound to the
 database. Not built are the Rule~3 evaluator, Slack delivery, the commit-pinned
-\texttt{SATISFIES} anchor and policy P4, and the single-host deployment. The
-Rule~1 evaluator and the scheduled rule re-check are not yet verified live. Of
-the 34
-requirements in FYP-1 scope, the traceability matrix marks 2 implemented, 28
+\texttt{SATISFIES} anchor and policy P4, and the single-host deployment. Rule~1,
+the scheduled re-check and the state map are not verified live. Of the 35
+requirements in FYP-1 scope, the traceability matrix marks 4 implemented, 27
 partially implemented and 4 designed (Chapter~4).
 
 \section{Testing and Validation Status}
 
-On 1~December the contracts suite (123 tests), the worker suite (120) and the
-web suite (243) passed, as did the typechecks, the web lint and the web
-production build. A workflow runs typechecks, lint and tests on pull requests.
-These tests use a stub model, and the web tests an in-memory database stand-in;
-the three providers have also been exercised live by hand (Chapter~8).
-The fifteen-case dataset pilot passes its 138 integrity checks; blind double
+On 5~December the contracts suite (123 tests), the worker suite (121) and the
+web suite (254), 498 in total, passed, as did the typechecks, the web lint and
+the web production build. A workflow runs typechecks, lint and tests on pull
+requests. Most tests use a stub model or an in-memory database stand-in; the
+three providers have been exercised live by hand, the real model once on a
+smoke fixture, and degraded mode once (Chapter~\ref{ch:testing}). The
+fifteen-case dataset pilot passes 127 of its 138 integrity checks, the other
+11 failing because the referenced test logs are not in the repository; blind double
 annotation and adjudication are complete, with $\kappa = 0.90$ against a gate of
 0.70. The external review is inconclusive ($\alpha = 0.64$ against 0.70) and the
 supervisor audit is pending. The claims that carry the project --- convergence
-under duplicate and out-of-order delivery, grounded verdicts from a real model,
-abstention quality and local inference cost --- are not yet established by
-measurement.
+under duplicate and out-of-order delivery against live sources, grounded verdicts
+on real criteria, abstention quality and local inference cost --- are not yet
+established by measurement.
 
 \section{Risks Carried Forward}
 
@@ -68,16 +70,15 @@ Chapter~2 is documented rather than demonstrated under controlled conditions.
 
 \section{Remaining Work and Continuation into FYP-2}
 
-The rest of FYP-1 builds the Rule~3 evaluator, verifies Rules~1 and~2 against
-live sources, freezes the evaluation set before any component is tuned
-against it, demonstrates both hard gates and degraded mode, and runs the
-end-to-end scenarios. FYP-2, planned in Chapter~10, is mainly measurement. Its
+FYP-1 still owes the Rule~3 evaluator, live verification of Rules~1 and~2, a
+frozen evaluation set, the second hard gate and the end-to-end scenarios.
+FYP-2, planned in Chapter~\ref{ch:fyp2plan} as Iterations~3 and~4, is mainly measurement. Its
 construction is Slack delivery, the \texttt{SATISFIES} anchor with policy P4 and
 the single-host deployment; it also runs the ablations, measures local inference
 on the declared hardware and runs the adaptation experiment, whose result is
 reported either way under a rule written in advance, so a negative result is an
 acceptable outcome.
 
-The project's position at this evaluation is therefore: a defined design, a
-working pipeline whose automated tests rely on stand-ins, an annotated data
+The project's position at the end of FYP-1 is therefore: a defined design, a
+working pipeline whose automated tests mostly rely on stand-ins, an annotated data
 pilot, and an explicit statement of what remains to be built and measured.

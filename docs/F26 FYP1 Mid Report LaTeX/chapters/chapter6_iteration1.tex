@@ -26,7 +26,7 @@ rules held as versioned records (FR-12), owned by Haaniah; and the verification
 pipeline with the provenance gate and the reviewer surface (FR-10, FR-11,
 FR-17, FR-18), owned by Abdullah. Requirement numbering follows Chapter~4. Test
 counts in the module sections are those recorded on the dates stated; current
-counts are in Chapter~8.
+counts are in Chapter~\ref{ch:testing}.
 
 \section{Design}
 
@@ -440,31 +440,16 @@ reviewer is told the system cannot establish current state. The alternative ---
 serving an old verdict as though it were current --- is the failure this
 project exists to prevent, so it is not available even as a fallback.
 
-\paragraph{What the application does (30~November 2026).} The paragraph above is
-the design; the application implements part of it. A failed Figma poll, or a
-failed GitHub or Jira reconciliation, marks the checkpoint of that repository,
-project or file as stale, with the reason and time, and the next successful pass
-over it clears the flag. A Jira failure that cannot be attributed to a project,
-such as a failed search, marks nothing. While any source in a workspace is
-stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
-There is no time threshold, findings already published are not downgraded, and
-the two rule evaluators hold a due finding back while its source is not
-current: Rule~1 skips a design whose Figma file is stale, and Rule~2 a ticket
-whose Jira project is stale (both 1~December). Before this change nothing in
-the application ever set the flag, so no ingestion failure had ever led to a
-\texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
-only in tests that supplied the stale state directly. The new behaviour is
-covered by automated tests against an in-memory database. The database
-migration it needs, \texttt{00044}, is applied to the live project, but the
-behaviour has not been verified there.
+\noindent The paragraph above is the design. The application's implementation of
+staleness belongs to Iteration~2 (Section~\ref{sec:ch7-stale}).
 
 \paragraph{Vendor delivery semantics differ, and the design accounts for it.}
 Jira's delivery is documented as best-effort: roughly five retries with
 exponential back-off over about thirty minutes, after which the event is lost,
 with no dead-letter queue. Its connection and response timeouts are fixed at
 five and twenty seconds, which is why the design has the receiver persist and
-enqueue. The current webhook route persists the delivery first and then runs
-linking and rule evaluation inside the request; only model verification is queued.
+enqueue. The webhook route persists the delivery first and runs linking and rule
+evaluation inside the request; only model verification is queued.
 Ordering is not guaranteed under concurrency. Each of these is a reason the
 reconciliation path is not optional:
 webhooks are treated as an optimisation over polling, never as the mechanism of
@@ -485,8 +470,8 @@ cosmetic design edit, and Rule~2 on a ticket in a workflow state the team has
 mapped as an acceptable post-merge state. Without guards both rules would be
 technically correct and practically useless, because the finding that is always
 raised is the finding that is always dismissed. The application applies the first
-guard through a content comparison and does not yet have the state map
-(Chapter~4, FR-12).
+guard through a content comparison; the state map arrived in Iteration~2
+(Chapter~\ref{ch:iter2}).
 
 \subsubsection{The replay harness}
 
@@ -507,19 +492,14 @@ recovery. They run against the in-memory engine, not the application's ingestion
 path.
 
 \paragraph{Live ingestion.} The three-provider OAuth and webhook routes are
-implemented in commit \texttt{c95df34}, with raw-body verification and
+implemented in commit \texttt{edb69e4}, with raw-body verification and
 idempotent delivery persistence. A reproducible run against external GitHub,
 Jira and Figma accounts was not present in the repository history at the
-reporting date of Iteration~1, so no live event count is claimed for it. That
-gap has since been narrowed: GitHub was exercised live on 12~October, Figma on
-13~November and Jira on 16~November, and a Jira and Figma graph outcome was
-captured on 27~November (Chapter~8, Section~\ref{sec:live-integration}).
+reporting date of Iteration~1, so no live event count is claimed for it. Later
+live runs belong to Iteration~2 (Chapter~\ref{ch:iter2}).
 
-\paragraph{Rules firing on live data.} Rules~1--3 are versioned records
-(\texttt{048ceaa}); Rules~1 and~2 have evaluators, Rule~1's added on
-1~December (\texttt{7beb47e}). The repository does not
-contain evidence of a rule firing against a live external vendor event, which
-remains an integration-test gate.
+\paragraph{Rules.} Rules~1--3 were committed as versioned records
+(\texttt{9980b1c}). Their evaluators belong to Iteration~2.
 
 \paragraph{Tests.} The four reliability properties this design rests on are
 covered and passing, in
@@ -528,7 +508,7 @@ covered and passing, in
 deduplicates without changing state; out-of-order delivery converges to the
 same final state; a missed delivery is reconciled as a system event; and source
 checkpoints go stale after an outage and clear on recovery. That file is part
-of the contracts suite, which passed 123 of 123 on 30~November. What is tested
+of the contracts suite, which passed 123 of 123 on 5~December. What is tested
 there is the ingestion engine, not the HTTP layer: the adapters' signature
 verification and provider-specific payload handling are tested automatically
 only against fixtures, and the live-provider runs are manual, as in the
@@ -536,9 +516,8 @@ limitation below.
 
 \subsubsection{Limitations}
 \begin{itemize}
-  \item All three adapters are implemented, but the live-provider evidence is
-        from manual runs (Chapter~8), including committed Jira and Figma
-        captures of 27~November; none is a reproducible automated test.
+  \item All three adapters were implemented, with no live-provider run
+        recorded within the iteration.
   \item Figma reports design intent only at named-version granularity. A change
         made without creating a named version is invisible to Rule~1 until a
         version is cut or reconciliation polls the file.
@@ -716,7 +695,7 @@ at the time of preparation. The focused end-to-end gate scenarios in
 two-pass path, first-pass abstention, conditional critic path, disputed
 findings, critic unavailability, downgrade-only critic behaviour, per-pass
 prompt hashes and deterministic run metadata. The worksheet identifies commit
-\texttt{a037d16} as the verifier/gate and reviewer-data implementation, and
+\texttt{8b80a5a} as the verifier/gate and reviewer-data implementation, and
 records the packet-builder integration as the resolution of the Supabase queue
 packet-format problem. The resulting evidence is observable in the test
 assertions and in the packet, pass, verdict and finding persistence code.
@@ -735,10 +714,8 @@ The type-system analyser has a known miss in the pilot cases, and unresolved
 type ambiguity can require fixture-backed or manual handling. The committed
 evidence does not claim a production local-model latency or memory benchmark,
 nor does it claim that every provider-backed dataset edge case has been
-exercised live. Additional verifier edge cases and final evaluation
-rehearsal remain planned work. These boundaries are consistent with the
-worksheet's recorded next action: complete the final report, add verifier edge
-case tests, and prepare the evaluation demonstration.
+exercised live. Additional verifier edge cases and the final evaluation
+rehearsal remain.
 
 \section{Completed Features and Modules}
 
@@ -749,8 +726,8 @@ versioned rule records and the mock vendor in the contract tests (Haaniah); and 
 context packet, bounded verifier loop, provenance gate and reviewer surface
 (Abdullah). What the iteration did not deliver is recorded as a variance in
 Chapter~3: ingestion, linking and the local-inference spike were not complete at
-its close. Ingestion and linking were extended in the work described in
-Section~\ref{sec:ch6-iter2}; the spike has still produced no measurements.
+its close. Ingestion and linking were extended in Iteration~2
+(Chapter~\ref{ch:iter2}); the spike's latency and memory measurements are still not taken.
 
 \section{Technical Implementation Details}
 
@@ -786,7 +763,7 @@ modules.
 Each module section carries its own demonstration evidence, produced by the
 commands shown there. Live-provider evidence for ingestion is reported
 separately, with the observed outcomes and what was and was not captured, in
-Chapter~8 and Section~\ref{sec:ch6-iter2}.
+Chapter~\ref{ch:testing} and Chapter~\ref{ch:iter2}.
 
 \section{Iteration Outcome}
 \label{sec:ch6-outcome}
@@ -797,287 +774,5 @@ iteration ended, and Section~\ref{sec:ch6-model-runtime} records what was
 settled afterwards. The module-level outcomes and their limitations are stated
 at the end of each module section.
 
-\paragraph{Limitation at the time: Rule~2 had no grace period.} Rule~2 was
-evaluated with a grace period of zero hours. The rule record specifies four
-hours, but nothing re-evaluated on a schedule, so a finding deferred by a grace
-period could never have appeared after the event. Rule~2 therefore fired on any
-qualifying transition with no grace at all, which is exactly the failure that the
-proposal's correction of its original draft was written to avoid: a rule that
-fires on any edit, a typo fix included. This was resolved on 1~December
-(\texttt{7beb47e}): the evaluator reads the record's own value and the poll loop
-re-checks, so a delayed finding is raised only while that loop runs. The change
-is tested against an in-memory database and not yet verified live.
-
-\section{Reproducing This Iteration}
-\label{sec:ch6-repro}
-
-The three modules above can be brought up and re-run from a clean machine.
-Everything below was taken from the repository at the evaluation commit
-\texttt{ce0ae2c} (12 October 2026); where a step could not be executed in the
-reporting environment it is marked as such rather than described as done.
-Commands, configuration and migrations below were updated on 30~November.
-
-\subsection{Prerequisites}
-
-\begin{itemize}
-\item \textbf{Node.js 24 with npm}, the version the CI workflow and setup script
-  use. The repository is a single
-  npm workspace root: \texttt{packages/contracts}, \texttt{apps/worker} and
-  \texttt{apps/web} are the three workspaces listed in the root
-  \texttt{package.json}.
-\item \textbf{Git}, to check out the evaluation commit.
-\item \textbf{PostgreSQL 15 or later}, or a hosted Supabase project. The
-  committed database layer is plain SQL and does not depend on a Supabase-only
-  feature for the linking, analyser or verifier paths; a local PostgreSQL
-  instance is sufficient for the worker and contracts suites.
-\item \textbf{Python 3.10 or later}, needed only by the change analyser's
-  Python parser and the dataset agreement scripts. It is not needed for the
-  TypeScript build.
-\end{itemize}
-
-No global tooling is required beyond these. A CI workflow added on 13~October
-runs the typechecks, web lint and tests on pull requests.
-
-\subsection{Install}
-
-\begin{verbatim}
-git clone https://github.com/abdullahamin231/fyp.git
-cd fyp
-npm install
-\end{verbatim}
-
-\texttt{npm install} at the root installs all three workspaces and then runs
-the root \texttt{postinstall} hook, which builds \texttt{@unify/contracts}.
-That build must succeed before the worker or web app can be compiled, because
-both import the generated contract types; the \texttt{prebuild} and
-\texttt{pretest} hooks in each workspace rebuild it automatically, so a
-contract change never needs a manual rebuild step.
-
-\subsection{Configuration}
-
-The worker and the web app read their configuration from \texttt{.env} files in
-\texttt{apps/worker} and \texttt{apps/web}. The main variable names, and what
-each one is for:
-
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
-\toprule
-\textbf{Variable} & \textbf{Used by / purpose} \\
-\midrule
-\endhead
-\texttt{SUPABASE\_URL} & Worker: REST endpoint of the evidence store \\
-\texttt{SUPABASE\_SERVICE\_ROLE\_KEY} & Worker: the only key permitted to
-  write to the graph, per NFR-09 \\
-\texttt{SUPABASE\_SECRET\_KEY} & Web app and poll loop: server-side key \\
-\texttt{NEXT\_PUBLIC\_SUPABASE\_URL} & Web app: browser-side client endpoint \\
-\texttt{NEXT\_PUBLIC\_SUPABASE\_ANON\_KEY} & Web app: browser-side key; RLS,
-  not the key itself, is the boundary \\
-\bottomrule
-\end{longtable}
-
-\noindent The \texttt{NEXT\_PUBLIC\_}-prefixed variables are compiled into the
-browser bundle by Next.js and are therefore not secrets. The two worker keys
-are secrets and must never be committed; the repository carries no
-\texttt{.env} file, and the integration credentials for GitHub, Jira and
-Figma are stored in the database rather than in configuration, in plain text for
-now (\S\ref{sec:ch9-security}).
-
-\subsection{Database}
-
-The schema is \texttt{supabase/migrations/} and is the source of truth: apply
-the files in numeric order, \texttt{00001} through \texttt{00045}, to an empty
-database; a worker test applies the whole chain.
-
-\begin{verbatim}
-psql "$DATABASE_URL" -f supabase/migrations/00001_enums.sql
-psql "$DATABASE_URL" -f supabase/migrations/00002_tenancy.sql
-# ... through 00045_notification_identity.sql
-\end{verbatim}
-
-\noindent The ordering matters in three places: \texttt{00003} needs the enum
-types from \texttt{00001}; \texttt{00010} adds the partial unique index the
-linker's duplicate safety depends on; and \texttt{00015} and \texttt{00016}
-create the \texttt{link\_pull\_request\_event} and \texttt{publish\_analysis}
-functions used by the linker and the analyser respectively. Running the
-linking tests against a database missing \texttt{00010} fails on the
-\texttt{ON CONFLICT} predicate rather than silently duplicating rows, which is
-the behaviour the test suite was written to catch.
-
-\subsection{Checks and demonstration}
-
-All commands run from the repository root.
-
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}}
-\toprule
-\textbf{Command} & \textbf{What it establishes} \\
-\midrule
-\endhead
-\texttt{npm run build:contracts} & Contract package compiles \\
-\texttt{npm run test:contracts} & Contracts suite (123 tests) \\
-\texttt{npm run typecheck --workspace @unify/worker} & Worker types, including
-  tests \\
-\texttt{npm run typecheck --workspace @unify/web} & Web app types \\
-\texttt{npm run lint --workspace @unify/web} & Web app lint \\
-\texttt{npm test --workspace @unify/worker} & Worker suite: pipeline, linking,
-  analyser, migrations (120 tests) \\
-\texttt{npm test --workspace @unify/web} & Web suite (243 tests) \\
-\texttt{npm run analyse:evaluate --workspace @unify/worker} & Analyser against
-  the 15 pilot cases \\
-\bottomrule
-\end{longtable}
-
-
-\subsection{Verified output at the evaluation commit}
-
-Every command below was run in full on Node v24.14.1 with npm 9.2.0, against a
-clean install, on the evaluation commit of 12~October. The table is the observed
-result of that date, not an expectation. On 30~November (commit
-\texttt{acb7268}) the contracts, worker and web suites passed (123, 120 and 209
-tests), as did all three typechecks, the web lint and the web build. On
-1~December (commit \texttt{7beb47e}) the same checks passed, with 243 web tests.
-
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
-\toprule
-\textbf{Command} & \textbf{Result} & \textbf{Observed} \\
-\midrule
-\endhead
-\texttt{npm install} & Pass & Installs cleanly; see the note below on
-  \texttt{@electric-sql/pglite} \\
-\texttt{npm run build:contracts} & Pass & Compiles \\
-\texttt{npm run test:contracts} & Pass & 115/115 \\
-\texttt{npm run typecheck --workspace @unify/contracts} & \textbf{Fail} &
-  6 errors, all in \texttt{test/rule-meta.test.ts} --- defect D-10 \\
-\texttt{npm run typecheck --workspace @unify/worker} & Pass & 0 errors \\
-\texttt{npm test --workspace @unify/worker} & Pass & 76/76 --- 46 packet,
-  loop and gate, 10 linking, 20 analyser \\
-\texttt{npm run typecheck --workspace @unify/web} & Pass & 0 errors \\
-\texttt{npm run build --workspace @unify/web} & Pass & Next.js 16.4 production
-  build completes \\
-\texttt{npm run lint --workspace @unify/web} & \textbf{Fail} & 1 error
-  (\texttt{react-hooks/set-state-in-effect}) and 1 warning \\
-\texttt{python3 -m pytest} in \texttt{unify\_poc/} & \textbf{Fail} & Cannot
-  collect --- defect D-01 \\
-\bottomrule
-\end{longtable}
-
-\noindent The two test suites that gate the demonstration --- contracts
-(115/115) and the worker (76/76) --- both pass, and the two remaining failures
-are a test-file typecheck and a separate Python proof-of-concept, neither of
-which the worker or the web app depends on.
-
-\medskip\noindent\textbf{A dependency was missing from the reporting
-environment.} Before a fresh \texttt{npm install}, the worker typecheck failed
-with five \texttt{Cannot find module '@electric-sql/pglite'} errors, because
-\texttt{node\_modules} was stale relative to \texttt{package-lock.json} even
-though the package is correctly declared in
-\texttt{apps/worker/package.json}. A plain \texttt{npm install} resolved it.
-This is worth recording because it is indistinguishable, from the outside, from
-a code defect: an incomplete install looks exactly like a broken module.
-
-\subsection{What this procedure does not yet establish}
-
-Three gaps are recorded here rather than left for a reader to discover.
-
-\textbf{D-10 is closed.} The six contracts typecheck errors recorded on
-12~October no longer occur: the typecheck passed on 30~November.
-
-\textbf{D-01 is still open.} \texttt{unify\_poc/}, the earlier Python
-proof-of-concept, cannot collect its own tests --- \texttt{ModuleNotFoundError:
-No module named 'unify'} --- so the package layout and the test
-\texttt{sys.path} disagree. Nothing in the TypeScript system depends on it,
-but it is a directory in the repository that fails its own test command.
-
-\textbf{A non-author has not yet reproduced the setup.} The instructions have
-been followed by team members who already know the repository. The test a
-reproduction procedure has to pass is whether someone who does not --- with
-only this section, the evaluation commit and their own database --- can reach
-the results in the table above. That run is scheduled before the FYP-1 final
-evaluation and is listed in Chapter~9 as a remaining deliverable.
-
-\section{Iteration 2: Completion and Live Integration}
-\label{sec:ch6-iter2}
-
-This section is a clearly delimited second iteration, covering the completion
-run of 19~October and the live integration work to 16~November. It is
-recorded here rather than in a chapter of its own for report v2.0.
-
-\paragraph{What was built.}
-\begin{itemize}
-  \item \textbf{Ingestion live for three providers.} GitHub, Jira and Figma
-    ingest into the same normalised envelope. GitHub and Jira are
-    webhook-driven; Figma is polled, because Figma gates webhook creation behind
-    a paid team plan, and reconciliation polling is part of the design.
-  \item \textbf{The Jira criteria lifecycle.} An issue's acceptance criteria are
-    ingested as Criterion nodes, and a Requirement node is upserted for an
-    \texttt{nfr}-labelled issue, with retirement and revival.
-  \item \textbf{Figma design projection into the graph.} \texttt{DesignArtifact}
-    and \texttt{DesignConstraint} nodes, with \texttt{CONSTRAINS} edges to
-    tickets.
-  \item \textbf{The token layer with refresh}, so provider credentials renew
-    without manual reconnection.
-  \item \textbf{Migration hygiene with an ordering test}, so that migrations
-    apply in a single defined order. The migrations are numbered through
-    \texttt{00039}.
-  \item \textbf{The reviewer surface bound to real tables} rather than
-    fixtures, including audit export to CSV and JSONL.
-\end{itemize}
-
-\paragraph{What was not built.} When the iteration ended, the Rule~2 evaluator
-was the only rule evaluator and its grace period was zero. The Rule~1 evaluator
-and the grace period followed on 1~December (Section~\ref{sec:ch6-outcome});
-Rule~3 is defined and seeded but has no evaluator. The commit-pinned
-\texttt{SATISFIES} anchor and policy P4 do not exist (Chapter~4). This iteration
-ran no local model (Section~\ref{sec:ch6-model-runtime} records the later run),
-and there is no link-suggestion producer.
-
-% ---------------------------------------------------------------------------
-\section{Model Runtime and Hardware}
-\label{sec:ch6-model-runtime}
-
-This section records what was settled about the model and its hardware after the
-two iterations above, as of 30~November 2026. It is a record of a choice, not a
-benchmark; a comparative claim needs the ablations planned for FYP-2. The same
-record is kept in \texttt{docs/model-runtime.md}.
-
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
-\caption{Model, runtime settings and hardware.}\label{tab:model-runtime}\
-\toprule
-\textbf{Item} & \textbf{Value} \
-\midrule
-\endhead
-Model & Inkling~2 Mini \
-Ollama tag & \texttt{inkling-2-mini:26b-a5b} \
-Serving & Local Ollama HTTP API at a loopback address \
-Output format and temperature & JSON mode, temperature~0 \
-Model call timeout & 180\,s \
-Context packet budget & 8,000 tokens (estimated) \
-GPU & One NVIDIA A100, 40\,GB \
-\bottomrule
-\end{longtable}
-
-\noindent The settings are fixed in \texttt{apps/worker/src/config.ts} and
-\texttt{apps/worker/src/model/ollama.ts}. The hardware is the team's confirmed
-position. Abdullah Amin reported on 28~November that they had independently run
-and verified the model; neither the output of that run nor a GPU listing is
-committed. Two scripts set up a run:
-\texttt{apps/worker/scripts/colab-inkling-smoke.py}, which checks a JSON reply
-on a Colab GPU, and \texttt{scripts/setup-a100.sh}, for a GPU server.
-
-\paragraph{Not yet measured.} Latency per verification pass, throughput, GPU
-memory use and repeat agreement at temperature~0 (hard gate~2) have not been
-measured, and no figure is reported for them. The verifier tests described in
-this chapter use the deterministic stub, not this model.
-
-\paragraph{Variance from the plan.} Chapter~10 commits that no model is
-downloaded before the selection protocol and the hardware ceiling are recorded;
-in fact the model was selected and run first, and this record was written
-afterwards.
-
-\paragraph{Locality (NFR-11).} The configured provider sends model requests
-only to a loopback address. When the worker runs on a development machine, an
-SSH tunnel carries them to the team's GPU server, which is inside the deployment
-boundary so long as the team administers it. Model egress is therefore met by
-configuration, although no egress capture has been run. Storage locality is
-pending, since this build uses managed PostgreSQL and hosts the web application
-on Vercel; that part may change in FYP-2. The code also contains an
-\texttt{opencode} provider that is not selected, and selecting it would require
-this assessment to be repeated.
+\noindent Setup and reproduction instructions for the current build are in
+Chapter~\ref{ch:manual}.

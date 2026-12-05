@@ -1,4 +1,4 @@
-FYP-1 Mid Report - Chapter-wise LaTeX Template
+FYP-1 Final Report (version 2.0) - LaTeX source
 
 Structure:
 main.tex

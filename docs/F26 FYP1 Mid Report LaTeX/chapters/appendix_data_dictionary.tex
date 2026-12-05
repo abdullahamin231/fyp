@@ -1,0 +1,480 @@
+\chapter{Data Dictionary}
+\label{ch:appendix-dictionary}
+
+This dictionary was generated from the database that results from applying
+migrations \texttt{00001}--\texttt{00047} in order. It lists the 26 tables of the
+\texttt{public} schema. \emph{Req.} marks a column that may not be null;
+\emph{PK} a primary-key column; \emph{FK} the referenced table
+(\texttt{users} is the authentication provider's table).
+
+\newcommand{\ddhead}{\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Req.} & \textbf{Key}\\
+\midrule}
+\section*{\texttt{analysis\_targets}}
+Repositories the worker may analyse for a workspace.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{workspace\_id} & \texttt{uuid} & yes & PK, FK \texttt{workspaces}\\
+\texttt{repo\_full\_name} & \texttt{text} & yes & PK\\
+\texttt{test\_command} & \texttt{text} &  & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{updated\_at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{artifact\_snapshots}}
+Immutable content of each captured artefact version.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{node\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{source\_event\_id} & \texttt{text} & yes & FK \texttt{events}\\
+\texttt{version} & \texttt{text} & yes & \\
+\texttt{content\_hash} & \texttt{text} & yes & \\
+\texttt{captured\_at} & \texttt{timestamptz} & yes & \\
+\texttt{content} & \texttt{jsonb} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{audit\_log}}
+Append-only record of review and configuration actions.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{finding\_id} & \texttt{uuid} &  & FK \texttt{findings}\\
+\texttt{actor\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{action} & \texttt{audit\_action} & yes & \\
+\texttt{reason} & \texttt{text} &  & \\
+\texttt{evidence\_snapshot} & \texttt{jsonb} &  & \\
+\texttt{at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{checkpoints}}
+Per-source ingestion watermark and staleness.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{workspace\_id} & \texttt{uuid} & yes & PK, FK \texttt{workspaces}\\
+\texttt{source\_tool} & \texttt{source\_tool} & yes & PK\\
+\texttt{resource\_id} & \texttt{text} & yes & PK\\
+\texttt{last\_event\_id} & \texttt{text} &  & FK \texttt{events}\\
+\texttt{last\_state\_at} & \texttt{timestamptz} &  & \\
+\texttt{last\_success\_at} & \texttt{timestamptz} &  & \\
+\texttt{source\_stale} & \texttt{boolean} & yes & \\
+\texttt{stale\_reason} & \texttt{text} &  & \\
+\texttt{stale\_since} & \texttt{timestamptz} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{code\_anchors}}
+Commit-pinned code locations for requirement links (designed; no writer yet).
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{edge\_id} & \texttt{uuid} & yes & FK \texttt{edges}\\
+\texttt{prev\_anchor\_id} & \texttt{uuid} &  & FK \texttt{code\_anchors}\\
+\texttt{repo} & \texttt{text} & yes & \\
+\texttt{file\_path} & \texttt{text} & yes & \\
+\texttt{symbol\_fqn} & \texttt{text} & yes & \\
+\texttt{start\_line} & \texttt{integer} &  & \\
+\texttt{end\_line} & \texttt{integer} &  & \\
+\texttt{blob\_hash} & \texttt{text} & yes & \\
+\texttt{commit\_sha} & \texttt{text} & yes & \\
+\texttt{method} & \texttt{anchor\_method} & yes & \\
+\texttt{status} & \texttt{anchor\_status} & yes & \\
+\texttt{confidence} & \texttt{real} & yes & \\
+\texttt{provenance} & \texttt{jsonb} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{context\_packets}}
+Evidence packet built for one criterion at a base and head commit.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{criterion\_node\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{base\_commit} & \texttt{text} & yes & \\
+\texttt{head\_commit} & \texttt{text} & yes & \\
+\texttt{token\_budget} & \texttt{integer} & yes & \\
+\texttt{slot\_budgets} & \texttt{jsonb} & yes & \\
+\texttt{manifest} & \texttt{jsonb} & yes & \\
+\texttt{prompt\_hash} & \texttt{text} & yes & \\
+\texttt{packet\_hash} & \texttt{text} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{edges}}
+Typed relationships of the evidence graph with provenance.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{from\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{to\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{type} & \texttt{edge\_type} & yes & \\
+\texttt{source\_class} & \texttt{source\_class} & yes & \\
+\texttt{confidence} & \texttt{real} & yes & \\
+\texttt{resolver} & \texttt{text} & yes & \\
+\texttt{link\_state} & \texttt{link\_state} & yes & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{valid\_from} & \texttt{timestamptz} & yes & \\
+\texttt{valid\_to} & \texttt{timestamptz} &  & \\
+\texttt{metadata} & \texttt{jsonb} & yes & \\
+\texttt{resolved\_at} & \texttt{timestamptz} &  & \\
+\texttt{resolution\_reason} & \texttt{text} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{events}}
+Normalised provider events.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{event\_id} & \texttt{text} & yes & PK\\
+\texttt{vendor\_delivery\_id} & \texttt{text} & yes & \\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{source\_tool} & \texttt{source\_tool} & yes & \\
+\texttt{entity\_type} & \texttt{text} & yes & \\
+\texttt{entity\_id} & \texttt{text} & yes & \\
+\texttt{version} & \texttt{text} &  & \\
+\texttt{action} & \texttt{text} & yes & \\
+\texttt{state\_before} & \texttt{text} &  & \\
+\texttt{state\_after} & \texttt{text} &  & \\
+\texttt{actor} & \texttt{text} & yes & \\
+\texttt{occurred\_at} & \texttt{timestamptz} & yes & \\
+\texttt{received\_at} & \texttt{timestamptz} & yes & \\
+\texttt{references} & \texttt{jsonb} & yes & \\
+\texttt{raw\_hash} & \texttt{text} & yes & \\
+\texttt{schema\_version} & \texttt{integer} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{figma\_watched\_files}}
+Figma files polled for new versions.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{file\_key} & \texttt{text} & yes & \\
+\texttt{file\_name} & \texttt{text} &  & \\
+\texttt{last\_seen\_version\_id} & \texttt{text} &  & \\
+\texttt{last\_polled\_at} & \texttt{timestamptz} &  & \\
+\texttt{last\_poll\_error} & \texttt{text} &  & \\
+\texttt{created\_by} & \texttt{uuid} & yes & FK \texttt{users}\\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{finding\_evidence}}
+Snapshots a finding rests on.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{finding\_id} & \texttt{uuid} & yes & PK, FK \texttt{findings}\\
+\texttt{snapshot\_id} & \texttt{uuid} & yes & PK, FK \texttt{artifact\_snapshots}\\
+\texttt{role} & \texttt{text} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{findings}}
+Issues raised by a rule or a verdict.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{subject\_node\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{origin} & \texttt{finding\_origin} & yes & \\
+\texttt{rule\_id} & \texttt{text} &  & FK \texttt{rules}\\
+\texttt{rule\_version} & \texttt{integer} &  & FK \texttt{rules}\\
+\texttt{verdict\_id} & \texttt{uuid} &  & FK \texttt{verdicts}\\
+\texttt{kind} & \texttt{finding\_kind} & yes & \\
+\texttt{idempotency\_key} & \texttt{text} & yes & \\
+\texttt{annotation} & \texttt{text} & yes & \\
+\texttt{severity} & \texttt{severity} & yes & \\
+\texttt{state} & \texttt{finding\_state} & yes & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{superseded\_by\_id} & \texttt{uuid} &  & FK \texttt{findings}\\
+\bottomrule
+\end{longtable}
+\section*{\texttt{integration\_apps}}
+Provider applications registered per workspace.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{provider} & \texttt{source\_tool} & yes & \\
+\texttt{client\_id} & \texttt{text} & yes & \\
+\texttt{client\_secret\_ciphertext} & \texttt{text} & yes & \\
+\texttt{webhook\_secret\_ciphertext} & \texttt{text} & yes & \\
+\texttt{created\_by} & \texttt{uuid} & yes & FK \texttt{users}\\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{updated\_at} & \texttt{timestamptz} & yes & \\
+\texttt{criteria\_field} & \texttt{text} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{integration\_connections}}
+Authorised provider connections and their tokens.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{provider} & \texttt{source\_tool} & yes & \\
+\texttt{external\_account\_id} & \texttt{text} &  & \\
+\texttt{external\_account\_name} & \texttt{text} &  & \\
+\texttt{access\_token\_ciphertext} & \texttt{text} & yes & \\
+\texttt{refresh\_token\_ciphertext} & \texttt{text} &  & \\
+\texttt{token\_expires\_at} & \texttt{timestamptz} &  & \\
+\texttt{webhook\_secret\_ciphertext} & \texttt{text} &  & \\
+\texttt{scopes} & \texttt{text[]} & yes & \\
+\texttt{created\_by} & \texttt{uuid} & yes & FK \texttt{users}\\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{updated\_at} & \texttt{timestamptz} & yes & \\
+\texttt{connected\_account\_id} & \texttt{text} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{integration\_deliveries}}
+Raw provider deliveries, unique per delivery.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{provider} & \texttt{source\_tool} & yes & \\
+\texttt{vendor\_delivery\_id} & \texttt{text} & yes & \\
+\texttt{event\_id} & \texttt{text} &  & \\
+\texttt{raw\_payload} & \texttt{jsonb} & yes & \\
+\texttt{received\_at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{nodes}}
+Entities of the evidence graph.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{type} & \texttt{node\_type} & yes & \\
+\texttt{external\_id} & \texttt{text} & yes & \\
+\texttt{version} & \texttt{text} &  & \\
+\texttt{status} & \texttt{text} &  & \\
+\texttt{owner} & \texttt{text} &  & \\
+\texttt{last\_modified} & \texttt{timestamptz} & yes & \\
+\texttt{valid\_from} & \texttt{timestamptz} & yes & \\
+\texttt{valid\_to} & \texttt{timestamptz} &  & \\
+\texttt{payload} & \texttt{jsonb} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{notifications}}
+Delivery of a finding to a recipient on a channel.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{finding\_id} & \texttt{uuid} & yes & FK \texttt{findings}\\
+\texttt{recipient\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{channel} & \texttt{notification\_channel} & yes & \\
+\texttt{delivery\_status} & \texttt{delivery\_status} & yes & \\
+\texttt{delivered\_at} & \texttt{timestamptz} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{person\_identities}}
+Provider accounts bound to a person.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{person\_node\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{tool} & \texttt{source\_tool} & yes & \\
+\texttt{external\_account\_id} & \texttt{text} & yes & \\
+\texttt{display\_name} & \texttt{text} &  & \\
+\texttt{handle} & \texttt{text} &  & \\
+\texttt{email} & \texttt{text} &  & \\
+\texttt{source\_class} & \texttt{source\_class} & yes & \\
+\texttt{first\_seen} & \texttt{timestamptz} & yes & \\
+\texttt{last\_seen} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{profiles}}
+One row per authenticated user.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK, FK \texttt{users}\\
+\texttt{email} & \texttt{text} &  & \\
+\texttt{full\_name} & \texttt{text} &  & \\
+\texttt{avatar\_url} & \texttt{text} &  & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{updated\_at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{routing\_outcomes}}
+Findings that could not be routed, with the reason.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{finding\_id} & \texttt{uuid} & yes & FK \texttt{findings}\\
+\texttt{node\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{outcome} & \texttt{routing\_outcome} & yes & \\
+\texttt{reason} & \texttt{unroutable\_reason} & yes & \\
+\texttt{hops} & \texttt{smallint} & yes & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{rules}}
+Versioned deterministic rules.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{text} & yes & PK\\
+\texttt{version} & \texttt{integer} & yes & PK\\
+\texttt{edge\_type} & \texttt{edge\_type} &  & \\
+\texttt{trigger} & \texttt{jsonb} & yes & \\
+\texttt{guards} & \texttt{jsonb} & yes & \\
+\texttt{condition} & \texttt{text} & yes & \\
+\texttt{grace\_period\_hours} & \texttt{integer} & yes & \\
+\texttt{produces} & \texttt{finding\_kind} & yes & \\
+\texttt{severity} & \texttt{severity} & yes & \\
+\texttt{notify} & \texttt{jsonb} & yes & \\
+\texttt{resolution\_options} & \texttt{text[]} & yes & \\
+\texttt{active} & \texttt{boolean} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{verdicts}}
+Gated verification results.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{packet\_id} & \texttt{uuid} & yes & FK \texttt{context\_packets}\\
+\texttt{status} & \texttt{verdict\_status} & yes & \\
+\texttt{evidence} & \texttt{jsonb} & yes & \\
+\texttt{reason} & \texttt{text} & yes & \\
+\texttt{missing\_evidence} & \texttt{text} &  & \\
+\texttt{divergence\_tag} & \texttt{divergence\_tag} &  & \\
+\texttt{freshness\_state} & \texttt{freshness\_state} & yes & \\
+\texttt{review\_required} & \texttt{boolean} & yes & \\
+\texttt{reason\_code} & \texttt{reason\_code} &  & \\
+\texttt{pass\_count} & \texttt{integer} & yes & \\
+\texttt{stop\_reason} & \texttt{stop\_reason} & yes & \\
+\texttt{gate\_outcome} & \texttt{gate\_outcome} & yes & \\
+\texttt{model\_and\_run} & \texttt{jsonb} & yes & \\
+\texttt{job\_id} & \texttt{uuid} &  & FK \texttt{verification\_jobs}\\
+\bottomrule
+\end{longtable}
+\section*{\texttt{verification\_jobs}}
+Queue of criterion verification requests.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{criterion\_node\_id} & \texttt{uuid} & yes & FK \texttt{nodes}\\
+\texttt{base\_commit} & \texttt{text} & yes & \\
+\texttt{head\_commit} & \texttt{text} & yes & \\
+\texttt{state} & \texttt{verification\_job\_state} & yes & \\
+\texttt{attempts} & \texttt{integer} & yes & \\
+\texttt{priority} & \texttt{integer} & yes & \\
+\texttt{enqueued\_at} & \texttt{timestamptz} & yes & \\
+\texttt{started\_at} & \texttt{timestamptz} &  & \\
+\texttt{finished\_at} & \texttt{timestamptz} &  & \\
+\texttt{last\_stop\_reason} & \texttt{stop\_reason} &  & \\
+\texttt{last\_error} & \texttt{text} &  & \\
+\texttt{requested\_by} & \texttt{uuid} &  & FK \texttt{users}\\
+\texttt{idempotency\_key} & \texttt{text} & yes & \\
+\texttt{criterion\_version} & \texttt{text} &  & \\
+\texttt{criterion\_text} & \texttt{text} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{verifier\_passes}}
+Per-pass record of a verification run.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{job\_id} & \texttt{uuid} & yes & FK \texttt{verification\_jobs}\\
+\texttt{pass\_no} & \texttt{integer} & yes & \\
+\texttt{prompt\_hash} & \texttt{text} & yes & \\
+\texttt{input\_refs} & \texttt{jsonb} & yes & \\
+\texttt{raw\_output} & \texttt{jsonb} &  & \\
+\texttt{parsed\_ok} & \texttt{boolean} & yes & \\
+\texttt{stop\_reason} & \texttt{stop\_reason} &  & \\
+\texttt{model\_and\_run} & \texttt{jsonb} &  & \\
+\texttt{started\_at} & \texttt{timestamptz} & yes & \\
+\texttt{duration\_ms} & \texttt{integer} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{workspace\_invitations}}
+Invitations to a workspace.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{workspace\_id} & \texttt{uuid} & yes & FK \texttt{workspaces}\\
+\texttt{invited\_email} & \texttt{text} & yes & \\
+\texttt{invited\_by} & \texttt{uuid} &  & FK \texttt{users}\\
+\texttt{role} & \texttt{workspace\_role} & yes & \\
+\texttt{status} & \texttt{invitation\_status} & yes & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{responded\_at} & \texttt{timestamptz} &  & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{workspace\_members}}
+Membership and access role.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{workspace\_id} & \texttt{uuid} & yes & PK, FK \texttt{workspaces}\\
+\texttt{user\_id} & \texttt{uuid} & yes & PK, FK \texttt{users}\\
+\texttt{role} & \texttt{workspace\_role} & yes & \\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{\texttt{workspaces}}
+Tenant workspace and its policy settings.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\ddhead
+\endhead
+\texttt{id} & \texttt{uuid} & yes & PK\\
+\texttt{name} & \texttt{text} & yes & \\
+\texttt{slug} & \texttt{text} & yes & \\
+\texttt{created\_by} & \texttt{uuid} &  & FK \texttt{users}\\
+\texttt{created\_at} & \texttt{timestamptz} & yes & \\
+\texttt{link\_policy} & \texttt{jsonb} & yes & \\
+\texttt{workflow\_state\_map} & \texttt{jsonb} & yes & \\
+\bottomrule
+\end{longtable}
+\section*{Enumerated types}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+\textbf{Type} & \textbf{Values}\\
+\midrule
+\endhead
+\texttt{anchor\_method} & \texttt{created}, \texttt{symbol}, \texttt{hash}, \texttt{hunk}\\
+\texttt{anchor\_status} & \texttt{active}, \texttt{broken}\\
+\texttt{audit\_action} & \texttt{finding\_acknowledged}, \texttt{finding\_resolved}, \texttt{finding\_disputed}, \texttt{finding\_suppressed}, \texttt{finding\_reopened}, \texttt{link\_confirmed}, \texttt{link\_dismissed}, \texttt{rule\_activated}, \texttt{rule\_deactivated}, \texttt{artefact\_watched}, \texttt{artefact\_unwatched}, \texttt{person\_role\_changed}, \texttt{person\_identity\_merged}\\
+\texttt{delivery\_status} & \texttt{pending}, \texttt{sent}, \texttt{delivered}, \texttt{failed}\\
+\texttt{divergence\_tag} & \texttt{REQUIREMENT\_CHANGED\_ANCHOR\_UNCHANGED}, \texttt{ANCHOR\_CHANGED\_REQUIREMENT\_UNCHANGED}\\
+\texttt{edge\_type} & \texttt{OWNS}, \texttt{ASSIGNED\_TO}, \texttt{WATCHES}, \texttt{PART\_OF}, \texttt{CONSTRAINS}, \texttt{COVERS}, \texttt{TOUCHES\_COMPONENT}, \texttt{IMPLEMENTS}, \texttt{TRACKS}, \texttt{SATISFIES}, \texttt{SATISFIES\_CANDIDATE}, \texttt{DISCUSSED\_IN}, \texttt{BLOCKS}, \texttt{DUPLICATES}, \texttt{REFERENCES}\\
+\texttt{finding\_kind} & \texttt{design\_version\_drift}, \texttt{workflow\_state\_inconsistency}, \texttt{overlapping\_change\_scope}, \texttt{requirement\_implementation\_divergence}, \texttt{criterion\_verification}\\
+\texttt{finding\_origin} & \texttt{rule}, \texttt{verdict}\\
+\texttt{finding\_state} & \texttt{open}, \texttt{acknowledged}, \texttt{resolved}, \texttt{disputed}, \texttt{suppressed}, \texttt{superseded}\\
+\texttt{freshness\_state} & \texttt{CURRENT}, \texttt{STALE}, \texttt{UNKNOWN}\\
+\texttt{gate\_outcome} & \texttt{PASSED}, \texttt{DOWNGRADED}, \texttt{REJECTED}\\
+\texttt{invitation\_status} & \texttt{pending}, \texttt{accepted}, \texttt{declined}\\
+\texttt{link\_state} & \texttt{active}, \texttt{dismissed}, \texttt{revoked}\\
+\texttt{node\_type} & \texttt{DesignArtifact}, \texttt{DesignConstraint}, \texttt{Ticket}, \texttt{Criterion}, \texttt{Requirement}, \texttt{PullRequest}, \texttt{Commit}, \texttt{CodeSymbol}, \texttt{TestCase}, \texttt{Person}, \texttt{Message}\\
+\texttt{notification\_channel} & \texttt{slack}, \texttt{in\_app}\\
+\texttt{person\_role} & \texttt{pm}, \texttt{designer}, \texttt{developer}, \texttt{reviewer}, \texttt{admin}\\
+\texttt{reason\_code} & \texttt{SOURCE\_STALE}, \texttt{MISSING\_TEST}, \texttt{AMBIGUOUS\_LINK}, \texttt{AMBIGUOUS\_CRITERION}, \texttt{INVALID\_CITATION}, \texttt{DYNAMIC\_BEHAVIOUR}, \texttt{TRUNCATED\_EVIDENCE}, \texttt{OTHER}\\
+\texttt{routing\_outcome} & \texttt{unroutable}\\
+\texttt{severity} & \texttt{critical}, \texttt{high}, \texttt{medium}, \texttt{low}\\
+\texttt{source\_class} & \texttt{observed}, \texttt{derived}, \texttt{model\_candidate}, \texttt{unresolved}\\
+\texttt{source\_tool} & \texttt{github}, \texttt{jira}, \texttt{figma}, \texttt{system}\\
+\texttt{stop\_reason} & \texttt{NO\_APPLICABLE\_EVIDENCE}, \texttt{VERIFIED}, \texttt{CRITIC\_REVIEWED}, \texttt{PASS\_CAP\_REACHED}, \texttt{MODEL\_UNAVAILABLE}, \texttt{MALFORMED\_OUTPUT}\\
+\texttt{unroutable\_reason} & \texttt{no\_role\_edge}, \texttt{no\_matching\_user}\\
+\texttt{verdict\_status} & \texttt{SUPPORTED}, \texttt{CONTRADICTED}, \texttt{PARTIAL}, \texttt{INSUFFICIENT\_EVIDENCE}\\
+\texttt{verification\_job\_state} & \texttt{queued}, \texttt{running}, \texttt{succeeded}, \texttt{failed}, \texttt{cancelled}\\
+\texttt{workspace\_role} & \texttt{owner}, \texttt{admin}, \texttt{member}\\
+\bottomrule
+\end{longtable}

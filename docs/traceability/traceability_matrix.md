@@ -3,7 +3,7 @@
 > **Generated file — do not edit by hand.**
 > Source: [`traceability_matrix.csv`](traceability_matrix.csv)  
 > Generator: `python3 docs/traceability/build_matrix.py`  
-> CSV SHA-256 (first 12): `910a08d0ad70` · rows: **43** (29 FR + 14 NFR)
+> CSV SHA-256 (first 12): `0180787008c1` · rows: **43** (29 FR + 14 NFR)
 
 Regenerate and commit at every gate (proposal §18.1 delivery gates and the
 evaluation tag freeze, TODO §7). See [`README.md`](README.md) for column
@@ -12,10 +12,10 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 ## Coverage
 
 - Requirements: **43** = 29 functional (FR-01..FR-29) + 14 non-functional (NFR-01..NFR-14); no gaps, no duplicates (asserted by `build_matrix.py`).
-- Status: `designed` 10, `implemented` 3, `partially_implemented` 30
-- Phase fyp1: 34 rows — designed 4, implemented 3, partially_implemented 27
-- Phase fyp2: 9 rows — designed 6, partially_implemented 3
-- Empty cells (`--`): design_figure 4, module 3, code_artifact 10, test_case 26, demo_step 36, evidence_link 0
+- Status: `designed` 9, `implemented` 4, `partially_implemented` 30
+- Phase fyp1: 35 rows — designed 4, implemented 4, partially_implemented 27
+- Phase fyp2: 8 rows — designed 5, partially_implemented 3
+- Empty cells (`--`): design_figure 4, module 3, code_artifact 9, test_case 26, demo_step 36, evidence_link 0
 
 ## Functional requirements (FR-01..FR-29)
 
@@ -49,7 +49,7 @@ definitions, the worksheet §5 mapping and the discrepancy register.
 | FR-26 | Raise a finding when a comment contradicts the code | Comment-code consistency check rendered by templates (proposal §26.1; TODO §1.6) | -- | analyser/ (planned) | -- | -- | -- | fyp2 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Mishal Fatima |
 | FR-27 | Score repository documentation quality at connection time | UC-06 connect repository and view eligibility score (ch4 Detailed Use Cases) | fig:usecase | analyser/ (planned) | -- | -- | -- | fyp2 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Mishal Fatima |
 | FR-28 | Auto-confirm, route or hold links by confidence band | Confirmation loop; UC-02 two-threshold link policy (ch4 User Interactions) | fig:usecase | resolution/ | packages/contracts/src/gate.ts; apps/worker/src/graph/nodes.ts | -- | -- | fyp1 | partially_implemented | packages/contracts/src/gate.ts @ 96cd206 | Mishal Fatima |
-| FR-29 | Propose the workflow state map and default grace period for PM approval | Configuration loop; UC-05 approve a pre-filled workflow configuration | fig:usecase | conflicts/ | -- | -- | -- | fyp2 | designed | docs/F26 FYP1 Mid Report LaTeX/chapters/chapter4_requirements.tex | Mishal Fatima |
+| FR-29 | Propose the workflow state map and default grace period for PM approval | Configuration loop; UC-05 approve a pre-filled workflow configuration | fig:usecase | apps/web/src/lib/domain/ | apps/web/src/lib/domain/workflow-config.ts; apps/web/src/lib/actions/workflow-config.ts; supabase/migrations/00047_workflow_state_map.sql | -- | -- | fyp1 | implemented | apps/web/src/lib/domain/workflow-config.ts @ a650f01 | Mishal Fatima |
 
 ## Non-functional requirements (NFR-01..NFR-14)
 
@@ -153,7 +153,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 | FR-26 | Comment-code consistency check rendered by templates (proposal §26.1; TODO §1.6) | analyser/ (planned) | designed | -- | Mishal Fatima |
 | FR-27 | UC-06 connect repository and view eligibility score (ch4 Detailed Use Cases) · fig:usecase | analyser/ (planned) | designed | -- | Mishal Fatima |
 | FR-28 | Confirmation loop; UC-02 two-threshold link policy (ch4 User Interactions) · fig:usecase | resolution/ · packages/contracts/src/gate.ts; apps/worker/src/graph/nodes.ts | partially_implemented | -- | Mishal Fatima |
-| FR-29 | Configuration loop; UC-05 approve a pre-filled workflow configuration · fig:usecase | conflicts/ | designed | -- | Mishal Fatima |
+| FR-29 | Configuration loop; UC-05 approve a pre-filled workflow configuration · fig:usecase | apps/web/src/lib/domain/ · apps/web/src/lib/domain/workflow-config.ts; apps/web/src/lib/actions/workflow-config.ts; supabase/migrations/00047_workflow_state_map.sql | implemented | -- | Mishal Fatima |
 | NFR-01 | Reliability state machine; unique constraints on event id and finding key (ch5 Data Design) · fig:erd | apps/web/src/lib/integrations/; supabase/migrations/ · apps/web/src/lib/integrations/events.ts; supabase/migrations/00038_jira_version_order.sql; packages/contracts/src/ingestion.ts | T7 · partially_implemented | -- | Haaniah Ismail |
 | NFR-02 | Queue plus checkpoint reconciliation (ch5 Interfaces and Dependencies) · diagrams/05_ingestion_sequence.tex (unwired) | apps/web/src/lib/integrations/ · apps/web/src/lib/integrations/github-reconcile.ts; apps/web/src/lib/integrations/jira-reconcile.ts; apps/web/src/lib/integrations/figma-poll.ts | T8 · partially_implemented | -- | Haaniah Ismail |
 | NFR-03 | Incremental-vs-full equivalence as a reported metric (ch5 Architecture Decisions) | conflicts/ | T11 · designed | -- | Mishal Fatima |
@@ -199,7 +199,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 - **FR-26** — No comment-code consistency check exists.
 - **FR-27** — No documentation-quality score or admission warning exists.
 - **FR-28** — The gate reads the workspace's two-threshold band and holds verdicts resting on below-band links (apps/worker/test/e2e-gate.test.ts). Auto-confirmation above the band and routing to the code owner are not implemented.
-- **FR-29** — No state-map proposal is derived from history and there is no approval flow.
+- **FR-29** — The proposal is generated from linked pull request and ticket history and stored only after approval (apps/web/src/lib/domain/workflow-config.test.ts, in-memory database stand-in). No screen calls the actions yet; application of migration 00047 to the live project is not recorded.
 - **NFR-01** — Duplicate deliveries and stale Jira versions are rejected (apps/worker/test/jira-ingest.test.ts, apps/worker/test/link-pull-request.test.ts). Out-of-order convergence across the whole event-to-finding path (T7) is not tested.
 - **NFR-02** — Reconciliation and polling replay missed changes (apps/web/src/lib/integrations/github-reconcile.test.ts, apps/web/src/lib/integrations/jira-reconcile.test.ts; docs/evidence/2026-11-27-jira-reconcile-replay/). No fault-injection run shows zero lost events.
 - **NFR-03** — No full-rescan mode exists, so incremental agreement cannot be measured. NFR numbering is ch4's.

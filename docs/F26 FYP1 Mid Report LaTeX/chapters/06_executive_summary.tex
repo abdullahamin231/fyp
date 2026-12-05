@@ -47,10 +47,10 @@ events. Prior research in requirements traceability and automated code review,
 and public evaluation corpora, are cited for what they establish rather than
 borrowed for authority.
 
-\section*{Status at this evaluation}
+\section*{Status at the FYP-1 final evaluation}
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\caption{Status at the mid evaluation, 30 November 2026.}\label{tab:exec-status}\\
+\caption{Status at the FYP-1 final evaluation (report version 2.0), 5 December 2026.}\label{tab:exec-status}\\
 \hline\textbf{Area} & \textbf{State} & \textbf{Evidence} \\
 \hline\endfirsthead
 \hline\textbf{Area} & \textbf{State} & \textbf{Evidence} \\
@@ -61,21 +61,21 @@ Design baseline & Complete as a target design & Layered architecture,
   components, data flow, domain model, ERD, verifier loop, anchoring and
   autonomy-ladder diagrams (Ch.~5) \\
 Reviewer surface & Built, bound to the database & 24 page routes; typecheck,
-  lint and production build pass (Ch.~8) \\
+  lint and production build pass (Ch.~\ref{ch:testing}) \\
 Ingestion and evidence graph & Built, partly validated & Three providers,
-  graph, linker and analyser; live runs are manual (Ch.~6, Ch.~8) \\
+  graph, linker and analyser; live runs are manual (Ch.~6, Ch.~\ref{ch:testing}) \\
 Rules and routing & Partial & Rules~1 and~2 have evaluators; in-application
-  delivery, no Slack (Ch.~4) \\
+  delivery, no Slack; state-map proposal built (Ch.~\ref{ch:iter2}) \\
 Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
-  fabricated citations with a stub model (T10); Inkling~2 Mini and one A100
-  40\,GB recorded, no measurements (Ch.~6) \\
+  fabricated citations (T10); one real-model smoke run and one degraded-mode run;
+  no latency or quality measurement (Ch.~\ref{ch:iter2}) \\
 Evaluation-data pilot & Pilot complete, not frozen & 15 cases from 3
-  TypeScript/React repositories; 138 integrity checks, 0 failures;
-  $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~8) \\
-Requirements met (FYP-1 scope) & 2 of 34 implemented & 28 partially implemented,
-  4 designed (Ch.~4) \\
-Process evidence & Maintained & 343 commits and 68 merged pull requests on
-  30~November; per-member artefacts and GenAI register (Ch.~9) \\
+  TypeScript/React repositories; 127 of 138 integrity checks pass, 11 failing on missing test logs;
+  $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~\ref{ch:testing}) \\
+Requirements met (FYP-1 scope) & 4 of 35 implemented & 27 partially implemented,
+  4 designed (Ch.~4); handbook gate is 60\% meaningfully implemented \\
+Process evidence & Maintained & 363 commits and 73 merged pull requests on
+  5~December; per-member artefacts and GenAI register (Ch.~\ref{ch:devevidence}) \\
 \hline\end{longtable}
 
 \section*{Risks and what comes next}
@@ -88,8 +88,8 @@ comparison rests on documentation until the dated trials are recorded.
 
 The rest of FYP-1 builds the Rule~3 evaluator, verifies Rules~1 and~2 against
 live sources, freezes the evaluation data before any component is tuned
-against it, demonstrates two hard gates (rejection of uncited verdicts, and
-run-to-run agreement) and degraded mode, and runs the scenarios T1--T11. FYP-2
+against it, demonstrates the second hard gate, run-to-run agreement (rejection of uncited
+verdicts and degraded mode have been shown), and runs the scenarios T1--T11. FYP-2
 is mainly measurement. Its construction is Slack delivery, the commit-pinned
 requirement anchor with policy P4 and the single-host deployment. The
 fine-tuning experiment is run and reported either way; a rule written in advance

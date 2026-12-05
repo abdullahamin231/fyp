@@ -2,33 +2,40 @@
 
 \section{Recorded test and validation cases}
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
-\caption{Detailed selected test cases and recorded outcomes.}\label{tab:appendix-tests}\\
-\toprule
-\textbf{ID} & \textbf{Input / method} & \textbf{Expected result} & \textbf{Recorded outcome}\\
-\midrule
+\newcommand{\tchead}{\toprule
+\textbf{ID} & \textbf{Input / method} & \textbf{Expected result} &
+\textbf{Recorded outcome} & \textbf{Edge or failure case} & \textbf{Bug found / fix}\\
+\midrule}
+
+\begin{landscape}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}}
+\caption{Selected test cases with outcomes, edge cases and defects.}\label{tab:appendix-tests}\\
+\tchead
 \endfirsthead
-\toprule
-\textbf{ID} & \textbf{Input / method} & \textbf{Expected result} & \textbf{Recorded outcome}\\
-\midrule
+\tchead
 \endhead
-TC-05 & Dataset integrity over 15 pilot cases & Required fields, hashes, spans and referenced logs pass & 138 checks, 0 failures.\\
-TC-06 & Two blind annotation sheets and agreement script & Agreement is measured and disagreements are retained & Verdict $\kappa=0.90$; seven disagreements adjudicated.\\
-TC-10 & Key extraction with valid keys and lookalikes & Valid keys are located; \texttt{UTF-8}, \texttt{SHA-256} and similar strings are rejected under the allow-list & 7/7 pass.\\
-TC-11 & PR title, branch and commit reference the same ticket & One observed \texttt{TRACKS} edge with provenance & Expected result; all three locations recorded.\\
-TC-12 & PR contains no ticket key & Event and PR node persist without an edge & Expected \texttt{no\_key}.\\
-TC-13 & PR references an unknown ticket & No invented ticket node or edge is created & Expected \texttt{unknown\_key}.\\
-TC-14 & Duplicate delivery and repeated link reference & No duplicate event/edge; dismissed/revoked states are respected & Expected deduplication outcomes.\\
-TC-15 & Injected database failure and unauthorized roles & Atomic rollback; unauthorized writes are refused & Both behaviors observed.\\
-TC-17 & Analyser on 15 pilot cases & Changed files/tests/symbols found; unchanged symbols not flagged & 29/29 files, 14/14 tests, 11/11 symbols, 21/21 hard negatives.\\
-TC-18 & Analyser on throwaway TypeScript/Python repositories & Nested, deleted, dynamic, caller, coverage and publish behavior works & 18/18 tests pass.\\
-TC-20 & Fabricated citations through verifier and gate & Fake citations are removed; verdict is downgraded or rejected & Gate rejects unsupported decisive evidence.\\
-TC-21 & Mock ingestion redelivery, ordering, missed delivery and outage & Final state converges; stale checkpoints are visible and reconciliation is explicit & 4/4 in-memory engine tests pass.\\
-TC-22 & Real analyser output through graph provider and packet builder & Diff, symbol and test slots fill; control without edges loses derived evidence & Both production/control runs behave as expected.\\
-INT-01 & GitHub/Jira/Figma adapter and webhook-path review & Authenticated supported payloads normalize to the shared envelope & Implementation and route branches recorded; provider rehearsal is separate.\\
-INT-02 & Invalid authenticity, duplicate, ignored Figma event, missing Jira changelog and oversized body & Reject, deduplicate, ignore or preserve safely according to provider semantics & Guards and constraints implemented; fixture execution is the next validation step.\\
+TC-05 & Dataset integrity over 15 pilot cases & Fields, hashes, spans and referenced logs pass & 127 of 138 pass (5 December) & Spans and line ranges out of bounds; label leak; secret scan & All 11 failures are referenced test logs missing from the repository (U-008), open\\
+TC-06 & Two blind annotation sheets and agreement script & Agreement measured; disagreements retained & Verdict $\kappa=0.90$; seven adjudicated & Incomplete sheet reported, not scored & D-03 empty sheet; D-07 wrong answer key; both closed\\
+TC-10 & Key extraction with valid keys and lookalikes & Valid keys found; lookalikes rejected & 7 of 7 pass & \texttt{UTF-8}, \texttt{SHA-256}, \texttt{UNI-0123} & Project allow-list needed to reject lookalikes\\
+TC-11 & Title, branch and commit name one ticket & One \texttt{TRACKS} edge with provenance & As expected & Same key in three places & None recorded\\
+TC-12 & Pull request with no ticket key & Event and node stored, no edge & \texttt{no\_key} & No key & None recorded\\
+TC-13 & Pull request naming an unknown ticket & No invented node or edge & \texttt{unknown\_key} & Missing target & None recorded\\
+TC-14 & Duplicate delivery and repeated reference & No duplicate; reviewer decisions respected & As expected & Dismissed and revoked links & Partial index conflict condition corrected during development\\
+TC-15 & Injected database failure; unauthorised roles & Atomic rollback; writes refused & Both observed & Failure after the event row & None recorded\\
+TC-17 & Analyser on 15 pilot cases & Changes found; unchanged symbols not flagged & 29/29 files, 14/14 tests, 11/11 symbols, 21/21 unchanged & Hard negatives; configuration change & One changed span missed (P06-S3, key in \texttt{package.json}), open\\
+TC-18 & Analyser on throwaway repositories & Nested, deleted, dynamic, caller, coverage and publish behaviour & 18 of 18 pass & Dynamic calls listed as unresolved & None recorded\\
+TC-20 & Fabricated citations through verifier and gate & Removed; verdict downgraded & As expected (stub model) & All citations fabricated & None recorded\\
+TC-21 & Mock redelivery, reordering, missed delivery, outage & Final state converges; staleness visible & 4 of 4 pass & Outage and recovery & D-12: application never marked a source stale, closed\\
+TC-22 & Analyser output through graph provider and packet builder & Slots fill; control without edges loses them & As expected & Control run without edges & D-11: two-hop walk missed symbols, closed\\
+TC-23 & Workflow proposal, approval and Rule 2 & Stored only after approval; approved state silent & As expected & No history: four-hour default & D-14: no grace period or freshness guard, closed\\
+TC-24 & Real model on a smoke fixture & Schema-valid, gated verdict & \texttt{PARTIAL}, one citation & Output replayed with no citation and a fabricated span & None recorded\\
+TC-25 & No model server & Abstention with reason & 7 of 7 checks & Connection refused & None recorded\\
+INT-01 & Adapter and webhook path review & Supported payloads normalise & Recorded; provider rehearsal separate & Numeric pull-request identifiers & U-005: numeric numbers read as unknown, fixed; Figma webhook identity open\\
+INT-02 & Bad authenticity, duplicate, ignored event, missing changelog, oversized body & Reject, deduplicate, ignore or keep safely & Guards implemented; fixture execution pending & All inputs are failure inputs & U-006: passcode kept in raw payload, open\\
 \bottomrule
 \end{longtable}
+\end{landscape}
 
-\noindent Full test descriptions and commands are in Chapter~8 and
-\texttt{docs/INTEGRATION\_WEBHOOK\_TESTING.md}.
+\noindent Full test descriptions and commands are in Chapter~\ref{ch:testing}
+and \texttt{docs/INTEGRATION\_WEBHOOK\_TESTING.md}. D-numbers refer to
+Table~\ref{tab:defects} and U-numbers to Appendix~\ref{tab:appendix-actions}.

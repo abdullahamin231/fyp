@@ -1,26 +1,71 @@
-\chapter{Proposal Action Register}
+\chapter{Form 10: Panel Action Register}
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}}
-\caption{Proposal-panel actions and evidence.}\label{tab:appendix-actions}\\
-\toprule
-\textbf{Panel action} & \textbf{Response} & \textbf{Owner} & \textbf{Status} & \textbf{Evidence / next step}\\
-\midrule
+This is the carried record of panel and supervisor feedback, in the columns of
+Form~10 of the FYP Handbook 2026. It holds the eleven proposal-defence comments
+(P-01 to P-11, as received in Chapter~3), the findings of supervisor review R03
+(U-001 to U-020; U-001 to U-014 were first raised in earlier rounds of the same
+register) and the open team decisions that need a supervisor response (A-27 to
+A-31). Original identifiers are kept. Statuses are the team's, as of
+\textbf{5~December 2026}. The \emph{Panel status} column (Accepted or Carry
+forward) is left blank for the panel. No comment from the mid evaluation is
+recorded in the repository or the workbook.
+
+\noindent Abbreviations: Ab~=~Abdullah Amin, Ha~=~Haaniah Ismail, Mi~=~Mishal
+Fatima, All~=~all three. \emph{F1}~=~before the FYP-1 final evaluation; no
+calendar date has been agreed. Workbook means the FYP project workbook,
+revision~4.
+
+\newcommand{\tenhead}{\toprule
+\textbf{ID} & \textbf{Raised at} & \textbf{Required action or criticism} &
+\textbf{Owner} & \textbf{Due by} & \textbf{Status} &
+\textbf{Evidence link or note} & \textbf{Panel status}\\
+\midrule}
+
+\begin{landscape}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.052\linewidth}>{\raggedright\arraybackslash}p{0.085\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.055\linewidth}>{\raggedright\arraybackslash}p{0.055\linewidth}>{\raggedright\arraybackslash}p{0.065\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.065\linewidth}}
+\caption{Form 10 panel action register.}\label{tab:appendix-actions}\\
+\tenhead
 \endfirsthead
-\toprule
-\textbf{Panel action} & \textbf{Response} & \textbf{Owner} & \textbf{Status} & \textbf{Evidence / next step}\\
-\midrule
+\tenhead
 \endhead
-Reduce PM involvement in the loop & Automate evidence collection and bounded verification; retain human review for conflicts, abstentions and policy decisions. & Abdullah / All & Addressed & \texttt{apps/worker/src/verifier/}; verdict gate and reviewer findings.\\
-Research LLM choice and resources & Keep the model behind a typed local client seam, record model/run metadata, and evaluate local resource requirements before deployment. & Abdullah & In progress & \texttt{apps/worker/src/model/}; \texttt{docs/model-runtime.md}; benchmark latency, memory and quantisation.\\
-Add traceability & Link requirements to design, graph edges, packets, citations, verdicts and tests. & Mishal / Abdullah & Partial & \texttt{docs/traceability/}; complete FR-22--FR-24 anchors.\\
-Document LLM use and capacity & Classify GenAI assistance per artefact and distinguish development assistance from the product verifier model. & All / Haaniah & Addressed & \texttt{docs/genai\_register.md}; worksheet Section 10.\\
-Validate the dataset & Use blind annotation, adjudication and agreement metrics before relying on labels. & Mishal / Annotators & Pilot complete & $\kappa=0.90$ pilot; supervisor audit and evaluation freeze remain.\\
-Treat comments as semantics & Restrict analysis claims to codebases with meaningful names, comments, filenames and directory structure; disclose failures outside that scope. & Haaniah / Mishal & Addressed as scope & Analyser documentation and limitations in Chapters 4, 6 and 8.\\
-Robust context management and large-code design & Use deterministic, size-bounded packets with slot budgets, omission manifests, content hashes and bounded verifier passes. & Abdullah & Addressed & \texttt{packet/assemble.ts}, \texttt{packet/builder.ts}, \texttt{verifier/loop.ts}.\\
-Overall work and presentation were good & Preserve the approved direction and make validation, ownership and limitations explicit. & All & Addressed & Chapters 3, 6, 8, 9 and the evaluation worksheet.\\
+P-01 & Proposal defence & Research how project-manager involvement can be reduced. & All & F1; measure in FYP-2 & Partly & Configuration proposal and approval (FR-29, \texttt{a650f01}); role-edge routing (Ch.~7). Intervention metrics not measured. & \\
+P-02 & Proposal defence & Research which language model and resources will be used. & Ab & F1 & Partly & Model and hardware recorded (Ch.~7); selection protocol committed after the model was run; no candidate comparison or resource measurement. & \\
+P-03 & Proposal defence & Add a traceability aspect. & Mi, Ab & FYP-2 & Partly & 43-row matrix (Ch.~4). Commit-pinned \texttt{SATISFIES} anchor and policy P4 designed only. & \\
+P-04 & Proposal defence & State where language models are used, at what level, and which. & All & F1 & Done & Autonomy ladder and usage register (Ch.~5). & \\
+P-05 & Proposal defence & Validate the dataset. & Mi, annotators & F1 & Partly & Pilot $\kappa=0.90$; external $\alpha=0.64$ inconclusive; supervisor audit and freeze outstanding (Ch.~\ref{ch:testing}). & \\
+P-06 & Proposal defence & Code comments carry semantics; take well-commented projects. & Ha, Mi & FYP-2 & Partly & Symbol cards built; comments-stripped ablation not run (Ch.~\ref{ch:testing}). & \\
+P-07 & Proposal defence & Limit scope to informative names, comments, structure and filenames. & Ha, Mi & FYP-2 & Partly & Eligibility rubric and repository catalogue; scoring script and low-documentation cohort not built. & \\
+P-08 & Proposal defence & Factor in robust context management. & Ab & FYP-2 & Partly & Deterministic packet with budgets and manifest (Ch.~6); hybrid retrieval outstanding. & \\
+P-09 & Proposal defence & Explore use of the model for large code design. & Ab & FYP-2 & Open & Scalability benchmark designed only (Ch.~\ref{ch:testing}). & \\
+P-10 & Proposal defence & Include the validation process. & All & FYP-2 & Partly & Five-layer plan (Ch.~\ref{ch:fyp2plan}); only the data layer is executed. & \\
+P-11 & Proposal defence & Link functional and non-functional requirements to exact lines of code. & Mi & FYP-2 & Partly & Anchoring granularity defined (Ch.~4, Ch.~5); anchoring not implemented. & \\
+\midrule
+U-001 & Review R03 & Fix the evaluation baseline: one SHA, matching report and runnable configuration. & All & F1 & Partly & Report names one build (Appendix~\ref{ch:appendix-repository}); no release tag; application of migrations 00046 and 00047 to the live project is not recorded. & \\
+U-002 & Review R03 & Report and worksheet disagree on what is complete. & All & F1 & Partly & Chapters rewritten against the current build in version~2.0; each owner's review outstanding. & \\
+U-003 & Review R03 & Clean builds and an accurate 43-row traceability matrix. & Ab, Ha & F1 & Done & Types, lint, build and 498 tests pass (Ch.~\ref{ch:testing}); matrix restated (\texttt{docs/traceability/}). Phase denominator awaits approval, see A-27. & \\
+U-004 & Review R03 & Source events do not complete the central workflow. & Ha, Mi, Ab & F1 & Partly & Provider ingestion reaches the graph; failed polls now mark sources stale (\texttt{acb7268}). No recorded run from a live provider event to a verdict. & \\
+U-005 & Review R03 & Provider payload identity defects. & Ha & F1 & Partly & Numeric pull-request numbers are accepted. The Figma webhook path still falls back to the subscription's \texttt{webhook\_id} as delivery identity; Figma is polled. & \\
+U-006 & Review R03 & Webhook passcode retained in the stored raw payload. & Ha & F1 & Open & \texttt{persistDelivery} still stores the payload as received. & \\
+U-007 & Review R03 & Local model and deployment unproved. & Ab & F1; deployment FYP-2 & Partly & One real-model smoke run (28~November) and one model-unavailable run (1~December) committed under \texttt{docs/evidence/}. No latency, memory or egress measurement; single-host deployment not built. & \\
+U-008 & Review R03 & Pilot credibility: missing test logs, external rows and audit. & Mi & F1 & Open & Workbook task T-05, not started. & \\
+U-009 & Review R03 & GenAI classifications and attribution inconsistent. & All, Ha coordinates & F1 & Partly & Form~13 (Appendix~\ref{ch:appendix-form13}); member confirmations and signatures outstanding. & \\
+U-010 & Review R03 & Scope and milestone decisions unresolved. & All, supervisor & F1 & Partly & Phase recorded per requirement; supervisor confirmation pending (A-27). & \\
+U-011 & Review R03 & Committee template and report presentation defects. & All & F1 & Partly & Version~2.0 restructured to the handbook contents list; signatures and final proof-read outstanding. & \\
+U-012 & Review R03 & Inspection of submitted files for hidden instructions. & Reviewer & --- & Done & Inspection recorded no suspicious content; no action required of the team. & \\
+U-013 & Review R03 & Contribution and coordination baseline: individual understanding unverified. & All & F1 & Open & Per-member artefacts in Ch.~\ref{ch:devevidence}; verification is by individual questioning. & \\
+U-014 & Review R03 & Verify external claims and references. & Ha, chapter owners & F1 & Partly & The Desai reference now carries a DOI; commercial comparisons are from documentation and not trialled (Ch.~2). & \\
+U-015 & Review R03 & No frozen scenario evidence for model-dependent behaviour. & Ab & F1 & Open & Of T1--T11 only T10 is recorded as a scenario run, with a stub model. & \\
+U-016 & Review R03 & Provenance of the external agreement figure ($\alpha$ 0.48 revised to 0.64). & Mi & F1 & Open & Revised run reported in Ch.~\ref{ch:testing}; its script output and interval are not committed. & \\
+U-017 & Review R03 & Gate-metric tiles must be labelled as safety telemetry, not model accuracy. & Ab & F1 & Open & Not re-checked since it was raised. & \\
+U-018 & Review R03 & Bind Figma request and content to the selected version. & Ha & F1 & Done & \texttt{acb7268}, migration 00044; tests. No live demonstration. & \\
+U-019 & Review R03 & Provider secrets and tokens stored unchanged. & Ha, Ab reviews & F1 & Open & Plain text by team decision, encryption scheduled (A-28). Not an approved exception. & \\
+U-020 & Review R03 & Recover queued delivery, prevent duplicate recipient rows, move notifications on a person merge. & Ha, Ab, Mi & F1 & Done & \texttt{acb7268}, migration 00045; 19 routing tests. Live demonstration outstanding. & \\
+\midrule
+A-27 & Team decision, 30~Nov & Confirm the FYP-1 and FYP-2 phase boundary used for any completion figure. & All, supervisor & F1 & Open & Phase column in the matrix; FR-29 moved to FYP-1 on 5~December. & \\
+A-28 & Team decision, 13~Nov & Acknowledge the plan to reinstate secret encryption. & Ha & F1 & Open & \texttt{packages/contracts/src/secret-box.ts} is a pass-through. & \\
+A-29 & Team decision, 1~Dec & Resolve the recorded traceability discrepancies. & Mi, Ha & F1 & Partly & Four decided (\texttt{d1636d9}); demo-step tokens and non-functional owners open. & \\
+A-30 & Team question, 1~Dec & Decide whether the model chat page is in scope. & All & F1 & Open & No evaluable claim attached to the page. & \\
+A-31 & Handbook requirement & Diagram check by another faculty member. & All & F1 & Open & No faculty member approached. & \\
 \bottomrule
 \end{longtable}
-
-\noindent The register is consolidated from the panel comments supplied in the
-mid-evaluation worksheet. Open items are recorded as planned validation rather
-than presented as completed results.
+\end{landscape}
