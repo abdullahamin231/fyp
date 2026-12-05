@@ -34,7 +34,7 @@
 \draw[line width=0.7pt] (\hostR,\hostT) -- (\hostR+\hostD,\hostT+\hostD);
 \draw[line width=0.7pt, fill=white] (\hostL,\hostB) rectangle (\hostR,\hostT);
 \node[anchor=north west, font=\scriptsize, align=left] at ({\hostL+0.1},{\hostT-0.05})
-  {\guillemotleft device\guillemotright\ \textbf{Self-hosted machine or VM}\ \ \textperiodcentered\ \
+  {\guillemotleft device\guillemotright\ \textbf{Target: self-hosted machine or VM (not built)}\ \ \textperiodcentered\ \
    \guillemotleft execution environment\guillemotright\ \textbf{Docker Compose}\\
    \textit{Deployment boundary: no repository, ticket or design content crosses it.}};
 
@@ -87,11 +87,11 @@
   {\textbf{Why the model server is its own container.}
    It is the only component with a GPU dependency and the only one whose
    failure must degrade rather than stop the system. If it is down, the
-   worker still ingests, Rules~1--3 still fire, and criterion verification
+   worker still ingests, the rules still fire, and criterion verification
    is marked unavailable --- never silently skipped (sec.~14).};
 
 \node[note=5.4cm,anchor=north west] at (5.7,-7.2)
-  {\textbf{Secrets and tokens.} OAuth tokens encrypted at rest with
+  {\textbf{Secrets and tokens (target).} OAuth tokens encrypted at rest with
    least-privilege read-only scopes, held by the API container only; the
    model server has no network credentials at all. Revocation path
    documented (sec.~14).};
@@ -108,7 +108,7 @@
    (sec.~8.1). No path leaves the boundary carrying artifact content.};
 
 \node[note=11.5cm,anchor=north west] at (-0.4,-10.0)
-  {\textbf{Degraded modes, demonstrated not asserted.}
+  {\textbf{Intended degraded modes.}
    \ \ \emph{Model server down} --- deterministic rules and unresolved-evidence
    reporting continue; one full benchmark pass is run with the model server
    switched off, showing which capabilities survive and which numbers drop

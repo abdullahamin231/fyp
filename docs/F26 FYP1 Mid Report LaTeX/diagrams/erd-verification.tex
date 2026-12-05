@@ -1,0 +1,130 @@
+% Generated from supabase/migrations 00001-00048: verification, findings and delivery.
+% Column lists come from the migrated database; layout is set by hand.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (verificationjobs) at (0,0) {%
+    \textbf{\normalsize verification\_jobs}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \textit{FK}\ criterion\_node\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ base\_commit : text\\
+    \phantom{PK}\ head\_commit : text\\
+    \phantom{PK}\ state : verification\_job\_state\\
+    \phantom{PK}\ attempts : int\\
+    \phantom{PK}\ priority : int\\
+    \phantom{PK}\ enqueued\_at : tstz\\
+    \phantom{PK}\ started\_at : tstz\\
+    \phantom{PK}\ finished\_at : tstz\\
+    \phantom{PK}\ last\_stop\_reason : stop\_reason\\
+    \phantom{PK}\ last\_error : text\\
+    \textit{FK}\ requested\_by $\rightarrow$ users\\
+    \phantom{PK}\ idempotency\_key : text\\
+    \phantom{PK}\ criterion\_version : text\\
+    \phantom{PK}\ criterion\_text : text};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (contextpackets) at (7.4,0) {%
+    \textbf{\normalsize context\_packets}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ criterion\_node\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ base\_commit : text\\
+    \phantom{PK}\ head\_commit : text\\
+    \phantom{PK}\ token\_budget : int\\
+    \phantom{PK}\ slot\_budgets : jsonb\\
+    \phantom{PK}\ manifest : jsonb\\
+    \phantom{PK}\ prompt\_hash : text\\
+    \phantom{PK}\ packet\_hash : text};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (verdicts) at (14.8,0) {%
+    \textbf{\normalsize verdicts}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ packet\_id $\rightarrow$ context\_packets\\
+    \phantom{PK}\ status : verdict\_status\\
+    \phantom{PK}\ evidence : jsonb\\
+    \phantom{PK}\ reason : text\\
+    \phantom{PK}\ missing\_evidence : text\\
+    \phantom{PK}\ divergence\_tag : divergence\_tag\\
+    \phantom{PK}\ freshness\_state : freshness\_state\\
+    \phantom{PK}\ review\_required : bool\\
+    \phantom{PK}\ reason\_code : reason\_code\\
+    \phantom{PK}\ pass\_count : int\\
+    \phantom{PK}\ stop\_reason : stop\_reason\\
+    \phantom{PK}\ gate\_outcome : gate\_outcome\\
+    \phantom{PK}\ model\_and\_run : jsonb\\
+    \textit{FK}\ job\_id $\rightarrow$ verification\_jobs};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (findings) at (22.4,0) {%
+    \textbf{\normalsize findings}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ subject\_node\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ origin : finding\_origin\\
+    \textit{FK}\ rule\_id $\rightarrow$ rules\\
+    \textit{FK}\ rule\_version $\rightarrow$ rules\\
+    \textit{FK}\ verdict\_id $\rightarrow$ verdicts\\
+    \phantom{PK}\ kind : finding\_kind\\
+    \phantom{PK}\ idempotency\_key : text\\
+    \phantom{PK}\ annotation : text\\
+    \phantom{PK}\ severity : severity\\
+    \phantom{PK}\ state : finding\_state\\
+    \phantom{PK}\ created\_at : tstz\\
+    \textit{FK}\ superseded\_by\_id $\rightarrow$ findings};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (findingevidence) at (30,0) {%
+    \textbf{\normalsize finding\_evidence}
+    \nodepart{two}
+    \textbf{PK}\ finding\_id $\rightarrow$ findings\\
+    \textbf{PK}\ snapshot\_id $\rightarrow$ artifact\_snapshots\\
+    \phantom{PK}\ role : text};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (verifierpasses) at (0,-8.2) {%
+    \textbf{\normalsize verifier\_passes}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ job\_id $\rightarrow$ verification\_jobs\\
+    \phantom{PK}\ pass\_no : int\\
+    \phantom{PK}\ prompt\_hash : text\\
+    \phantom{PK}\ input\_refs : jsonb\\
+    \phantom{PK}\ raw\_output : jsonb\\
+    \phantom{PK}\ parsed\_ok : bool\\
+    \phantom{PK}\ stop\_reason : stop\_reason\\
+    \phantom{PK}\ model\_and\_run : jsonb\\
+    \phantom{PK}\ started\_at : tstz\\
+    \phantom{PK}\ duration\_ms : int};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (auditlog) at (14.8,-8.2) {%
+    \textbf{\normalsize audit\_log}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ finding\_id $\rightarrow$ findings\\
+    \textit{FK}\ actor\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ action : audit\_action\\
+    \phantom{PK}\ reason : text\\
+    \phantom{PK}\ evidence\_snapshot : jsonb\\
+    \phantom{PK}\ at : tstz};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (notifications) at (22.4,-8.2) {%
+    \textbf{\normalsize notifications}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ finding\_id $\rightarrow$ findings\\
+    \textit{FK}\ recipient\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ channel : notification\_channel\\
+    \phantom{PK}\ delivery\_status : delivery\_status\\
+    \phantom{PK}\ delivered\_at : tstz};
+  \node[table=uVerify, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (routingoutcomes) at (30,-8.2) {%
+    \textbf{\normalsize routing\_outcomes}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ finding\_id $\rightarrow$ findings\\
+    \textit{FK}\ node\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ outcome : routing\_outcome\\
+    \phantom{PK}\ reason : unroutable\_reason\\
+    \phantom{PK}\ hops : int2\\
+    \phantom{PK}\ created\_at : tstz};
+  \draw[rel] ([yshift=-1.4cm]verdicts.north east) -- ([yshift=-1.4cm]verdicts.north east -| findings.west) node[card, pos=0.0, anchor=south west]{1} node[card, pos=1.0, anchor=south east]{0..1};
+  \draw[rel] ([yshift=-1.4cm]contextpackets.north east) -- ([yshift=-1.4cm]contextpackets.north east -| verdicts.west) node[card, pos=0.0, anchor=south west]{1} node[card, pos=1.0, anchor=south east]{0..*};
+  \draw[rel] (verificationjobs.north) -- ++(0,0.8) -| (verdicts.north) node[card, pos=0.04, anchor=south west]{0..1} node[card, pos=0.96, anchor=south west]{0..1};
+  \draw[rel] (verifierpasses.north) -- (verifierpasses.north |- verificationjobs.south) node[card, pos=0.1, anchor=south west]{0..*} node[card, pos=0.9, anchor=north west]{1};
+  \draw[rel] ([yshift=-1.4cm]findings.north east) -- ([yshift=-1.4cm]findings.north east -| findingevidence.west) node[card, pos=0.0, anchor=south west]{1} node[card, pos=1.0, anchor=south east]{0..*};
+  \draw[rel] (notifications.north) -- (notifications.north |- findings.south) node[card, pos=0.1, anchor=south west]{0..*} node[card, pos=0.9, anchor=north west]{1};
+  \draw[rel] ([yshift=-0.6cm]auditlog.north east) -- ++(0.6,0) |- ([xshift=-1.9cm,yshift=-0.45cm]findings.south) -- ([xshift=-1.9cm]findings.south)
+    node[card, pos=0.97, anchor=north east]{0..1};
+  \draw[rel] (routingoutcomes.north) -- ++(0,0.5) -| ([xshift=1.9cm]findings.south)
+    node[card, pos=0.97, anchor=north west]{1};
+  \node[note=7.5cm, anchor=north west] at (0,-14.2) {Columns marked $\rightarrow$ nodes, rules or workspaces refer to schema parts 1 and 3. Nothing in the application writes \textit{finding\_evidence} yet, so rule findings keep no cited snapshot.};
+\end{tikzpicture}

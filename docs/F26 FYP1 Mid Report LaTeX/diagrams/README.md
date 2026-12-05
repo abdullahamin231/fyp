@@ -1,4 +1,4 @@
-# UNIFY diagrams — all twelve, one folder
+# UNIFY diagrams — all fifteen, one folder
 
 Plain TikZ sources for the mid report, all three owners together. No tikz-uml
 is needed; they compile in any TeX Live and sit fine next to
@@ -8,16 +8,19 @@ is needed; they compile in any TeX Live and sit fine next to
 |---|---|---|---|---|
 | `usecase.tex` | Use-case diagram, four roles + GitHub/Jira/Figma/Slack | Mishal | ch4 | §1.1, §15.1, §7.3, §23.1, §26.2 |
 | `domain-model.tex` | Domain/class model of graph entities and edge types | Mishal | ch5 | §9.1, §9.2, §22.1, §22.4, §26.1 |
-| `erd.tex` | ERD of the PostgreSQL schema (13 tables) | Mishal | ch5 | §8.3, §8.4, §9.3, §9.9, §11.5–11.8, §22 |
+| `erd.tex` | ERD: events, evidence graph, rules | Mishal | ch5 | generated from migrations 00001–00048 |
+| `erd-verification.tex` | ERD: verification, findings, delivery | Mishal | ch5 | generated from the migrations |
+| `erd-tenancy.tex` | ERD: tenancy, integrations, identity | Mishal | ch5 | generated from the migrations |
+| `as-built.tex` | The FYP-1 build as it runs | — | ch5 §System Architecture | repository |
 | `anchor-reanchoring.tex` | Requirement→code anchor, re-anchoring order, broken state | Mishal | ch5 | §22.1–22.4 |
 | `layered-arch.tex` | Layered architecture + trust boundary | Abdullah | ch5 §System Architecture | §8.1 |
 | `components.tex` | Component/interface view (API, worker, queue, DB, model server) | Abdullah | ch5 §Architectural Components | §8.2, §8.3 |
 | `dfd.tex` | Data-flow diagram of the full pipeline | Abdullah | ch5 §Process / Behavior Design | §8.2 |
 | `verifier-loop.tex` | Activity: bounded verifier loop into the verdict gate | Abdullah | ch5 §Process / Behavior Design | §11.4, §11.8 |
 | `autonomy-ladder.tex` | LLM autonomy ladder / usage register (L0–L4) | Abdullah | ch5 §Architecture Decisions and Rationale | §24 |
-| `05_ingestion_sequence.tex` | Sequence: duplicate, out-of-order, missed-event handling | Haaniah | *not yet wired into a chapter* | §8.3, §8.4 |
-| `06_state_machines.tex` | State machines: event processing, source freshness, finding lifecycle | Haaniah | *not yet wired into a chapter* | §8.4, §11.7, FR-16, FR-18 |
-| `11_deployment.tex` | Deployment / single-host Docker footprint incl. model server | Haaniah | *not yet wired into a chapter* | §14, §11.1, §25.5 |
+| `05_ingestion_sequence.tex` | Sequence: duplicate, out-of-order, missed-event handling | Haaniah | appendix (rendered PDF) | §8.3, §8.4 |
+| `06_state_machines.tex` | State machines: event processing, source freshness, finding lifecycle | Haaniah | appendix (rendered PDF) | §8.4, §11.7, FR-16, FR-18 |
+| `11_deployment.tex` | Deployment / single-host Docker footprint incl. model server | Haaniah | appendix (rendered PDF) | §14, §11.1, §25.5 |
 
 ## Two kinds of source (this matters for editing)
 
@@ -52,7 +55,7 @@ a 10, 11 or 12pt document class.
 
 ## Build
 
-`./build.sh` builds **all twelve** to `rendered/<name>.pdf` (+ `.png`);
+`./build.sh` builds **all fifteen** to `rendered/<name>.pdf` (+ `.png`);
 `./build.sh erd` builds one. Inside the repo the reliable invocation is the
 TeX Live container, since `pdflatex` may not be installed locally:
 

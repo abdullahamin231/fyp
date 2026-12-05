@@ -38,7 +38,7 @@ inside the boundary: it uses managed PostgreSQL and hosts the web application on
 Vercel (NFR-11, Chapter~4).
 
 \lsfigure{\input{diagrams/layered-arch}}
-  {Layered architecture and trust boundary (proposal §8.1). The ten
+  {Target layered architecture and trust boundary (proposal §8.1). The ten
            design layers are grouped into named super-bands, flows rise from
            the vendor adapter at the bottom to the reviewer surface at the
            top, only the adapter and the outbound notification channel cross
@@ -81,7 +81,7 @@ choice, not a benchmark; the choice and its order of events are recorded in
 \texttt{docs/model-runtime.md}.
 
 \lsfigure{\input{diagrams/components}}
-  {Component and interface view (proposal §8.2/§8.3): web, API,
+  {Target component and interface view (proposal §8.2/§8.3): web, API,
            worker, PostgreSQL, Redis and the local model server with their
            labelled interfaces; GitHub, Jira and Figma enter through the
            adapter, Slack leaves through notification routing. Dashed boxes
@@ -90,12 +90,18 @@ choice, not a benchmark; the choice and its order of events are recorded in
            testing and contract discipline, not for runtime.}
   {fig:components}
 
-The figure and this section describe the target deployment. The FYP-1 build
-differs from it: the web application's route handlers are the backend interface,
+The figure and this section describe the target deployment;
+Figure~\ref{fig:as-built} shows what FYP-1 runs. The FYP-1 build
+differs from the target: the web application's route handlers are the backend interface,
 the verification queue is a PostgreSQL table with no Redis, nothing is
 containerised, the database is managed by Supabase, the web application is
 hosted on Vercel, and the \texttt{tools/mock-vendor} tool shown in the figure has
 not been built.
+
+\lsfigure{\input{diagrams/as-built}}
+  {The FYP-1 build as it runs on 5~December 2026: only components that exist
+           in the repository.}
+  {fig:as-built}
 
 The model server is a separate container for two reasons that are worth stating
 explicitly, because the separation looks like over-engineering at this scale. It
@@ -268,7 +274,8 @@ autonomous write or autonomous resolution, is prohibited outright in this
 project rather than left unimplemented.
 
 \lsfigure{\input{diagrams/autonomy-ladder}}
-  {LLM autonomy ladder and usage register (proposal §24): L0–L3 with
+  {Designed LLM autonomy ladder and usage register (proposal §24; as built:
+           Table~\ref{tab:llm-register}): L0–L3 with
            the deterministic fallback each stage keeps, and L4 autonomous
            write prohibited. The invariant holds across every register row —
            no LLM output writes to the graph of truth, and no LLM output
@@ -437,7 +444,7 @@ what allows the policy layer to require that only deterministic or confirmed
 edges may produce a decisive finding.
 
 \lsfigure{\input{diagrams/domain-model}}
-  {Domain model of the evidence graph. Every association is persisted
+  {Conceptual domain model of the evidence graph. Every association is persisted
            as a typed, provenance-carrying edge; \texttt{CodeAnchor} is the
            association class on \texttt{SATISFIES}.}
   {fig:domain-model}
@@ -452,7 +459,13 @@ represented as a property of either.
 
 \section{Data Design}
 
-Figure~\ref{fig:erd} shows the relational schema. Three design rules govern it.
+Figures~\ref{fig:erd}, \ref{fig:erd-verification} and~\ref{fig:erd-tenancy}
+show the relational schema of the 26 tables, generated from migrations
+\texttt{00001}--\texttt{00048}; columns are listed in
+Appendix~\ref{ch:appendix-dictionary}. The schema and as-built diagrams were
+checked against the repository at \texttt{3c0f311} (5~December); figures
+labelled \emph{target} or \emph{designed} show the intended system. Three design
+rules govern the schema.
 
 \textbf{Graph entities share one table with a type discriminator.} Nodes of
 every type live in a single table carrying workspace, type, external identifier,
@@ -481,10 +494,17 @@ evaluation incapable of producing duplicate findings. Enforcing these in the
 schema means a logic error in the worker cannot silently violate them.
 
 \lsfigure{\input{diagrams/erd}}
-  {Entity-relationship diagram of the PostgreSQL schema. Graph entities
-           share one \texttt{nodes} table with a type discriminator; evidence
-           tables are append-only or immutable.}
+  {Schema, part 1: events, the evidence graph and rules. Graph entities share
+           one \texttt{nodes} table with a type discriminator.}
   {fig:erd}
+
+\lsfigure{\input{diagrams/erd-verification}}
+  {Schema, part 2: verification, findings and delivery.}
+  {fig:erd-verification}
+
+\lsfigure{\input{diagrams/erd-tenancy}}
+  {Schema, part 3: tenancy, provider integrations and identity.}
+  {fig:erd-tenancy}
 
 The context packet table deserves particular mention, because it is what makes a
 verdict auditable. Each packet records the criterion it was built for, the base

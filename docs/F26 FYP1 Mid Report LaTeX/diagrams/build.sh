@@ -11,7 +11,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p rendered .build
-figs=("$@"); [ ${#figs[@]} -eq 0 ] && figs=(usecase erd domain-model anchor-reanchoring layered-arch components dfd verifier-loop autonomy-ladder 05_ingestion_sequence 06_state_machines 11_deployment)
+figs=("$@"); [ ${#figs[@]} -eq 0 ] && figs=(usecase erd erd-verification erd-tenancy as-built domain-model anchor-reanchoring layered-arch components dfd verifier-loop autonomy-ladder 05_ingestion_sequence 06_state_machines 11_deployment)
 for f in "${figs[@]}"; do
   if grep -q '\\documentclass' "$f.tex"; then
     # self-contained source: compile from .build so output lands there,
