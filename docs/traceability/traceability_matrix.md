@@ -3,7 +3,7 @@
 > **Generated file — do not edit by hand.**
 > Source: [`traceability_matrix.csv`](traceability_matrix.csv)  
 > Generator: `python3 docs/traceability/build_matrix.py`  
-> CSV SHA-256 (first 12): `07d584577de4` · rows: **43** (29 FR + 14 NFR)
+> CSV SHA-256 (first 12): `e140a105d4f0` · rows: **43** (29 FR + 14 NFR)
 
 Regenerate and commit at every gate (proposal §18.1 delivery gates and the
 evaluation tag freeze, TODO §7). See [`README.md`](README.md) for column
@@ -199,7 +199,7 @@ The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5
 - **FR-26** — No comment-code consistency check exists.
 - **FR-27** — No documentation-quality score or admission warning exists.
 - **FR-28** — The gate reads the workspace's two-threshold band and holds verdicts resting on below-band links (apps/worker/test/e2e-gate.test.ts). Auto-confirmation above the band and routing to the code owner are not implemented.
-- **FR-29** — The proposal is generated from linked pull request and ticket history and stored only after approval (apps/web/src/lib/domain/workflow-config.test.ts, in-memory database stand-in). No screen calls the actions yet; application of migration 00047 to the live project is not recorded.
+- **FR-29** — The proposal is generated from linked pull request and ticket history and stored only after approval (apps/web/src/lib/domain/workflow-config.test.ts, in-memory database stand-in). No screen calls the actions yet; migration 00047 was applied to the live project on 2026-12-05.
 - **NFR-01** — Every delivery twice, a late older ticket delivery, a pull request before its ticket and a late older pull-request delivery each reach the same final state (apps/web/src/scenarios/matrix.scenario.ts, local Supabase, vendors stood in for). The last failed until migration 00048. Figma reordering is not in the suite.
 - **NFR-02** — Scenarios on a local Supabase recover an edit lost in a Jira outage, record intermediate Jira edits from the changelog, and recover a lost GitHub merge (apps/web/src/scenarios/matrix.scenario.ts). Missing for acceptance: intermediate GitHub changes such as pushes between passes are not recorded, a GitHub loss older than seven days is not looked for, and neither recovery has been tried against live vendors.
 - **NFR-03** — No full-rescan mode exists, so incremental agreement cannot be measured. NFR numbering is ch4's.
