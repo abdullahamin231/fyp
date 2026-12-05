@@ -156,7 +156,8 @@ export function fakeSupabase(options: FakeOptions = {}) {
       const total = out.length;
       if (range) out = out.slice(range[0], range[1] + 1);
       if (limit !== undefined) out = out.slice(0, limit);
-      return finish(out, total);
+      // A read returns copies, as PostgREST does: a later write must not change them.
+      return finish(out.map((row) => ({ ...row })), total);
     }
 
     /** `!inner`: attach the referenced row under its alias, dropping rows that have none. */
