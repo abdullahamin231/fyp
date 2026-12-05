@@ -83,8 +83,8 @@
 % ========================= D. reconciliation ============================
 \back{\xC}{\xN}{-16.6}{\texttt{last\_event\_id}, \texttt{last\_success\_at}}
 \call{\xN}{\xV}{-17.4}{poll vendor API for the gap}
-\back{\xV}{\xN}{-18.2}{current state}
-\call{\xN}{\xS}{-19.0}{synthesise\\reconciliation event}
+\back{\xV}{\xN}{-18.2}{current state + history}
+\call{\xN}{\xS}{-19.0}{record missed changes,\\replay current state}
 \call{\xS}{\xG}{-19.9}{apply, explicitly reconciled}
 \call{\xS}{\xC}{-20.75}{advance checkpoint}
 
@@ -103,17 +103,15 @@
    \texttt{raw\_hash} -- provenance and integrity};
 
 \node[note=5.0cm,anchor=north west] at (24.3,-9.8)
-  {\textbf{Measured as (sec.~12.1).}\\
-   duplicate suppression: 0 duplicate findings\\
-   out-of-order convergence: 100\,\% on the controlled event suite\\
-   missed-event recovery: gap closed within one reconciliation interval};
+  {\textbf{What recovery covers.}\\
+   Jira: current issue, plus intermediate edits from its changelog\\
+   GitHub: open pull requests, and merges or closes of the last 7 days\\
+   Figma: versions since the stored mark};
 
 \node[note=5.0cm,anchor=north west] at (24.3,-13.8)
-  {\textbf{If the vendor stays unreachable.}
-   Past the configured threshold the adapter sets
-   \texttt{checkpoints.source\_stale}, every dependent artifact is marked
-   \textbf{SOURCE\_STALE}, and findings computed from it are downgraded
-   rather than served from old data (sec.~11.7, 14).};
+  {\textbf{If a pass fails.}
+   The checkpoint of the repository, project or file is marked stale; new
+   verdicts are downgraded and rules hold due findings until a pass succeeds.};
 
 \node[note=5.0cm,anchor=north west] at (24.3,-18.6)
   {\textbf{Notation.} Solid arrow = synchronous call; dashed arrow = return

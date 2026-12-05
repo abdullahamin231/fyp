@@ -17,8 +17,9 @@
 \texttt{autonomy-ladder.tex} & Human involvement by decision level & Reviewer findings, abstention and verdict gate.\\
 \texttt{06\_state\_machines.tex} & Event, freshness and finding lifecycle & Duplicate handling, stale sources and review state transitions.\\
 \texttt{05\_ingestion\_sequence.tex} & Source delivery sequence & Authentication, normalization, idempotency and reconciliation boundary.\\
-\texttt{11\_deployment.tex} & Single-host deployment footprint & Containers, volumes, ports and the inbound/outbound boundary.\\
-\texttt{erd.tex} & Relational evidence graph schema & Supabase nodes, edges, events, packets, verdicts and findings.\\
+\texttt{11\_deployment.tex} & Target single-host deployment & Not built; compare the as-built view in Chapter~5.\\
+\texttt{erd.tex}, \texttt{erd-verification.tex}, \texttt{erd-tenancy.tex} & Relational schema in three parts & All 26 tables, generated from the migrations.\\
+\texttt{as-built.tex} & The FYP-1 build as it runs & Web application, poll loop, Supabase, worker and model server.\\
 \texttt{anchor-reanchoring.tex} & Requirement-to-code anchoring & FR-22--FR-24 design and future commit-pinned anchors; the example shown is invented.\\
 \bottomrule
 \end{longtable}
@@ -44,7 +45,7 @@ above.
   {fig:state-machines}
 
 \lsfigure{\includegraphics{diagrams/rendered/11_deployment.pdf}}
-  {Deployment view: the single-host Docker Compose footprint, including the
+  {Target deployment view, not built: the single-host Docker Compose footprint, including the
    local model server, named volumes and the inbound/outbound boundary
    (proposal \S14).}
   {fig:deployment}

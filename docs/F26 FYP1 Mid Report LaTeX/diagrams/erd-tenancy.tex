@@ -1,0 +1,126 @@
+% Generated from supabase/migrations 00001-00048: tenancy, integrations and identity.
+% Column lists come from the migrated database; layout is set by hand.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[table=uGraph, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (workspacemembers) at (0,0) {%
+    \textbf{\normalsize workspace\_members}
+    \nodepart{two}
+    \textbf{PK}\ workspace\_id $\rightarrow$ workspaces\\
+    \textbf{PK}\ user\_id $\rightarrow$ users\\
+    \phantom{PK}\ role : workspace\_role\\
+    \phantom{PK}\ created\_at : tstz};
+  \node[table=uGraph, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (workspaceinvitations) at (7.6,0) {%
+    \textbf{\normalsize workspace\_invitations}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \phantom{PK}\ invited\_email : text\\
+    \textit{FK}\ invited\_by $\rightarrow$ users\\
+    \phantom{PK}\ role : workspace\_role\\
+    \phantom{PK}\ status : invitation\_status\\
+    \phantom{PK}\ created\_at : tstz\\
+    \phantom{PK}\ responded\_at : tstz};
+  \node[table=uIngest, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (integrationapps) at (15.2,0) {%
+    \textbf{\normalsize integration\_apps}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \phantom{PK}\ provider : source\_tool\\
+    \phantom{PK}\ client\_id : text\\
+    \phantom{PK}\ client\_secret\_ciphertext : text\\
+    \phantom{PK}\ webhook\_secret\_ciphertext : text\\
+    \textit{FK}\ created\_by $\rightarrow$ users\\
+    \phantom{PK}\ created\_at : tstz\\
+    \phantom{PK}\ updated\_at : tstz\\
+    \phantom{PK}\ criteria\_field : text};
+  \node[table=uIngest, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (integrationconnections) at (22.8,0) {%
+    \textbf{\normalsize integration\_connections}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \phantom{PK}\ provider : source\_tool\\
+    \phantom{PK}\ external\_account\_id : text\\
+    \phantom{PK}\ external\_account\_name : text\\
+    \phantom{PK}\ access\_token\_ciphertext : text\\
+    \phantom{PK}\ refresh\_token\_ciphertext : text\\
+    \phantom{PK}\ token\_expires\_at : tstz\\
+    \phantom{PK}\ webhook\_secret\_ciphertext : text\\
+    \phantom{PK}\ scopes : text[]\\
+    \textit{FK}\ created\_by $\rightarrow$ users\\
+    \phantom{PK}\ created\_at : tstz\\
+    \phantom{PK}\ updated\_at : tstz\\
+    \phantom{PK}\ connected\_account\_id : text};
+  \node[table=uGraph, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (profiles) at (30.4,0) {%
+    \textbf{\normalsize profiles}
+    \nodepart{two}
+    \textbf{PK}\ id $\rightarrow$ users\\
+    \phantom{PK}\ email : text\\
+    \phantom{PK}\ full\_name : text\\
+    \phantom{PK}\ avatar\_url : text\\
+    \phantom{PK}\ created\_at : tstz\\
+    \phantom{PK}\ updated\_at : tstz};
+  \node[table=uIngest, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (analysistargets) at (0,-11.2) {%
+    \textbf{\normalsize analysis\_targets}
+    \nodepart{two}
+    \textbf{PK}\ workspace\_id $\rightarrow$ workspaces\\
+    \textbf{PK}\ repo\_full\_name : text\\
+    \phantom{PK}\ test\_command : text\\
+    \phantom{PK}\ created\_at : tstz\\
+    \phantom{PK}\ updated\_at : tstz};
+  \node[table=uIngest, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (figmawatchedfiles) at (7.6,-11.2) {%
+    \textbf{\normalsize figma\_watched\_files}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \phantom{PK}\ file\_key : text\\
+    \phantom{PK}\ file\_name : text\\
+    \phantom{PK}\ last\_seen\_version\_id : text\\
+    \phantom{PK}\ last\_polled\_at : tstz\\
+    \phantom{PK}\ last\_poll\_error : text\\
+    \textit{FK}\ created\_by $\rightarrow$ users\\
+    \phantom{PK}\ created\_at : tstz};
+  \node[table=uIngest, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (integrationdeliveries) at (22.8,-11.2) {%
+    \textbf{\normalsize integration\_deliveries}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \phantom{PK}\ provider : source\_tool\\
+    \phantom{PK}\ vendor\_delivery\_id : text\\
+    \phantom{PK}\ event\_id : text\\
+    \phantom{PK}\ raw\_payload : jsonb\\
+    \phantom{PK}\ received\_at : tstz};
+  \node[table=uGraph, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (personidentities) at (30.4,-11.2) {%
+    \textbf{\normalsize person\_identities}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \textit{FK}\ workspace\_id $\rightarrow$ workspaces\\
+    \textit{FK}\ person\_node\_id $\rightarrow$ nodes\\
+    \phantom{PK}\ tool : source\_tool\\
+    \phantom{PK}\ external\_account\_id : text\\
+    \phantom{PK}\ display\_name : text\\
+    \phantom{PK}\ handle : text\\
+    \phantom{PK}\ email : text\\
+    \phantom{PK}\ source\_class : source\_class\\
+    \phantom{PK}\ first\_seen : tstz\\
+    \phantom{PK}\ last\_seen : tstz};
+  \node[table=uGraph, anchor=north, font=\fontsize{8.3pt}{9.9pt}\selectfont\ttfamily] (workspaces) at (15.2,-7.0) {%
+    \textbf{\normalsize workspaces}
+    \nodepart{two}
+    \textbf{PK}\ id : uuid\\
+    \phantom{PK}\ name : text\\
+    \phantom{PK}\ slug : text\\
+    \textit{FK}\ created\_by $\rightarrow$ users\\
+    \phantom{PK}\ created\_at : tstz\\
+    \phantom{PK}\ link\_policy : jsonb\\
+    \phantom{PK}\ workflow\_state\_map : jsonb};
+  \coordinate (bus) at (0,-6.3);
+  \coordinate (lbus) at (0,-10.6);
+  \draw[rel] (workspacemembers.south) -- (workspacemembers.south |- bus) -| (workspaces.north);
+  \draw[rel] (workspaceinvitations.south) -- (workspaceinvitations.south |- bus) -| (workspaces.north);
+  \draw[rel] (integrationapps.south) -- (integrationapps.south |- bus) -| (workspaces.north);
+  \draw[rel] (integrationconnections.south) -- (integrationconnections.south |- bus) -| (workspaces.north);
+  \draw[rel] (integrationdeliveries.north) -- (integrationdeliveries.north |- lbus) -| (workspaces.south);
+  \draw[rel] (figmawatchedfiles.north) -- (figmawatchedfiles.north |- lbus) -| (workspaces.south);
+  \draw[rel] (analysistargets.north) -- (analysistargets.north |- lbus) -| (workspaces.south);
+  \draw[rel] (personidentities.north) -- (personidentities.north |- lbus) -| (workspaces.south);
+  \node[note=7.5cm, anchor=north west] at (0,-16.4) {Each table joined to \textit{workspaces} carries a \texttt{workspace\_id} foreign key. \textit{users} is the authentication provider's table. Token and secret columns named \texttt{ciphertext} hold plain text in this build.};
+\end{tikzpicture}
