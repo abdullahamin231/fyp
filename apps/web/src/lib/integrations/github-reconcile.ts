@@ -3,18 +3,21 @@ import { admin } from "@/lib/supabase/admin";
 import { tryClearSourceStale, tryMarkSourceStale } from "./checkpoints";
 import { asRecord, text } from "./common";
 import { githubDeliveryEventId } from "./events";
-import { openPullRequests } from "./github";
+import { openPullRequests, recentlyClosedPullRequests } from "./github";
 import { processPullRequestDelivery, type PullRequestOutcome } from "./pipeline";
 import { persistDelivery } from "./server";
 import { getProviderToken } from "./tokens";
 
 /**
  * GitHub delivers webhooks best-effort. Reconciliation lists each analysed
- * repository's open pull requests and replays, through the exact webhook path,
- * any whose head the graph has not seen. The delivery id is deterministic
- * (`reconcile:<repo>#<n>@<head>`), so running it twice, or a late real
- * webhook for the same head, changes nothing.
+ * repository's open pull requests, and those closed or merged recently, and
+ * replays through the exact webhook path any whose head or state the graph has
+ * not seen. Delivery ids are deterministic, so running it twice, or a late real
+ * webhook for the same change, changes nothing.
  */
+
+/** How far back a lost merge or close is still looked for. */
+const CLOSED_WINDOW_DAYS = 7;
 
 export interface ReconcileResult {
   repo: string;
@@ -25,7 +28,11 @@ export interface ReconcileResult {
 
 export async function reconcileGithubWorkspace(
   workspaceId: string,
-  deps: { openPullRequests?: (repo: string) => Promise<Record<string, unknown>[]>; now?: () => Date } = {},
+  deps: {
+    openPullRequests?: (repo: string) => Promise<Record<string, unknown>[]>;
+    closedPullRequests?: (repo: string, since: Date) => Promise<Record<string, unknown>[]>;
+    now?: () => Date;
+  } = {},
 ): Promise<ReconcileResult[]> {
   const db = admin();
   const targets = await db.from("analysis_targets").select("repo_full_name").eq("workspace_id", workspaceId);
@@ -34,27 +41,40 @@ export async function reconcileGithubWorkspace(
     deps.openPullRequests ??
     (async (repo: string) => openPullRequests((await getProviderToken(workspaceId, "github")).accessToken, repo));
 
+  const listClosed =
+    deps.closedPullRequests ??
+    (async (repo: string, since: Date) => recentlyClosedPullRequests((await getProviderToken(workspaceId, "github")).accessToken, repo, since));
+
   const results: ReconcileResult[] = [];
   for (const { repo_full_name: repo } of (targets.data ?? []) as { repo_full_name: string }[]) {
     const source = { workspaceId, provider: "github" as const, resource: { provider: "github" as const, repositoryFullName: repo } };
     try {
-      const prs = await list(repo);
+      const open = await list(repo);
+      const since = new Date((deps.now?.() ?? new Date()).getTime() - CLOSED_WINDOW_DAYS * 86_400_000);
+      const prs = [...open, ...(await listClosed(repo, since))];
       const nodes = await db
         .from("nodes")
-        .select("external_id, version")
+        .select("external_id, version, status")
         .eq("workspace_id", workspaceId)
         .eq("type", "PullRequest")
         .in("external_id", prs.map((pr) => `${repo}#${pr.number}`));
       if (nodes.error) throw new Error(`nodes: ${nodes.error.message}`);
-      const seenHead = new Map(((nodes.data ?? []) as { external_id: string; version: string | null }[]).map((n) => [n.external_id, n.version]));
+      const seen = new Map(((nodes.data ?? []) as { external_id: string; version: string | null; status: string | null }[]).map((n) => [n.external_id, n]));
 
       const replayed: ReconcileResult["replayed"] = [];
       for (const pr of prs) {
         const number = Number(pr.number);
         const head = text(asRecord(pr.head).sha);
-        if (!head || seenHead.get(`${repo}#${number}`) === head) continue;
-        const payload = { action: "synchronize", number, pull_request: pr, repository: { full_name: repo }, sender: { login: "unify-reconcile" } };
-        const deliveryId = `reconcile:${repo}#${number}@${head}`;
+        if (!head) continue;
+        const known = seen.get(`${repo}#${number}`);
+        const state = pr.merged === true ? "merged" : pr.state === "closed" ? "closed" : "open";
+        const knownState = known?.status ?? "open";
+        if (known && known.version === head && knownState === state) continue;
+        const action = state !== "open" ? "closed" : knownState !== "open" ? "reopened" : "synchronize";
+        const payload = { action, number, pull_request: pr, repository: { full_name: repo }, sender: { login: "unify-reconcile" } };
+        // A head is named once. A change of state also carries its time, so that
+        // closing the same head a second time is not mistaken for a redelivery.
+        const deliveryId = `reconcile:${repo}#${number}@${head}${action === "synchronize" ? "" : `:${state}@${String(pr.updated_at)}`}`;
         const body = JSON.stringify(payload);
         await persistDelivery({ workspaceId, provider: "github", deliveryId, eventId: await githubDeliveryEventId(db, workspaceId, deliveryId), payload });
         const outcome = await processPullRequestDelivery(db, {
@@ -67,7 +87,7 @@ export async function reconcileGithubWorkspace(
         replayed.push({ number, head, outcome });
       }
       await tryClearSourceStale(db, source);
-      results.push({ repo, open: prs.length, replayed });
+      results.push({ repo, open: open.length, replayed });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await tryMarkSourceStale(db, { ...source, reason: message });

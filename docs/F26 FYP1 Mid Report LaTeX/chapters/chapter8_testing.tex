@@ -1,9 +1,9 @@
 % =============================================================================
 % Chapter 8 -- Testing and Early Validation         (owner: Mishal Fatima)
 % All results below were produced by running the commands shown, on the
-% reporting commit or on the date stated (last refreshed 1 December 2026). Where a measurement has not been produced yet, the section
+% reporting commit or on the date stated (last refreshed 5 December 2026). Where a measurement has not been produced yet, the section
 % carries a PENDING marker instead of an estimate.
-% Reference: docs/dataset/08_integrity_report.md (138 checks, 0 failures).
+% Integrity re-run on 5 December against fresh clones: 127 of 138 pass.
 % =============================================================================
 \chapter{Testing and Early Validation}
 \label{ch:testing}
@@ -85,16 +85,16 @@ Build & Production compilation and static generation of all routes &
 Unit (contracts) & Schema and behaviour tests for the shared Zod contracts
   (event envelope, graph, rules, packets, verdicts, findings) &
   \texttt{npm test} in \texttt{packages/\allowbreak{}contracts} & Running; 123 of
-  123 pass (30 November) \\
+  123 pass (5 December) \\
 Unit + integration (worker) & Packet assembly, bounded verifier loop, gate
   end to end with a stub model; linking and publishing against PGlite with the
   project's migrations; the analyser on throwaway git repositories &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 120 of 120
-  pass (30 November) \\
+  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Running; 136 of 136
+  pass (5 December) \\
 Unit + integration (web) & Integration pipeline, rule evaluation and web
   library code &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 243 of 243 pass
-  (1 December) \\
+  \texttt{npm test} in \texttt{apps/\allowbreak{}web} & Running; 299 of 299 pass
+  (5 December) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
   \texttt{npm run analyse:\allowbreak{}evaluate} & Complete; 11 of 11 changed
@@ -113,9 +113,9 @@ External review (pilot of the review instrument) & Ten industry engineers,
   \texttt{docs/\allowbreak{}dataset/\allowbreak{}tools/\allowbreak{}agreement\_\allowbreak{}multi.\allowbreak{}py} &
   Complete; inconclusive at this sample size; re-run planned (D-08) \\
 System / end-to-end & Scenario matrix T1--T11 from Chapter~4 &
-  \texttt{npm test} in \texttt{apps/\allowbreak{}worker} & Partly: T10 and
-  the stale-source case run end to end through the gate with a stub model; live
-  sources exercised manually, not by an automated suite \\
+  \texttt{vitest -c vitest.\allowbreak{}scenarios.\allowbreak{}config.\allowbreak{}ts} in \texttt{apps/\allowbreak{}web};
+  T10 in \texttt{apps/\allowbreak{}worker} & Partly: T1--T5 and T7--T9 pass on a local
+  database with stand-in vendors; T10 with a stub model; T6 and T11 cannot run \\
 Performance & Latency and memory measurement & -- & Analyser time only
   (median 0.3\,s per case); model not measured \\
 \hline\end{longtable}
@@ -137,11 +137,11 @@ of it (D-02).
 \hline\textbf{ID} & \textbf{Method and data} & \textbf{Expected result} &
   \textbf{Actual result} & \textbf{Evidence} \\
 \hline\endhead
-TC-01 & \texttt{npm run typecheck} over \texttt{apps/web} (re-run 30 Nov) & No
+TC-01 & \texttt{npm run typecheck} over \texttt{apps/web} (re-run 5 Dec) & No
   type errors, exit code 0 & Exit code 0 & Command output \\
-TC-02 & \texttt{npm run lint} over \texttt{apps/web} (re-run 30 Nov) & No
+TC-02 & \texttt{npm run lint} over \texttt{apps/web} (re-run 5 Dec) & No
   findings, exit code 0 & Exit code 0 & Command output \\
-TC-03 & \texttt{npm run build}; full production build (re-run 30 Nov) & Build
+TC-03 & \texttt{npm run build}; full production build (re-run 5 Dec) & Build
   succeeds; every route emitted & Succeeded: 24 page routes (5 static, 19
   server-rendered) and 11 route handlers & Build log \\
 TC-04 & The conflict-detail route \texttt{conflicts/[id]} after the mock data
@@ -150,8 +150,8 @@ TC-04 & The conflict-detail route \texttt{conflicts/[id]} after the mock data
 TC-05 & \texttt{check\_\allowbreak{}integrity.\allowbreak{}py} over all 15 pilot cases: required fields,
   base/head SHA resolution, patch SHA-256 and clean apply, span existence and
   in-bounds line ranges, content hash stability, referenced test logs, label
-  leak scan, secret scan & Zero failures & 138 checks, 0 failures across 15
-  cases (8--10 checks per case) &
+  leak scan, secret scan & Zero failures & 127 of 138 pass across 15 cases (5 December, fresh clones); the 11 failures
+  are referenced test logs missing from the repository &
   \texttt{docs/\allowbreak{}dataset/\allowbreak{}08\_\allowbreak{}integrity\_\allowbreak{}report.\allowbreak{}md} \\
 TC-06 & \texttt{agreement.py} over both annotation sheets & Raw agreement,
   kappa per field and span overlap, or a clear statement that the data is
@@ -167,8 +167,8 @@ TC-08 & Type-level check: assign a non-vocabulary string to a
   \texttt{Verdict} & Compile error & Compile error by construction
   (\texttt{VERDICTS} is a const tuple) & \texttt{src/\allowbreak{}lib/\allowbreak{}types.\allowbreak{}ts} \\
 TC-09 & \texttt{npm test} in \texttt{packages/\allowbreak{}contracts}; twelve
-  suites over the shared contracts & All tests pass & 123 of 123 pass (30
-  November, commit \texttt{acb7268}) & Command output \\
+  suites over the shared contracts & All tests pass & 123 of 123 pass (5
+  December, commit \texttt{abaf1d3}) & Command output \\
 TC-10 & Key extraction: PR titles, branch names and commit messages with and
   without keys, including \texttt{feature/\allowbreak{}UNI-123-login},
   \texttt{[UNI-7]}, \texttt{uni-123}, \texttt{XUNI-1}, \texttt{UNI-0123},
@@ -209,7 +209,8 @@ TC-17 & \texttt{npm run analyse:\allowbreak{}evaluate}: the change analyser on
   files (FR-06) & Every changed file, test and changed symbol reported; no
   unchanged symbol flagged & Files 29/29, changed tests 14/14, changed named
   symbols 11/11, unchanged named symbols not flagged 21/21; one miss (P06-S3,
-  a key inside \texttt{package.json}); median 0.3\,s per case &
+  a key inside \texttt{package.json}); median 0.3\,s per case on 11 October; the same counts re-run on 5 December on a
+  second machine, median 2.0\,s, max 21\,s &
   Command output; Ch.~6 \S\ref{sec:impl-linking-analyser} \\
 TC-18 & Analyser on throwaway git repositories: nested functions, added and
   deleted symbols, callers, tests, dynamic code, Python, coverage, publishing &
@@ -225,6 +226,38 @@ TC-20 & T10, fabricated citation: verifier output citing a span the packet does
   not contain, run through the gate end to end (stub model) & Downgraded, the
   fake citation dropped, never stored as decisive & As expected; also when
   every citation is fabricated & \texttt{apps/\allowbreak{}worker/\allowbreak{}test/\allowbreak{}e2e-\allowbreak{}gate.\allowbreak{}test.\allowbreak{}ts} \\
+TC-23 & FR-29: proposal from linked pull request and ticket history, then
+  approval; Rule~2 with an approved state & Proposal generated, nothing stored
+  before approval; no finding for an approved state & As expected &
+  \texttt{workflow-\allowbreak{}config.\allowbreak{}test.\allowbreak{}ts},
+  \texttt{rule2-\allowbreak{}grace.\allowbreak{}test.\allowbreak{}ts} \\
+TC-24 & Real local model on a smoke fixture (28 November) & Three bounded passes,
+  schema-valid output, gate applied & \texttt{PARTIAL}, one citation &
+  \texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-11-28-\allowbreak{}verifier-ollama/} \\
+TC-25 & Queued criterion with no model server (1 December) & Abstention with the
+  reason; no invented span & \texttt{INSUFFICIENT\_\allowbreak{}EVIDENCE},
+  \texttt{MODEL\_\allowbreak{}UNAVAILABLE}; 7 of 7 checks &
+  \texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-01-\allowbreak{}verifier-degraded/} \\
+TC-26 & A signed webhook from each source, redelivery, and a replayed Rule~2
+  trigger (FR-01, FR-15) & One event per source; no second event or finding & As
+  expected; in-memory database &
+  \texttt{acceptance/\allowbreak{}webhooks.\allowbreak{}test.\allowbreak{}ts} \\
+TC-27 & Every finding state against every reviewer action (FR-18) & Accepted or
+  refused as specified; accepted ones audited & 30 of 30 pairs &
+  \texttt{acceptance/\allowbreak{}lifecycle.\allowbreak{}test.\allowbreak{}ts} \\
+TC-28 & Ticket with three criteria; verdict finding reopened after a newer
+  version (FR-07, FR-03) & Three queued units; cited packet unchanged & As
+  expected; rule findings not covered &
+  \texttt{acceptance-\allowbreak{}criteria.\allowbreak{}test.\allowbreak{}ts} \\
+TC-29 & Five model behaviours; an artefact carrying an instruction, with a
+  scripted model that obeys it (FR-09, NFR-10) & One to three logged passes;
+  nothing decisive passes the gate & As expected; real model not tested &
+  \texttt{acceptance-\allowbreak{}verifier.\allowbreak{}test.\allowbreak{}ts} \\
+TC-30 & End-to-end scenarios T1--T5 and T7--T9 through the webhook route,
+  poller and reconcilers on a local Supabase, vendors stood in for & Expected
+  chain, rule findings, convergence, recovery and routing & 12 of 15 at first
+  run; 16 of 16 after fixes, one case added (D-16 to D-19) &
+  \texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-scenarios/} \\
 TC-21 & Ingestion engine with a mock vendor: redelivery, out-of-order
   delivery, a missed delivery, an outage & One correct final state; missed
   delivery reconciled as a system event; checkpoints marked stale, then cleared
@@ -243,15 +276,18 @@ TC-22 & Hand-off from analyser to packet: real analyser output placed in a
 \label{sec:test-results}
 
 \paragraph{Front end.} The typecheck, lint and production build pass on
-30 November. The build emits 24 page routes, 5 static and 19 server-rendered, and
+5 December. The build emits 24 page routes, 5 static and 19 server-rendered, and
 11 route handlers; the reviewer screens read from Supabase. The
 \texttt{url.parse()} deprecation warning recorded earlier as D-05 was not
 reproduced on 11 October.
 
-\paragraph{Dataset.} The integrity report committed at
-\texttt{docs/\allowbreak{}dataset/\allowbreak{}08\_\allowbreak{}integrity\_\allowbreak{}report.\allowbreak{}md} records 15 cases checked, 138
-checks run, 0 failures, with per-case results of PASS and the check list stated
-in the file. Two classes of check are explicitly \emph{not} run yet, and the
+\paragraph{Dataset.} Re-run on 5~December against fresh clones of the three
+repositories, the integrity script ran 138 checks over 15 cases: 127 pass and 11
+fail, all of them because a referenced test log is not in the repository (the
+files are excluded by the ignore rules). Commit resolution, patch hashes, span
+bounds, content hashes and the leak scan pass. The report committed earlier at
+\texttt{docs/\allowbreak{}dataset/\allowbreak{}08\_\allowbreak{}integrity\_\allowbreak{}report.\allowbreak{}md} shows no failures and
+cannot be reproduced from the repository. Two classes of check are explicitly \emph{not} run yet, and the
 report says so: cross-split duplicate detection (no split is frozen) and a
 checksum manifest of frozen cases (cases are not frozen). Reporting what the
 test does not cover is part of the result.
@@ -274,7 +310,7 @@ are recorded in \texttt{docs/\allowbreak{}evidence/}; neither evaluates verdict
 quality, which needs the gold set and the scenario matrix.
 
 \paragraph{Contracts and ingestion.} The shared contracts suite passed 123 of
-123 tests on 30 November; it includes Haaniah's ingestion engine with a mock
+123 tests on 5 December; it includes Haaniah's ingestion engine with a mock
 vendor: a redelivered event changes nothing, out-of-order deliveries converge, a
 missed delivery is reconciled as a system event, and an outage marks checkpoints
 stale (TC-21). That engine is in memory. The application has its own ingestion
@@ -330,8 +366,8 @@ rewritten from the disagreements and the pilot is re-run, which the protocol
 states in advance is an expected outcome rather than a failure.
 
 \paragraph{Current state.} Both sheets are complete. Haaniah's sheet
-(\texttt{annotator\_\allowbreak{}B\_\allowbreak{}haaniah.\allowbreak{}csv}) was committed in \texttt{8657955} and
-Abdullah's (\texttt{annotator\_\allowbreak{}A\_\allowbreak{}abdullah.\allowbreak{}csv}) in \texttt{bfb3201}. Each of the
+(\texttt{annotator\_\allowbreak{}B\_\allowbreak{}haaniah.\allowbreak{}csv}) was committed in \texttt{102c0e1} and
+Abdullah's (\texttt{annotator\_\allowbreak{}A\_\allowbreak{}abdullah.\allowbreak{}csv}) in \texttt{2afbec0}. Each of the
 15 rows carries a verdict, freshness state, review flag, reason code, evidence
 span identifiers, a written justification and a time estimate. Neither annotator
 constructed the cases. The constructor (Mishal) did not label them and acted as
@@ -525,40 +561,46 @@ run exercises it; the Chapter~4 acceptance checks themselves (for example,
 precision on the labelled oracle sample) are a later and stricter step.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.42\textwidth}}
-\caption{Requirement groups and the evidence for each at the mid evaluation.}\label{tab:acceptance-groups}\\
+\caption{Requirement groups and the evidence for each at the FYP-1 final evaluation.}\label{tab:acceptance-groups}\\
 \hline\textbf{Group} & \textbf{Requirements} & \textbf{Evidence and limit} \\
 \hline\endfirsthead
 \hline\textbf{Group} & \textbf{Requirements} & \textbf{Evidence and limit} \\
 \hline\endhead
 Acceptance check passes in tests
-  & FR-08, FR-10
+  & FR-01, FR-02, FR-07 to FR-10, FR-14, FR-15, FR-18, FR-29, NFR-01, NFR-04
   & Packets are byte-identical for identical inputs with omissions listed; the
-    gate rejects fabricated citations (T10). Stub model only. \\
+    gate rejects fabricated citations (T10), with a stub model. The workflow
+    proposal is stored only after approval, with an in-memory database. A run
+    with no model server abstains while the rest keeps working. Webhook
+    records, replay, routing, the finding lifecycle, three-criterion tickets and
+    pass logs are shown against stand-ins, and duplicate, reordered and outage
+    delivery end to end on a local database (TC-26 to TC-30; limits in
+    Chapter~4). \\
 Partly implemented: linking and analysis
   & FR-04, FR-06, FR-25
   & Explicit keys, design URLs and manual links (TC-10 to TC-15 and web tests);
     analyser on the pilot cases (TC-17 to TC-19). Link precision and
     whole-repository indexing are outstanding. \\
 Partly implemented: ingestion and reliability
-  & FR-01 to FR-03, FR-07, FR-15, FR-16
+  & FR-03, FR-16
   & Three adapters, reconciliation, snapshots, criterion nodes and stale marking
     are tested against in-memory and embedded databases; the live runs are
     manual (Section~\ref{sec:live-integration}). \\
 Partly implemented: verification, rules and routing
-  & FR-05, FR-09, FR-11 to FR-14, FR-28
+  & FR-05, FR-11 to FR-13, FR-28
   & Bounded loop, Rules~1 and~2, in-application routing, gate thresholds. No Slack
-    delivery and no real model run. \\
+    delivery; one real-model smoke run only. \\
 Partly implemented: reviewer actions and records
-  & FR-17 to FR-22
+  & FR-17, FR-19 to FR-22
   & Stored findings, audited transitions, versioned rule edits, disputes, audit
     export and requirement nodes; each lacks part of its acceptance check. \\
 Not implemented
-  & FR-23, FR-24, FR-26, FR-27, FR-29
-  & Re-anchoring, policy P4, comment checks, documentation scoring and
-    state-map proposal; all FYP-2 scope. \\
+  & FR-23, FR-24, FR-26, FR-27
+  & Re-anchoring, policy P4, comment checks and documentation scoring; all
+    FYP-2 scope. \\
 Data-side validation complete for the pilot
   & Dataset protocol (panel requirement)
-  & Integrity checks pass on all 15 cases; blind double annotation
+  & Integrity checks pass except the 11 missing test logs; blind double annotation
     ($\kappa = 0.90$) and adjudication complete; manual frozen as v1; external
     review piloted and to be re-run with a revised page (D-08); supervisor
     audit pending. \\
@@ -567,7 +609,7 @@ Data-side validation complete for the pilot
 No requirement from Chapter~4 is declared \emph{accepted} in this report:
 acceptance needs the check to pass on a frozen evaluation commit, and none has
 been frozen. The groups above record what the code and tests demonstrate on
-30 November.
+5 December.
 
 % ---------------------------------------------------------------------------
 \section{Edge and Failure Cases}
@@ -583,7 +625,7 @@ the kind of gap the worksheet asks to be discussed rather than hidden.
 \texttt{ModuleNotFoundError: No module named 'unify'}; inspecting further, the
 package directory in the tree holds a single module whose own imports
 (\texttt{from .\allowbreak{}adapter import Adapter}, \texttt{from .\allowbreak{}normalizer import
-FIGMA\_\allowbreak{}RE}) reference files deleted by the \texttt{066ef56} ``start fresh''
+FIGMA\_\allowbreak{}RE}) reference files deleted by the \texttt{07a72c9} ``start fresh''
 commit. \emph{Interpretation.} This establishes only that the surviving files
 are not runnable; it says nothing about the quality of the code they contain,
 and it does not affect the front end. \emph{Corrective action.} D-01: either
@@ -661,7 +703,7 @@ evidence.
 \label{sec:defects}
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.06\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.12\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth}}
-\caption{Defects recorded during iteration 1 and the corrective action taken.}\label{tab:defects}\\
+\caption{Defects recorded during FYP-1 and the corrective action taken.}\label{tab:defects}\\
 \hline\textbf{ID} & \textbf{Defect} & \textbf{Severity} & \textbf{Owner} &
   \textbf{Corrective action} \\
 \hline\endfirsthead
@@ -711,9 +753,28 @@ D-11 & The packet builder walks two hops from a criterion, which reaches a pull
   \texttt{TestCase} nodes one hop further. & Medium & Abdullah, Mishal &
   \textbf{Closed 11 Oct:} the walk bound was raised to three hops, and the demo
   fixture links the pull request to its symbol and the criterion to its test. \\
+D-12 & Figma content could be labelled with a version it was not fetched at, and
+  nothing could mark a source stale. & High & Haaniah & \textbf{Closed 30 Nov}
+  (\texttt{acb7268}). \\
+D-13 & A queued notification could be stranded and recipient rows duplicated. &
+  High & Haaniah & \textbf{Closed 30 Nov} (migration 00045). \\
+D-14 & Rule~2 applied no grace period and ignored its source-freshness guard. &
+  Medium & Haaniah, Mishal & \textbf{Closed 1 Dec} (\texttt{7beb47e},
+  \texttt{e4c0280}). \\
+D-15 & Jira reconciliation wrote no checkpoint, so a recovered source stayed
+  unrecorded. & Medium & Haaniah & \textbf{Closed 27 Nov} (\texttt{273e98a}). \\
+D-16 & A late, older pull-request delivery reverted a merged pull request to
+  open. & High & Haaniah & \textbf{Closed 5 Dec} (migration 00048). \\
+D-17 & A failed Jira search marked no source stale. & Medium & Haaniah &
+  \textbf{Closed 5 Dec} (\texttt{ee6f1aa}). \\
+D-18 & Jira edits made between two reconciliation passes were not recorded. &
+  Medium & Haaniah & \textbf{Closed 5 Dec}; not tried on live Jira. \\
+D-19 & A merge or close whose webhook was lost was never recovered. & High &
+  Haaniah & \textbf{Closed 5 Dec} within a seven-day window; not tried on live
+  GitHub. \\
 \hline\end{longtable}
 
-Four of the eleven defects (D-03, D-07, D-10, D-11) are closed, D-02, D-04 and
+Twelve of the nineteen defects (D-03, D-07 and D-10 to D-19) are closed, D-02, D-04 and
 D-09 are partly closed, D-05 was not reproduced, and D-01, D-06 and D-08 remain
 open with owners.
 
@@ -730,8 +791,8 @@ open with owners.
   \textbf{Next validation action} \\
 \hline\endhead
 Functional correctness & Typechecks, web lint and web build pass; contracts 123,
-  worker 120 and web 243, 486 passing with no failures (1 December 2026, commit
-  \texttt{7beb47e}); the analyser matches the pilot cases (TC-17); the linker ran
+  worker 136 and web 299, 558 passing with no failures (5 December 2026, commit
+  \texttt{ee6f1aa}); the analyser matches the pilot cases (TC-17); the linker ran
   live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;
@@ -752,7 +813,8 @@ Model / algorithm quality & The gate and loop behave as specified with a
     scenario matrix.
   & Repeat agreement (hard gate 2), then per-class verdict metrics on the frozen
     gold set \\
-Evaluation data & 138 integrity checks pass on 15 cases from 3 repositories;
+Evaluation data & 127 of 138 integrity checks pass on 15 cases from 3 repositories (11 missing
+  test logs);
   annotation manual and dataset card written.
   & Blind double annotation done ($\kappa = 0.90$) and adjudicated; external
     review piloted (inconclusive at two reviewers per case); no frozen split,
@@ -773,7 +835,7 @@ Security / privacy & No external requests at run time: fonts are downloaded
   & The claims that matter most (read-only scopes, token handling, egress
     inspection) belong to the adapters, which are now connected but not yet
     reviewed for these claims. At-rest encryption of tokens is turned off during
-    testing and is planned for early December 2026; until then the suite asserts
+    testing and has not yet been reinstated; until then the suite asserts
     the pass-through, which is a smaller claim.
   & Egress-inspection test and credential handling review of the connected
     adapters \\
@@ -784,6 +846,6 @@ change analyser, ingestion and routing are each covered by automated tests, and
 the linker and analyser have been checked against the real database and real
 repositories. What is not yet measured is the system against live sources and a
 real model;
-those remain acceptance criteria rather than results. Chapter~10 sequences the
+those remain acceptance criteria rather than results. Chapter~\ref{ch:fyp2plan} sequences the
 work that turns the right-hand columns of the table above into the left-hand
 ones.

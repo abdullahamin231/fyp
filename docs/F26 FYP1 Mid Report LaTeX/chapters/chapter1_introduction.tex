@@ -24,9 +24,9 @@ finding.
 
 All model inference runs on infrastructure the team operates. No repository content,
 ticket text or design data is transmitted to a third-party model interface. The
-model boundary and the deployment boundary are separate claims: during this
-iteration the web application and the database run on managed services, so the
-deployment boundary described in Chapter~10 is a committed target rather than an
+model boundary and the deployment boundary are separate claims: in the FYP-1
+build the web application and the database run on managed services, so the
+deployment boundary described in Chapter~\ref{ch:fyp2plan} is a committed target rather than an
 achieved property.
 
 \section{Problem Statement}
@@ -85,6 +85,24 @@ rather than tuned.
 That third finding is the one that most constrains the design. It establishes
 that precision matters more than coverage, and it is the reason the system is
 built to abstain when evidence is insufficient rather than to guess.
+
+\section{Business Opportunity}
+
+Teams that already use a design tool, a tracker and a repository pay for the
+missing relationship between them in review time, in rework when a change is
+built against superseded intent, and in status meetings held to reconstruct
+what is true. The opportunity is a layer that sits beside those tools rather
+than replacing them: it needs read access only, asks nobody to move their work,
+and returns a cited answer about one proposed change.
+
+The nearest commercial products already compare a pull request with a linked
+issue and are hosted services (Chapter~2). The opening this project addresses is
+narrower: teams that cannot send source code to a hosted model, or that need to
+re-read the exact evidence behind an earlier conclusion. For them local
+inference, versioned provenance and deterministic gating are the reasons to
+adopt. No market size, willingness to pay or time saving is claimed; none has
+been measured, and the planned workflow study (Chapter~\ref{ch:fyp2plan}) is the first test of
+the benefit.
 
 \section{Project Vision}
 
@@ -318,8 +336,8 @@ stores data on managed services.
 \textbf{Access and credentials.} The system never writes to the connected tools,
 and access is intended to be read-only and least-privilege. At present the
 default GitHub scope also grants write access, and credentials are stored in
-plain text while integrations are being tested; encryption at rest is planned
-for early December 2026. A revocation path is documented.
+plain text while integrations are being tested; encryption at rest is owed
+before the FYP-1 final demonstration. A revocation path is documented.
 
 \textbf{Treatment of untrusted content.} Issue text, commit messages and design
 metadata are treated as untrusted input. The verifier does not act on

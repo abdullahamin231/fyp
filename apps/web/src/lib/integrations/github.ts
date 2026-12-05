@@ -45,3 +45,27 @@ export async function pullRequestCommits(
 export async function openPullRequests(token: string, repo: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, unknown>[]> {
   return paged<Record<string, unknown>>(token, `/repos/${repo}/pulls?state=open`, fetchImpl);
 }
+
+/**
+ * Pull requests closed or merged, and updated since `since`. GitHub lists them
+ * newest update first, so paging stops at the first older one. The list has no
+ * `merged` flag, which a webhook does carry, so it is derived from `merged_at`.
+ */
+export async function recentlyClosedPullRequests(
+  token: string,
+  repo: string,
+  since: Date,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const path = `/repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=${PER_PAGE}&page=${page}`;
+    const batch = (await githubGet(token, path, fetchImpl)) as Record<string, unknown>[];
+    for (const pr of batch) {
+      if (!(Date.parse(String(pr.updated_at)) >= since.getTime())) return out;
+      out.push({ ...pr, merged: Boolean(pr.merged_at) });
+    }
+    if (batch.length < PER_PAGE) break;
+  }
+  return out;
+}

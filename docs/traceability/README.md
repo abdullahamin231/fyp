@@ -95,20 +95,21 @@ column was added on 2026-11-30; the eight-column fragment has not been compiled:
 
 ### Phase and the completion denominator
 
-Phase follows the iteration gates in Chapter 10: Iterations 1 to 3 are FYP-1 and
-Iteration 4 is FYP-2, so a row accepted on a provisional numeric target finalised with
-evidence is `fyp2`. FR-22, FR-23, FR-24, FR-26, FR-27, FR-29, NFR-07, NFR-12 and NFR-13
-are `fyp2`; the other 34 rows (23 FR and 11 NFR) are `fyp1`. Phase and status are
+Phase follows the iteration gates in Chapter 10: Iterations 1 and 2 are FYP-1 and
+Iterations 3 and 4 are FYP-2, so a row accepted on a provisional numeric target finalised with
+evidence is `fyp2`. FR-22, FR-23, FR-24, FR-26, FR-27, NFR-07, NFR-12 and NFR-13
+are `fyp2`; the other 35 rows (24 FR and 11 NFR) are `fyp1` (FR-29 moved to `fyp1` on
+2026-12-05, having been built in `a650f01`). Phase and status are
 independent. A completion figure must name its denominator: an FYP-1 figure is over the
-34 `fyp1` rows. The generator prints the status counts per phase.
+35 `fyp1` rows. The generator prints the status counts per phase.
 
 ### Status vocabulary (and what backs it)
 
 | Value | Meaning |
 |---|---|
-| `implemented` | The acceptance check in ch4 §Acceptance Criteria passes on code in this repository, shown by a test that was run. 2 rows: FR-08, FR-10. |
-| `partially_implemented` | Code for the requirement exists, but its acceptance check does not pass in full, or the repository does not show that it does. 31 rows; each note names the files or tests and what is missing. |
-| `designed` | Committed design exists (ch4/ch5 + a diagram or use case); no code implements the requirement. 10 rows. |
+| `implemented` | The acceptance check in ch4 §Acceptance Criteria passes on code in this repository, shown by a test that was run. 12 rows: FR-01, FR-02, FR-07, FR-08, FR-09, FR-10, FR-14, FR-15, FR-18, FR-29, NFR-01, NFR-04. |
+| `partially_implemented` | Code for the requirement exists, but its acceptance check does not pass in full, or the repository does not show that it does. 22 rows; each note names the files or tests and what is missing. |
+| `designed` | Committed design exists (ch4/ch5 + a diagram or use case); no code implements the requirement. 9 rows. |
 | `not_started` | Neither design nor code. Currently zero rows — every requirement has at least its ch4 statement and acceptance check. |
 
 Honesty rule: **an `implemented`/`partially_implemented` claim must be reproducible by a
@@ -127,6 +128,17 @@ live provider, live database or real model run is behind any status.
 
 The notes for FR-05 and FR-12 to FR-16 were updated on 2026-12-01 against `7beb47e`
 (`npm test --workspace @unify/web` → 243 passed). No status changed.
+
+FR-01, FR-07, FR-09, FR-14, FR-15 and FR-18 were marked `implemented` on 2026-12-05
+against `f33f588` (contracts 123, web 292, worker 135 passed). The team's readings for
+FR-07, FR-09 and FR-14 are in those rows' notes and in
+`docs/evidence/2026-12-05-acceptance-tests/`.
+
+FR-02 and NFR-01 were marked `implemented` on 2026-12-05 against `ee6f1aa`, on the
+end-to-end scenarios (16 of 16 on a local Supabase; contracts 123, web 299, worker 136).
+
+FR-29 was restated on 2026-12-05 against `abaf1d3` (contracts 123, web 254, worker 121
+passed).
 
 ## Worksheet §5 mapping
 

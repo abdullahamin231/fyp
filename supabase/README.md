@@ -49,6 +49,9 @@ the remote project (applied via the Supabase MCP `apply_migration`). Order:
 | `00043_audit_person_actions.sql` | `audit_action` gains `person_role_changed`, `person_identity_merged` |
 | `00044_checkpoint_stale_reason.sql` | `checkpoints.stale_reason`, `checkpoints.stale_since` (FR-16) |
 | `00045_notification_identity.sql` | One live notification per `(finding_id, recipient_id, channel)`, a partial unique index scoped to `pending` and `sent` |
+| `00046_analyser_content_hash.sql` | Content hashes so unchanged analyser evidence is not rewritten |
+| `00047_workflow_state_map.sql` | `workspaces.workflow_state_map` (FR-29) |
+| `00048_pull_request_version_order.sql` | A late pull-request delivery is recorded without reverting newer state |
 
 The live project applied these by hand under timestamped versions, so the file
 numbers only govern fresh setups. `apps/worker/test/migrations.test.ts` applies

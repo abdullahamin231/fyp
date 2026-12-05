@@ -48,17 +48,14 @@ No extension of the project timeline was requested.
 
 \section{Proposal Action Register}
 
-The register below is the authoritative record of what each comment changed. The
-evidence column names the artefact that demonstrates the action, so that a
-reviewer can verify a claim rather than take it on trust. Status is reported as
-of \textbf{12 October 2026} and uses three values: \emph{Complete} where the named
-evidence exists and has been reviewed by the two members who did not produce it,
-\emph{In progress} where work has started and partial evidence exists, and
-\emph{Planned} where the design decision is made and recorded but implementation
-has not begun. Entries marked \emph{(30~Nov)} were corrected or updated on
-30~November 2026.
-
-% Status values reflect the current evidence available in the repository.
+The register below records what each comment changed. The evidence column names
+the artefact that demonstrates the action, so that a reviewer can verify a claim
+rather than take it on trust. Status is reported as of \textbf{5~December 2026}
+and uses three values: \emph{Complete} where the named evidence exists in the
+repository, \emph{In progress} where work has started and partial evidence
+exists, and \emph{Planned} where the design decision is made and recorded but
+implementation has not begun. The same items are carried in Form~10
+(Appendix~\ref{tab:appendix-actions}).
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}}
 \toprule
@@ -69,15 +66,16 @@ No. & Feedback & Action taken & Status & Evidence \\
   & Configuration automated and demoted to approval, using state maps and grace
     periods mined from the project's own history. Confirmation narrowed to a
     confidence band and routed to the code owner. Resolution deliberately kept
-    human.
+    human. The band routing is designed and not yet built.
   & In progress
   & Use cases and actor split, Ch.~4; intervention metrics in the NFRs.
-    Design recorded; the intervention metrics are not yet measured \\
+    State-map proposal and approval built, without a screen; intervention metrics
+    not measured \\
 2 & Research which model and what resources
   & A selection protocol and candidate matrix were to be written before any model
     was downloaded. That order was not followed: the model was selected and run
     first. The choice, hardware and date of the record are written down, and a
-    protocol for any re-selection is approved. \emph{(30~Nov)}
+    protocol for any re-selection is approved.
   & In progress
   & Model record, Ch.~6; selection protocol in the repository; candidate matrix
     and resource measurements outstanding \\
@@ -101,14 +99,14 @@ No. & Feedback & Action taken & Status & Evidence \\
     relabelled.
   & In progress
   & Annotation guide; two independent annotation files; measured agreement
-    ($\kappa$ reported in Ch.~8). Supervisor audit outstanding \\
+    ($\kappa$ reported in Ch.~\ref{ch:testing}). Supervisor audit outstanding \\
 6 & Code comments carry semantics
   & Each symbol produces a symbol card combining name, signature, docstring,
     comments, path tokens, imports, callers and commit message. The card, not
     the raw line range, is what is embedded and retrieved.
   & In progress
   & Symbol-card design, Ch.~5. Produced by the analyser; the
-    comments-stripped ablation (Ch.~8) is not yet run \\
+    comments-stripped ablation (Ch.~\ref{ch:testing}) is not yet run \\
 7 & Limit scope to well-documented projects
   & Accepted with a stated limit. Eligibility score over comment coverage,
     identifier informativeness, directory conventionality, documentation and
@@ -116,8 +114,7 @@ No. & Feedback & Action taken & Status & Evidence \\
     reported separately.
   & In progress
   & Eligibility rubric; repository catalogue with accepted repositories
-    recorded. Scoring script and low-documentation cohort not yet built
-    \emph{(30~Nov)} \\
+    recorded. Scoring script and low-documentation cohort not yet built \\
 8 & Robust context management
   & Deterministic context packet under a fixed token budget, with per-slot
     allocation, fixed eviction order, syntax-tree-aligned chunking and hybrid
@@ -125,19 +122,19 @@ No. & Feedback & Action taken & Status & Evidence \\
   & In progress
   & Context-packet design and verifier-loop diagram, Ch.~5. Builder, manifest
     and syntax-tree-aligned symbol extraction implemented; hybrid retrieval
-    outstanding \emph{(30~Nov)} \\
+    outstanding \\
 9 & Use the model for large code design
   & Accepted with a stated limit. Map-then-zoom over a repository map and symbol
     index, full detail only for selected regions, under a fixed pass cap.
     Committed limit: two languages, approximately 500k lines.
   & Planned
-  & Scalability benchmark design, Ch.~8 \\
+  & Scalability benchmark design, Ch.~\ref{ch:testing} \\
 10 & Include the validation process
   & Five-layer plan covering data, component, system, comparative and human
     validation, each with a named gate. Five ablations committed, plus two hard
     gates on uncited verdicts and verdict stability.
   & In progress
-  & Validation and acceptance plan, Ch.~8. Plan written; the data layer is
+  & Validation and acceptance plan, Ch.~\ref{ch:testing}. Plan written; the data layer is
     executed, the remaining four layers are not \\
 11 & Link requirements to exact lines of code
   & Accepted with an explicit distinction. Functional requirements anchor to a
@@ -151,7 +148,11 @@ No. & Feedback & Action taken & Status & Evidence \\
 
 \section{Iteration Strategy}
 
-Development proceeds in four iterations across two semesters. The strategy is
+Development proceeds in four iterations across two semesters: Iterations~1
+and~2 form FYP-1, and Iterations~3 and~4, mostly stretch goals and evaluation,
+form FYP-2. Earlier drafts planned a third FYP-1 iteration; on re-cutting the
+plan its work (verifier integration, rules, routing and the model runtime) was
+taken into Iteration~2. The strategy is
 not iterative merely in the sense of building the product in instalments; each
 iteration is organised so that it terminates in something measurable rather than
 something merely built, because the central claims of this project are empirical
@@ -242,6 +243,12 @@ adjudication.
 \textbf{Gate.} Reliability is demonstrated rather than asserted, and the
 evaluation set is frozen before any component is tuned against it.
 
+\paragraph{Scope added to Iteration~2.} The bounded verifier and verdict gate
+integrated end to end, deterministic rules, notification routing, the reviewer
+surface bound to real data, the local model runtime and the workflow
+configuration proposal. Their gate adds scenarios T1--T11, a demonstration of
+degraded mode and both hard gates. The outcome is in Chapter~\ref{ch:iter2}.
+
 \section{Work Breakdown and Responsibilities}
 
 Responsibility is divided by technical stream rather than by architectural
@@ -293,13 +300,10 @@ subsystem.
 % Dates and commit identifiers in this section are taken from repository history.
 
 Progress is reported against the plan baselined at the proposal stage, as of
-\textbf{12 Oct 2026}. Planned dates are those recorded in the revised
-schedule; actual dates are taken from the repository history and the task
-record rather than reconstructed afterwards. Status uses four values:
-\emph{Complete} where the evidence exists and has been reviewed by two members
-who did not produce it, \emph{Partial} where the deliverable exists but an
-element of it is outstanding, \emph{Delayed} where the work has started behind
-schedule, and \emph{Blocked} where an external dependency prevents progress.
+\textbf{5~December 2026}. Planned dates are those recorded in the revised
+schedule; actual dates are taken from the repository history. Status uses
+\emph{Complete} where the deliverable exists with its evidence and
+\emph{Partial} where an element of it is outstanding.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}}
 \toprule
@@ -313,111 +317,78 @@ Proposal revision and panel response
 Diagram set (twelve diagrams)
   & 08 Oct & 11 Oct & Complete
   & \texttt{diagrams/} with one build script; all twelve render from
-    committed source \emph{(30~Nov)} \\
+    committed source \\
 Repository scaffold, CI, container composition
   & 08 Oct & -- & Partial
-  & Monorepo scaffold, \texttt{b09e05a}; CI workflow added 13~October,
-    \texttt{7db8bc1}; no container composition exists \emph{(30~Nov)} \\
+  & Monorepo scaffold, \texttt{82928ea}; CI workflow added 13~October,
+    \texttt{7db8bc1}; no container composition exists \\
 Shared contracts frozen
   & 09 Oct & 09 Oct & Complete
   & \texttt{packages/contracts}; event envelope, node and edge types, verdict
-    schema, with unit tests \texttt{9933a71} \\
+    schema, with unit tests \texttt{9ae6d0f} \\
 Database schema realised from the ERD
   & 10 Oct & 10 Oct & Complete
   & Migrations matching the ERD; tables created and connected
-    \texttt{cb29692} \\
+    \texttt{8132d4e} \\
 Ingestion reliability (mock vendor, deduplication, out-of-order,
   reconciliation, \texttt{SOURCE\_STALE})
   & 11 Oct & -- & Partial
-  & In-memory ingestion engine and mock vendor \texttt{46d04f6}; end-to-end
-    scenarios against the application are outstanding \emph{(30~Nov)} \\
+  & In-memory ingestion engine and mock vendor \texttt{47177f6}; end-to-end
+    scenarios pass on a local database (5~Dec), not against live sources \\
 Evidence graph and deterministic linking
   & 11 Oct & 11 Oct & Complete
-  & Graph tables and work-item key resolution \texttt{6a7998e},
-    \texttt{9a376c7} \\
+  & Graph tables and work-item key resolution \texttt{c6d552c},
+    \texttt{6a20569} \\
 Code and test analyser for the declared language
   & 11 Oct & 11 Oct & Complete
   & Changed files, symbols and test evidence for a labelled pull request
-    \texttt{1808fe9}; Python support and opt-in test evidence
-    \texttt{fcaaf76} \\
+    \texttt{278575b}; Python support and opt-in test evidence
+    \texttt{617722e} \\
 Deterministic rules 1--3 as versioned records
   & 11 Oct & 11 Oct & Complete
   & Versioned rule records with triggers, guards and grace periods
-    \texttt{048ceaa} \\
+    \texttt{9980b1c} \\
 Context packet, verifier loop and verdict gate
   & 11 Oct & 11 Oct & Complete
   & Deterministic packet builder with manifest; bounded loop; citation gate
-    \texttt{a037d16}; packet depth correction \texttt{9f9c78c} \\
+    \texttt{8b80a5a}; packet depth correction \texttt{ace417e} \\
 Reviewer interface (evidence case, link confirmation)
   & 10 Oct & 11 Oct & Complete
   & Reviewer surface serving live data; mock data removed from the front end
-    \texttt{8c061fe}; live data wiring follows the verifier data layer
-    \texttt{a037d16} \\
+    \texttt{155b028}; live data wiring follows the verifier data layer
+    \texttt{8b80a5a} \\
 Live source adapters (three sources)
   & Not planned & 11 Oct & Complete
-  & Authenticated adapters \texttt{c95df34}; mock vendor retained in the
+  & Authenticated adapters \texttt{edb69e4}; mock vendor retained in the
     contract tests \\
 Pilot evaluation set and annotation round
   & 09 Oct & 11 Oct & Partial
   & Pilot cases across three repositories; two independent annotation files;
-    measured agreement. Adjudication of outstanding disagreements and the
-    supervisor audit remain \\
-Mid report chapters
-  & 09 Oct & 12 Oct & Partial
-  & Chapters~1--10 drafted; final owner review and clean compilation remain;
-    see the deviation table below \\
+    measured agreement. Disagreements adjudicated; supervisor
+    audit and freeze remain \\
+Report version 1.0 chapters
+  & 09 Oct & 12 Oct & Complete
+  & Submitted for the mid evaluation \\
+Rules~1 and~2 evaluators, routing, source staleness
+  & Iteration~2 & 01 Dec & Partial
+  & \texttt{acb7268}, \texttt{7beb47e}; not fully verified live \\
+Local model run and degraded mode
+  & Iteration~2 & 01 Dec & Partial
+  & One smoke run and one degraded-mode run; no measurements \\
+Report version 2.0
+  & Final & 05 Dec & Partial
+  & Compiles; Form~13 confirmations and signatures outstanding \\
 \bottomrule
 \end{longtable}
 
-\paragraph{Summary.} Fourteen milestones are listed above: ten are complete and
-four partial (scaffold and containers, ingestion reliability, the pilot
-evaluation set and the report). On 12~October the Iteration~1 objective had been
-achieved for the deterministic foundation and source access, and the
-local-inference hardware question was unresolved.
-
-\paragraph{Update, 30~November 2026.} Annotation disagreements have been
-adjudicated; the supervisor audit remains. The model and hardware are recorded
-(Section~\ref{sec:ch6-model-runtime}), without latency or memory measurements.
-Chapters~6 and~9, listed as outstanding in the deviation table below, now
-contain text. A clean compile has not been re-verified.
-
-\paragraph{Iteration objective.} The Iteration~1 objective was to establish the
-foundations and retire the two external unknowns named in the iteration
-strategy above. The vendor-access unknown is now
-\textbf{closed}: read-only authenticated access to all three source systems is
-working, the available event types are recorded, and the delivery semantics of
-each vendor are documented. The local-inference unknown is
-\textbf{open}: no reproducible latency and memory measurement is committed yet,
-so any claim about interactive local inference is deferred until that benchmark
-is run.
-
-\paragraph{Scope changes since the proposal.} Two items left the committed
-scope to pay for the additions accepted in the action register. Narrative
-summarisation of change chains was removed: it was already a stretch item, it
-produces no evaluable claim, and it is the first element a panel would identify
-as decorative. Support for languages beyond the two declared families was
-removed, because each additional language multiplies grammar work, convention
-modelling and labelling effort without adding a contribution.
-
-One item entered scope that the original build plan did not contain. Live
-source adapters for the three bound systems were implemented during this
-iteration, alongside the existing mock vendor rather than in place of it.
-The harness is retained permanently: duplicate delivery, out-of-order arrival,
-an undelivered webhook and a prolonged outage cannot be produced on demand
-against a live service, so the scenarios behind the reliability claims are only
-testable through replay. Additional source integrations beyond the three remain
-outside the committed scope; the adapter layer is defined by source role rather
-than by product, so any further source is one adapter written against an
-existing contract rather than new architecture, and none produces a new
-evaluable claim.
+\paragraph{Summary.} The mid-evaluation milestones are met except the scaffold's
+container composition, end-to-end ingestion reliability and the audit and freeze
+of the pilot set. Iteration~2 closed on 5~December with its gate partly met
+(Section~\ref{sec:ch7-outcome}): Rules~1 and~2, routing, one real-model run, a
+degraded-mode run and the workflow configuration proposal were delivered; the
+frozen evaluation set, the scenario matrix and hard gate~2 were not.
 
 \section{Delays, Deviations and Recovery Plan}
-
-% ===========================================================================
-% BEFORE SUBMISSION: confirm each row is accurate and add any deviation
-% visible in the repository history that is missing here. An unexplained gap
-% in the commit record is worse than a declared delay.
-% ===========================================================================
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
 \toprule
@@ -436,18 +407,21 @@ Teammate chapter drafts reverted
   & Draft chapters had been generated rather than written by their owners,
     which the anti-plagiarism declaration and the individual-defence
     requirement do not permit.
-  & Chapters~2, 6, 8 and 9 returned to the section skeleton; report page count
+  & Chapters~2, 6, \ref{ch:testing} and \ref{ch:devevidence} returned to the section skeleton; report page count
     fell accordingly.
-  & Each owner rewrites their chapter in their own words against real
-    artefacts. Chapters~2 and 8 are complete; Chapters~6 and 9 are outstanding
-    at the reporting date \\
-Report does not yet compile cleanly
-  & The front-matter chapter uses document-class commands that the class file
-    does not define.
-  & Four errors remain at build; the document otherwise builds with no
-    unresolved citations or references.
-  & Fix the class file or the front-matter chapter. Owner and date to be
-    recorded; this is the final blocker on the clean-compile checklist item \\
+  & Chapters since completed against repository evidence. Generative assistance,
+    including in the version~2.0 additions, is disclosed in Form~13
+    (Appendix~\ref{ch:appendix-form13}) \\
+Report did not compile cleanly at the mid evaluation
+  & The front-matter chapter used document-class commands that the class file
+    did not define.
+  & Errors remained at build.
+  & Closed: version~2.0 builds with no errors or unresolved references \\
+Iteration~3 of FYP-1 folded into Iteration~2
+  & The plan was re-cut so that FYP-1 is two iterations.
+  & Verifier integration, rules, routing and the model runtime are reported
+    under Iteration~2.
+  & Chapter~\ref{ch:iter2} \\
 \bottomrule
 \end{longtable}
 

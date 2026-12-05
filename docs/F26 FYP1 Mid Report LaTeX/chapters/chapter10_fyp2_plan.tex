@@ -19,18 +19,19 @@ it at an evaluation.
 
 Of the committed scope in Chapter~1, most of the construction is done. The
 reviewer surface, the requirements and design baseline, the diagram set and the
-evaluation-data pilot exist. Between 19~October and 16~November the ingestion,
+evaluation-data pilot exist. In Iteration~2 the ingestion,
 the evidence graph, the change analyser, the context packet, the verifier, the
-verdict gate and the API binding were built, and Jira and Figma were exercised
-live alongside GitHub (Chapter~6, Section~\ref{sec:ch6-iter2}); their graph
-outcome was captured on 27~November (Chapter~8,
+verdict gate, the API binding, routing, Rules~1 and~2 and the workflow
+configuration proposal were built, and Jira and Figma were exercised
+live alongside GitHub (Chapter~\ref{ch:iter2}); their graph
+outcome was captured on 27~November (Chapter~\ref{ch:testing},
 Section~\ref{sec:live-integration}). What remains of construction is specific and
 divides by phase. FYP-1 still owes the evaluator for Rule~3 and a live check of
 the Rule~1 evaluator and the scheduled rule re-check added on 1~December,
-together with the frozen evaluation set, the demonstration of both hard gates and of degraded mode, and
-the scenarios T1--T11. FYP-2 takes Slack delivery of routed findings (role-edge
+together with the frozen evaluation set, the demonstration of hard gate~2, and
+the scenarios against live sources, with T10 against the real model; degraded mode was demonstrated on 1~December. FYP-2 takes Slack delivery of routed findings (role-edge
 derivation and in-application routing, which satisfy the FR-14 acceptance check,
-were built after 16~November), the commit-pinned \texttt{SATISFIES} anchor and
+were built in Iteration~2), the commit-pinned \texttt{SATISFIES} anchor and
 policy P4, and the single-host deployment. The remaining shape of FYP-2 is
 therefore mainly \emph{measurement} rather than construction.
 
@@ -81,52 +82,29 @@ team checklist:
 \section{Remaining Modules and Features}
 \label{sec:remaining-modules}
 
-The table lists each package with its full contents as first planned. Much of
-that content now exists (Section~\ref{sec:remaining-scope} and the traceability
-matrix); what is left is the unbuilt part and its measurement.
+The table lists only what is unbuilt or unmeasured at the end of Iteration~2.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}}
-\caption{Modules and features remaining, with the planned approach.}\label{tab:remaining-modules}\\
-\hline\textbf{Package} & \textbf{Module} & \textbf{Contents} & \textbf{Owner} \\
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth}}
+\caption{Modules and features remaining.}\label{tab:remaining-modules}\\
+\hline\textbf{Package} & \textbf{Remaining contents} & \textbf{Owner} \\
 \hline\endfirsthead
-\hline\textbf{Package} & \textbf{Module} & \textbf{Contents} & \textbf{Owner} \\
+\hline\textbf{Package} & \textbf{Remaining contents} & \textbf{Owner} \\
 \hline\endhead
-Slice A --- ingestion reliability & \texttt{ingestion/}, \texttt{store/} &
-  Mock-vendor replay harness (duplicate, out-of-order, delayed, missing
-  webhook, outage, replay); normalisation of the three sources into one
-  envelope; idempotency by stable event id; per-resource checkpoints with
-  reconciliation polling that synthesises gap events; \texttt{SOURCE\_STALE}
-  marking with dependent findings downgraded; immutable artifact and version
-  store; the \S{}8.4 reliability state machine.
-  & Haaniah \\
-Slice B --- code/test evidence graph & \texttt{graph/}, \texttt{analyser/},
-  \texttt{conflicts/}, \texttt{resolution/} &
-  Postgres property graph (\texttt{nodes}, \texttt{edges},
-  \texttt{artifact\_snapshots} with the planned indexes); deterministic linking
-  from explicit references plus manual confirm/reject with resolver provenance;
-  the link-eligibility gate; TypeScript/React analyser producing base/head diffs,
-  changed symbols, a bounded import/call neighbourhood and test evidence;
-  symbol cards; requirement anchors with re-anchoring; Rules 1--3 and policy P4
-  as versioned records; indexed rule dispatch with reverse-index invalidation;
-  role-edge notification routing.
-  & Mishal \\
-Slice C --- verification and reviewer surface & \texttt{verify/}, \texttt{ui/},
-  \texttt{notify/} &
-  Deterministic context-packet builder with per-slot budgets and a truncation
-  manifest; local model-serving container with pinned model and settings;
-  bounded three-pass verifier producing the structured schema; the
-  verdict/provenance gate with citation resolution and downgrade reasons; the
-  four-verdict semantics with freshness and review fields kept separate;
-  binding the existing front end to the API; findings lifecycle and audit;
-  Slack delivery adapter (delivery only).
-  & Abdullah \\
-End-to-end scenarios & \texttt{tests/} (all three) &
-  T1--T11 from Chapter~3: explicit-reference chain, Rules 1--3 positive and
-  negative, duplicate/out-of-order convergence, outage to
-  \texttt{SOURCE\_STALE} to recovery, role routing, fabricated-citation
-  downgrade (T10, the demo's failure case), incremental-versus-full
-  equivalence, and a degraded-mode run with the model server off.
-  & All three \\
+Slice A --- ingestion reliability & Replay harness against the application
+  (duplicate, out-of-order, delayed, missing webhook, outage); downgrading
+  already published findings when a source goes stale; token encryption; redacted
+  raw payloads; scheduled operation of the poll loop & Haaniah \\
+Slice B --- evidence graph and rules & Rule~3; indexed rule dispatch and
+  incremental-versus-full comparison; whole-repository indexing; a screen for the
+  workflow proposal; requirement anchors with re-anchoring and policy P4; comment
+  checks and documentation score & Mishal \\
+Slice C --- verification and reviewer surface & Packaged local model service;
+  latency, memory and repeat-agreement measurements; automatic confirmation above
+  the link threshold; benchmark export; Slack delivery & Abdullah \\
+Deployment & Single-host Docker Compose composition and a cold-start check &
+  All three \\
+End-to-end scenarios & T1--T5 and T7--T9 repeated against live sources; T6
+  and T11 once Rule~3 and a full-rescan mode exist; T10 against the real model & All three \\
 \hline\end{longtable}
 
 Three research deliverables from the panel feedback also remain and are
@@ -146,41 +124,43 @@ case $\rightarrow$ demo step), regenerated at each gate.
 \section{Remaining Iterations}
 \label{sec:remaining-iterations}
 
-Development continues in iterations that each terminate in something
-measurable, closing at a gate where the named evidence has been reviewed by the
-two members who did not produce it. Iterations~1 to~3 belong to FYP-1 and
-Iteration~4 to FYP-2. Slack delivery is the one part of the routing work moved to
-FYP-2.
+FYP-1 consists of Iterations~1 and~2, reported in Chapters~6 and~\ref{ch:iter2}.
+FYP-2 consists of Iterations~3 and~4, which are mostly stretch goals and
+evaluation. Each closes at a gate where the named evidence has been reviewed by
+the two members who did not produce it.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth}}
-\caption{Remaining iterations and the scope assigned to each.}\label{tab:remaining-iterations}\\
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth}}
+\caption{Iterations, their gates and their state.}\label{tab:remaining-iterations}\\
 \hline\textbf{Iteration} & \textbf{Objective} & \textbf{Gate} & \textbf{State} \\
 \hline\endfirsthead
 \hline\textbf{Iteration} & \textbf{Objective} & \textbf{Gate} & \textbf{State} \\
 \hline\endhead
-Iteration 1 (this report) & Requirements and design baseline; reviewer surface;
-  evaluation-data pilot & Partially met: the baseline, the surface and the
-  pilot exist; the ingestion, linking and spike deliverables did not start
-  & Closed with a declared variance \\
-Iteration 2 & Ingestion that survives real delivery behaviour; the evidence
-  graph and the analyser; criterion decomposition; the context-packet builder;
-  the frozen evaluation set & Reliability demonstrated rather than asserted,
-  and the evaluation set frozen before any component is tuned against it
-  & Largely done: ingestion live for three providers, the graph and the
-  analyser exist; the evaluation set is not frozen \\
-Iteration 3 & The bounded verifier, the verdict gate, deterministic rules and
-  notification routing end to end; the front end bound to the real API &
-  Scenario matrix T1--T11 passing, degraded mode demonstrated, hard gates 1 and
-  2 enforced & Partial: the packet, verifier, gate and API binding exist and
-  are tested; degraded mode is demonstrated end to end with no model server
-  (1 December 2026); routing delivers in the application only; the scenario
-  matrix and hard gate~2 remain; Rule~3 is not built and Rule~1 is not
-  verified live; Slack delivery is deferred to FYP-2 \\
-Iteration 4 & Evaluation: benchmark against every baseline, the adaptation
-  experiment with its pre-committed go/no-go rule, the crossover workflow study
-  & Per-class results reported whether favourable or not; provisional targets
-    finalised with evidence & Not started \\
+1 (FYP-1) & Requirements and design baseline; reviewer surface; foundations;
+  evaluation-data pilot & Costs, vendor events and one event end to end known
+  with numbers & Closed with a declared variance \\
+2 (FYP-1) & Reliable ingestion; evidence graph and analyser; verifier and gate;
+  rules, routing and real data; model runtime & Reliability demonstrated;
+  evaluation set frozen; T1--T11; degraded mode; hard gates & Closed, gate
+  partly met: degraded mode shown; set not frozen; scenarios run only against stand-ins; T6, T11 and
+  hard gate~2 outstanding \\
+3 (FYP-2) & Stretch construction: requirement anchors with re-anchoring, policy
+  P4, comment checks and documentation score, Slack delivery, single-host
+  deployment & Anchors survive moves and renames; cold start on a clean host &
+  Not started \\
+4 (FYP-2) & Evaluation: benchmark against baselines, ablations, adaptation
+  experiment with its go/no-go rule, crossover workflow study & Per-class results
+  reported whether favourable or not; provisional targets finalised & Not
+  started \\
 \hline\end{longtable}
+
+\paragraph{Owed before the FYP-1 final evaluation.} These do not form a further
+iteration: the Rule~3 evaluator; live checks of Rule~1, the scheduled re-check
+and the state map; the frozen evaluation set; the scenarios against live sources; hard gate~2;
+and the local-model measurements.
+
+\paragraph{Completion figure.} The handbook gate is at least 60\% of committed
+work meaningfully implemented unless scope is formally revised
+(Section~\ref{sec:traceability}).
 
 % ---------------------------------------------------------------------------
 \section{Implementation Plan}
@@ -196,9 +176,9 @@ changed, a report note drafted, and any GenAI assistance logged at its level.
         review.
   \item \textbf{Slice A} --- the replay harness, and the staleness and outage
         scenarios run end to end against the application.
-  \item \textbf{Slice B} --- the Rule~3 evaluator and incremental dispatch in
-        FYP-1; requirement anchors with re-anchoring and policy P4
-        in FYP-2.
+  \item \textbf{Slice B} --- the Rule~3 evaluator and incremental dispatch before
+        the FYP-1 final evaluation; requirement anchors with re-anchoring and
+        policy P4 in Iteration~3.
   \item \textbf{Slice C} --- the local model container in FYP-1; Slack delivery
         in FYP-2.
   \item \textbf{Integrate} --- the scenario set T1--T11 as end-to-end tests, plus
@@ -269,7 +249,7 @@ what makes both criteria testable.
 
 The web application renders most pages on the server and needs its database, so
 the demonstration depends on that back end being available. The migrations
-exist, numbered through \texttt{00045}. The composition file and the container
+exist, numbered through \texttt{00048}. The composition file and the container
 definitions are part of the remaining foundation work and do not exist yet.
 
 % ---------------------------------------------------------------------------
@@ -290,13 +270,13 @@ only: the FYP-1 work listed in Section~\ref{sec:remaining-scope} comes before it
 \hline\endhead
 Weeks 1--2 & Containers and CI completion; supervisor audit of the pilot
   & Foundation reviewable; dataset pilot evidence closed \\
-Weeks 3--6 & Requirement anchors with re-anchoring; policy P4
+Weeks 3--6 (Iteration 3) & Requirement anchors with re-anchoring; policy P4
   & Anchors survive a scripted sequence of moves and renames \\
 Weeks 7--9 & Local inference measurements; retrieval &
   Latency and memory recorded; retrieval measured \\
 Weeks 10--12 & Slack delivery; single-host deployment
   & Routed finding delivered to Slack; cold start on a clean host \\
-Weeks 13--15 & Dataset expansion and freeze; benchmark against baselines;
+Weeks 13--15 (Iteration 4) & Dataset expansion and freeze; benchmark against baselines;
   ablations & Frozen oracle; per-class results \\
 Weeks 16--18 & Adaptation experiment and its go/no-go decision; user study;
   final report and repository freeze & Evaluation tag; submission \\

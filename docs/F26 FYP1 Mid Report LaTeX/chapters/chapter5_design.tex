@@ -129,8 +129,8 @@ design does not assume it is: the reconciliation mechanism exists precisely
 because a source may not notify on every state change that matters. The system
 only reads from the sources, and access is intended to be read-only and
 least-privilege, with credentials encrypted at rest. The current build stores
-them in plain text while integrations are tested (encryption is planned for
-early December 2026), and its default GitHub scope also grants write access.
+them in plain text while integrations are tested (encryption is still to be
+reinstated), and its default GitHub scope also grants write access.
 Artifact content arriving through these interfaces is treated
 as untrusted input throughout the system, including by the verifier, which never
 executes instructions found inside issue text, commit messages or design
@@ -296,13 +296,13 @@ not read as an implemented one.}
 Stage & Task & Level & As built (FYP-1) & Deterministic fallback \\
 \midrule
 Ingestion & Parse symbols, signatures, docstrings, imports & L0 &
-Built: tree-sitter for TypeScript/JavaScript and Python; no model call on the
-ingestion path. & None needed --- deterministic. \\
+Built: the TypeScript compiler's parser for TypeScript and JavaScript and an
+indentation-based parser for Python; no model call. & None needed --- deterministic. \\
 \addlinespace
 Candidate generation & Propose requirement-to-code and design-to-code
 candidates & L1 &
-Partly built: graph traversal and lexical matching over the evidence graph.
-There are no embeddings in the stack and nothing is re-ranked by a model. &
+Not built as a candidate generator: evidence is gathered by graph traversal.
+There are no embeddings and nothing is re-ranked. &
 Lexical and graph retrieval alone. \\
 \addlinespace
 Link adjudication & Decide whether a candidate is a real trace link & L2 &
@@ -312,7 +312,7 @@ Explicit-reference and similarity threshold only. \\
 \addlinespace
 Drift review & Does an anchor still hold after this diff? & L2 &
 Not built as a model task: Rules~1 and~2 evaluate deterministically. Commit-pinned
-anchors and re-anchoring are designed (FR-07) but not implemented. &
+anchors and re-anchoring are designed (FR-22 to FR-24) but not implemented. &
 Symbol-name and content-hash re-anchoring. \\
 \addlinespace
 Conflict explanation & Render why a policy fired & L3 &
@@ -373,7 +373,7 @@ which feature was running. Summarisation left the committed scope entirely.
 There is no link-suggestion producer: linking is deterministic plus manual
 confirmation. The interface already presents inferred links and states
 the eligibility policy that governs them, but nothing generates them, and the
-suggestion tier is deferred, as described in Chapter~10.
+suggestion tier is deferred, as described in Chapter~\ref{ch:fyp2plan}.
 
 \textbf{The unit of verification narrowed.} The proposal described a
 classifier producing an ordinal fidelity score for a change. That framing
@@ -400,7 +400,7 @@ query requirement that does not currently exist.
 fine-tuning experiment is committed work (proposal \S24): it runs at weeks
 16--18 and its result is reported either way. The adapted weights replace the
 base model only if they satisfy the rule fixed in advance in proposal \S12.4,
-which Chapter~10 restates. The reason for the condition is that the verification
+which Chapter~\ref{ch:fyp2plan} restates. The reason for the condition is that the verification
 design made the deterministic gate, not a trained model, the component the
 guarantees rest on, so adapted weights are justified only by a measured
 improvement over the same base model.
@@ -625,4 +625,4 @@ convergence of duplicate and out-of-order delivery to a single final state, and
 the transition of a source into a stale condition when it cannot be reached,
 which downgrades every finding that depends on it rather than allowing stale
 data to be presented as current. That is the designed behaviour;
-Section~\ref{sec:impl-ingestion} records how much of it the application does.
+Section~\ref{sec:ch7-stale} records how much of it the application does.

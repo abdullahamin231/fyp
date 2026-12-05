@@ -1,0 +1,104 @@
+
+ RUN  v5.0.4 C:/Users/hp/Desktop/fyp shit/fyp/apps/web
+
+ ✓ src/scenarios/matrix.scenario.ts > T1: explicit-reference chain > links ticket, pull request and criteria, and queues one job per criterion 553ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: a merged change on an unfinished ticket raises one finding after the grace period 588ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: nothing is raised inside the grace period 507ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T5: a state the workspace accepts after merge raises nothing 539ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding
+{"message":"rule 1 skipped drifted pairs","nodeId":"267c7649-8fdf-46a8-a32c-9a6931503218","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding 1276ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing
+{"message":"rule 1 skipped drifted pairs","nodeId":"1190ac39-b09f-4e54-bb7d-ff4c392086f9","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing 954ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > every delivery twice ends in the same state 2116ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older ticket delivery arriving late ends in the same state 1757ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > the pull request arriving before its ticket ends in the same state 1650ms
+ × src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older pull-request delivery arriving late ends in the same state 1652ms
+   → expected { artefacts: [ …(5) ], …(2) } to deeply equal { artefacts: [ …(5) ], …(2) }
+ × src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > a failed search of the whole Jira site marks the source stale (FR-16) 461ms
+   → expected false to be true // Object.is equality
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once 1020ms
+ × src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > two edits lost in one outage are both on record after recovery 462ms
+   → expected [ { …(16) }, { …(16) } ] to have a length of 3 but got 2
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > notifies the member the ticket is assigned to 580ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > records an unroutable outcome when the assignee is not a member 600ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older pull-request delivery arriving late ends in the same state
+AssertionError: expected { artefacts: [ …(5) ], …(2) } to deeply equal { artefacts: [ …(5) ], …(2) }
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  {
+    "artefacts": [
+      "Criterion UNI-42/AC-1 status=null",
+      "Criterion UNI-42/AC-2 status=null",
+      "Criterion UNI-42/AC-3 status=null",
+-     "PullRequest acme/shop#7 status=merged",
++     "PullRequest acme/shop#7 status=open",
+      "Ticket UNI-42 status=In Review",
+    ],
+    "findings": [
+      "RULE_2 open Ticket:UNI-42",
+    ],
+
+ ❯ src/scenarios/matrix.scenario.ts:126:49
+    124|
+    125|   it("an older pull-request delivery arriving late ends in the same st…
+    126|     expect(await run(["t1", "t2", "p2", "p1"])).toEqual(await run([...…
+       |                                                 ^
+    127|   });
+    128| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > a failed search of the whole Jira site marks the source stale (FR-16)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/scenarios/matrix.scenario.ts:140:53
+    138|     vendor.jiraDown = true;
+    139|     await expect(reconcileJiraWorkspace(ws.id)).rejects.toThrow(/503/);
+    140|     expect((await checkpoint(ws.id))!.source_stale).toBe(true);
+       |                                                     ^
+    141|   });
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > two edits lost in one outage are both on record after recovery
+AssertionError: expected [ { …(16) }, { …(16) } ] to have a length of 3 but got 2
+
+- Expected
++ Received
+
+- 3
++ 2
+
+ ❯ src/scenarios/matrix.scenario.ts:171:41
+    169|     vendor.jiraIssues = [issueAt(1, "Second edit")];
+    170|     await reconcileJiraWorkspace(ws.id);
+    171|     expect(await rows("events", ws.id)).toHaveLength(3);
+       |                                         ^
+    172|   });
+    173| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 12 passed (15)
+   Start at  19:01:45
+   Duration  15.54s (tests 96%, import 3%, transform 1%)
+

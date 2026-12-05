@@ -1,0 +1,182 @@
+\chapter{Implementation Details}
+\label{ch:impl-details}
+
+This chapter describes the backend procedures that the design diagrams of
+Chapter~5 do not show. It gives algorithms and rules, not source code; the file
+named with each is where it is implemented.
+
+\section{Event Normalisation, Idempotency and Reconciliation}
+
+\begin{enumerate}
+  \item The webhook route verifies the provider's signature or passcode against
+    the request, and rejects a failure before anything is stored.
+  \item A provider adapter maps the payload to the common envelope: delivery
+    identifier, entity, version, action, actor, times and references.
+  \item The delivery is persisted under a uniqueness constraint, so a
+    redelivery changes nothing.
+  \item Reconciliation polls a provider for changes since the last checkpoint
+    and synthesises events for those no webhook delivered. A successful pass
+    advances the checkpoint and clears staleness; a failed one marks the source
+    stale with the reason, leaving the last successful watermark in place.
+\end{enumerate}
+
+\noindent Files: \texttt{apps/web/src/lib/integrations/}.
+
+\section{Deterministic Linking}
+
+Issue keys are extracted from a pull request's title, branch name and commit
+messages, filtered by the workspace's known project prefixes so that strings
+such as \texttt{UTF-8} are not read as keys. For each known ticket one
+\texttt{TRACKS} edge is written with confidence 1.0, recording every place the
+key appeared. An unknown key creates no ticket. A link a reviewer dismissed is
+not revived by a later mention. Event, node and edge writes happen in one
+database function, so a failure leaves nothing behind.
+
+\noindent Files: \texttt{apps/worker/src/linking/}, migration \texttt{00015}.
+
+\section{Change Analysis}
+
+The analyser compares the base and head commits, maps changed line ranges to the
+enclosing functions and classes of the TypeScript or Python syntax tree, and
+collects each symbol's callers, imports and covering tests. Each changed symbol
+yields a symbol card of name, signature, documentation, comments, path tokens
+and commit message. Tests are run only for repositories registered with a test
+command. Publication writes the evidence to the graph and skips nodes whose
+content hash is unchanged.
+
+\noindent Files: \texttt{apps/worker/src/analyser/}.
+
+\section{Context-Packet Assembly}
+
+For one criterion at a pinned base and head commit, the builder gathers evidence
+into fixed slots (requirement text, design constraints, symbol cards, diff
+hunks, test evidence, graph neighbourhood and policy definition). Each slot has
+a share of an 8,000-token budget, estimated as characters divided by four. Items
+that do not fit are dropped in a fixed order and listed in a manifest. The same
+inputs give a byte-identical packet and hash, which does not depend on the model.
+
+\noindent Files: \texttt{apps/worker/src/packet/}.
+
+\section{Bounded Verification and the Provenance Gate}
+
+The loop makes at most three passes: scope, verify and critic. Each pass has a
+fixed prompt whose hash is stored, and its output must parse against the verdict
+schema. The loop stops on no applicable evidence, a verified or critic-reviewed
+answer, the pass cap, malformed output or an unavailable model. The critic may
+only weaken a verdict.
+
+The gate then applies deterministic checks to the output. A decisive verdict
+with no citation is rejected and stored as an abstention. Each citation must
+resolve to a span in the stored packet; unresolved citations are removed, and a
+verdict left without support is downgraded. Rule applicability, link
+eligibility, thresholds, freshness and truncation are also checked. The gate is a
+pure function, so a stored output can be replayed through it.
+
+\noindent Files: \texttt{apps/worker/src/verifier/},
+\texttt{packages/contracts/src/gate.ts}.
+
+\section{Rule Evaluation}
+
+A rule is a versioned record of trigger, guards, grace period, product, recipients
+and resolution options.
+
+\begin{itemize}
+  \item \textbf{Rule 1, design-version drift.} At a merge, the linked design
+    frame's version is recorded. Later, the content hash of the frame at that
+    version is compared with the hash at the current version; equal hashes raise
+    nothing. A finding waits for the record's 24-hour grace period.
+  \item \textbf{Rule 2, workflow-state inconsistency.} A merged pull request with
+    a ticket outside the done category, or the reverse, is a case. It is
+    suppressed for a post-merge state in the approved state map, held until the
+    four-hour grace period has passed, and held while the Jira project is stale
+    or has no checkpoint.
+\end{itemize}
+
+\noindent Findings carry an idempotency key, so re-evaluation does not duplicate
+them. Files: \texttt{apps/web/src/lib/integrations/pipeline.ts}.
+
+\section{Notification Routing}
+
+From the changed node, a walk of one to two hops over \texttt{OWNS},
+\texttt{ASSIGNED\_TO} and \texttt{WATCHES} edges collects people. They are
+filtered by role and channel. Unresolved provider accounts are never notified.
+An empty result is recorded as unroutable with its reason and retried when new
+edges or identity bindings appear. A queued notification interrupted before
+delivery is delivered on a later attempt.
+
+\noindent Files: \texttt{apps/web/src/lib/domain/notify-set.ts},
+\texttt{apps/web/src/lib/data/route-finding.ts}.
+
+\section{Workflow Configuration Proposal}
+
+For every active ticket and pull request link with a merged pull request, the
+procedure collects the distinct non-done ticket states, which become the proposed
+acceptable post-merge states, and the delays from merge to done. The proposed
+grace period is the 75th percentile of those delays, rounded up and limited to
+1--72 hours, or four hours when there are none. Nothing is stored before
+approval.
+
+\noindent File: \texttt{apps/web/src/lib/domain/workflow-config.ts}.
+
+\section{Dataset Agreement}
+
+Cohen's kappa is computed per field over the two internal annotators, with span
+overlap, and disagreements are kept for adjudication. External reviewers, who
+label different case subsets, are compared with Krippendorff's alpha. Files:
+\texttt{docs/dataset/}.
+
+\section{Coding Standards and Naming Conventions}
+\label{sec:naming}
+
+These conventions describe the committed code; apart from the compiler and
+linter settings they are not enforced by a tool.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}}
+\caption{Naming and commenting conventions.}\label{tab:naming}\\
+\toprule
+Element & Convention\\
+\midrule
+\endfirsthead
+\toprule
+Element & Convention\\
+\midrule
+\endhead
+Source files & Lower-case with hyphens, for example \texttt{route-finding.ts}; Next.js route files \texttt{page.tsx} and \texttt{route.ts}\\
+Tests & \texttt{*.test.ts}, beside the module in the web app, under \texttt{test/} in the worker and contracts\\
+Functions and variables & \texttt{camelCase}; server actions end in \texttt{Action}\\
+Types, interfaces and components & \texttt{PascalCase}\\
+Constants & \texttt{UPPER\_SNAKE\_CASE}\\
+Database tables and columns & \texttt{snake\_case}; table names plural\\
+Enumerated values & Node types \texttt{PascalCase}; edge types and verdict values \texttt{UPPER\_SNAKE\_CASE}; states lower-case\\
+Migrations & Five-digit sequence and description, \texttt{00047\_workflow\_state\_map.sql}\\
+Identifiers & Requirements FR-nn and NFR-nn; test cases TC-nn; scenarios Tn\\
+Commits & Mostly a type prefix such as \texttt{feat}, \texttt{fix} or \texttt{docs} with an optional scope\\
+Comments & A header comment on modules and migrations stating purpose and constraints; inline comments for reasons, not restatement\\
+\bottomrule
+\end{longtable}
+
+\section{Static Analysis}
+\label{sec:static-analysis}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
+\caption{Static analysis of the evaluation build, 5 December 2026.}\label{tab:static}\\
+\toprule
+Check & Configuration & Result\\
+\midrule
+\endfirsthead
+\toprule
+Check & Configuration & Result\\
+\midrule
+\endhead
+\texttt{tsc}, contracts & \texttt{strict}, \texttt{noUncheckedIndexedAccess}, tests included & No errors\\
+\texttt{tsc}, worker & Same strictness, tests included & No errors\\
+\texttt{tsc}, web & \texttt{tsc --noEmit} & No errors\\
+ESLint, web & Next.js core-web-vitals and TypeScript rule sets & No findings\\
+Production build, web & \texttt{next build} & Succeeds\\
+\bottomrule
+\end{longtable}
+
+\noindent ESLint is configured for the web application only; the worker and
+contracts are checked by the compiler. No complexity, duplication or dependency
+vulnerability analysis is claimed. The typecheck and lint jobs run on every pull
+request.

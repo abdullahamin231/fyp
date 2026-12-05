@@ -1,0 +1,302 @@
+\chapter{Iteration 2: Completion, Live Integration, Routing and Rules}
+\label{ch:iter2}
+\label{sec:ch6-iter2}
+
+This chapter covers the second and last iteration of FYP-1, from the completion
+run of 19~October to the evaluation build of 5~December 2026
+(\texttt{abaf1d3}). It turns the foundations of Iteration~1 into a pipeline that
+ingests from the three bound providers, evaluates rules, routes findings to
+people, and has been run once against the real local model.
+
+\section{Iteration Objectives}
+
+Chapter~3 set the Iteration~2 objective: ingestion that survives the delivery
+behaviour vendor interfaces exhibit, and the evidence on which verification
+operates. The iteration also took in the verifier integration, rules,
+notification routing and the binding of the reviewer surface to real data.
+
+\section{Selected Use Cases and Features}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
+\caption{Features selected for Iteration 2.}\label{tab:iter2-features}\\
+\toprule
+Feature & Requirements & Owner\\
+\midrule
+\endfirsthead
+\toprule
+Feature & Requirements & Owner\\
+\midrule
+\endhead
+Live ingestion, reconciliation polling and stale-source handling & FR-01, FR-02, FR-16 & Haaniah\\
+Jira criteria lifecycle and Figma design projection & FR-01, FR-07 & Haaniah\\
+Rules 1 and 2 with grace periods and freshness guard & FR-12 & Haaniah, Mishal\\
+Role-edge derivation, notify-set routing and in-application delivery & FR-14 & Haaniah\\
+Workflow state map and grace-period proposal with approval & FR-29 & Mishal\\
+Evidence graph, analyser publication and incremental content hashes & FR-06, FR-25 & Mishal, Abdullah\\
+Local model runtime, evidence capture and degraded mode & FR-09--FR-11, NFR-04 & Abdullah\\
+Reviewer surface bound to the database; audit export & FR-17, FR-18, FR-21 & Abdullah\\
+\bottomrule
+\end{longtable}
+
+\section{Design}
+
+The structural design is that of Chapter~5. The iteration added the following
+decisions.
+
+\begin{itemize}
+  \item \textbf{Fail explicitly on a design-version mismatch.} Figma content is
+    requested for the version it will be labelled with, and a response for any
+    other version is rejected. Falling back to current content would attach
+    evidence to a version that did not contain it.
+  \item \textbf{Staleness is a state of a source, not of a request.} A failed
+    poll or reconciliation marks the source checkpoint stale with a reason; the
+    next success clears it.
+  \item \textbf{Delivery is recoverable and unique.} One live notification may
+    exist per finding, recipient and channel, enforced by a partial unique index.
+  \item \textbf{A grace period needs a clock.} A rule with a grace period is
+    re-checked by the poll loop, because no further event need arrive when the
+    period expires.
+  \item \textbf{Configuration is proposed, never applied silently.} The workflow
+    state map is derived from history and stored only after approval.
+\end{itemize}
+
+\paragraph{Schema changes.} The migration chain now runs from \texttt{00001}
+through \texttt{00048}. Those added in the second half of the iteration cover
+routing outcomes (\texttt{00040}), person identities (\texttt{00041}), audit
+actions for watching and person changes (\texttt{00042}, \texttt{00043}), the
+reason a checkpoint is stale (\texttt{00044}), notification identity
+(\texttt{00045}), analyser content hashes (\texttt{00046}) and the workspace
+workflow state map (\texttt{00047}) and the ordering of pull-request deliveries
+(\texttt{00048}). The data dictionary is in
+Appendix~\ref{ch:appendix-dictionary}. Migrations up to \texttt{00045} are
+recorded as applied to the live project; application of \texttt{00046} to
+\texttt{00048} is not recorded.
+
+\section{Implementation}
+
+\subsection{Completion run and live integration (19 October to 16 November)}
+
+\begin{itemize}
+  \item \textbf{Ingestion for three providers.} GitHub, Jira and Figma ingest
+    into the same normalised envelope. GitHub and Jira are webhook-driven;
+    Figma is polled, because Figma gates webhook creation behind a paid team
+    plan, and reconciliation polling is part of the design.
+  \item \textbf{The Jira criteria lifecycle.} An issue's acceptance criteria are
+    ingested as Criterion nodes, and a Requirement node is upserted for an
+    \texttt{nfr}-labelled issue, with retirement and revival.
+  \item \textbf{Figma design projection into the graph.} \texttt{DesignArtifact}
+    and \texttt{DesignConstraint} nodes, with \texttt{CONSTRAINS} edges to
+    tickets.
+  \item \textbf{The token layer with refresh}, so provider credentials renew
+    without manual reconnection.
+  \item \textbf{Migration hygiene with an ordering test}, so that migrations
+    apply in a single defined order.
+  \item \textbf{The reviewer surface bound to real tables} rather than
+    fixtures, including audit export to CSV and JSONL.
+  \item \textbf{Continuous integration}: typecheck, lint and test jobs on pull
+    requests.
+\end{itemize}
+
+\subsection{Routing, rules and reliability (Haaniah Ismail and Mishal Fatima)}
+
+\paragraph{Routing (24--27 November).} A bounded one-to-two hop walk over
+\texttt{OWNS}, \texttt{ASSIGNED\_TO} and \texttt{WATCHES} edges selects
+recipients, who are then filtered by role and channel. Role edges are derived at
+ingestion from the Jira assignee and reporter, the GitHub author and assignees,
+and recent Figma version authors. A finding that resolves to nobody is recorded
+as unroutable and re-routed when edges appear. Delivery is in the application
+only.
+
+\paragraph{Provenance and recovery (30 November).} The Figma version binding and
+source-staleness writer (\texttt{acb7268}, migration \texttt{00044}) and
+recovery of stranded or duplicated notifications (migration \texttt{00045})
+answer review findings U-018 and U-020. Nothing had previously set a checkpoint
+stale, so the freshness gate could never fire.
+
+\paragraph{Rules (1 December).} Rule~1, design-version drift, gained an
+evaluator and Rule~2 began to honour its record's four-hour grace period
+(\texttt{7beb47e}); the poll loop re-checks both. Rule~2 then gained its
+freshness guard, holding a due finding while the Jira project is stale
+(\texttt{e4c0280}). Before this, Rule~2 fired on any qualifying transition with
+no grace at all.
+
+\paragraph{Workflow configuration (3 December).} A proposal of post-merge ticket
+states and a grace period (the 75th percentile of observed merge-to-done delays,
+clamped to 1--72 hours, four hours when there is no history) is computed from
+linked pull requests and tickets. Approval stores the state map on the workspace
+and writes a new Rule~2 version; Rule~2 then stays silent for an approved state
+(\texttt{a650f01}, migration \texttt{00047}). The proposal and approval are
+server actions with tests; no screen calls them yet.
+
+\subsection{Source staleness (Haaniah Ismail)}
+\label{sec:ch7-stale}
+
+Section~\ref{sec:impl-ingestion} gives the design (FR-16); the application
+implements part of it. A failed Figma poll, or a
+failed GitHub or Jira reconciliation, marks the checkpoint of that repository,
+project or file as stale, with the reason and time, and the next successful pass
+over it clears the flag. A Jira failure that cannot be attributed to a project,
+such as a failed search, marked nothing until
+5~December; it now marks every ingested project stale until a search succeeds. While any source in a workspace is
+stale, the verdict gate downgrades new verdicts to \texttt{SOURCE\_\allowbreak{}STALE}.
+There is no time threshold, findings already published are not downgraded, and
+the two rule evaluators hold a due finding back while its source is not
+current: Rule~1 skips a design whose Figma file is stale, and Rule~2 a ticket
+whose Jira project is stale (both 1~December). Before this change nothing in
+the application ever set the flag, so no ingestion failure had ever led to a
+\texttt{SOURCE\_\allowbreak{}STALE} downgrade; the downgrade had been exercised
+only in tests that supplied the stale state directly. The new behaviour is
+covered by automated tests against an in-memory database. The database
+migration it needs, \texttt{00044}, is applied to the live project, but the
+behaviour has not been verified there.
+
+\subsection{Delivery faults found by the scenarios (5 December)}
+
+Running the scenario matrix end to end exposed faults that component tests had
+not, and they were fixed (\texttt{ee6f1aa}).
+
+\begin{itemize}
+  \item A late, older pull-request delivery turned a merged pull request back
+    into an open one. The linker now records it without changing newer state
+    (migration \texttt{00048}).
+  \item A failed Jira search marked nothing stale, so findings were not held
+    back.
+  \item Reconciliation recorded only the current state of a Jira issue. It now
+    records the edits in between from the issue's changelog.
+  \item Reconciliation listed only open pull requests, so a merge or close whose
+    webhook was lost was never learnt. It now also reads those closed or merged
+    in the last seven days.
+\end{itemize}
+
+\noindent The last two have not been tried against live Jira or GitHub. A
+recovered merge records the design version held at recovery, so Rule~1 can miss
+a design change made during the outage.
+
+\subsection{Model runtime and verification (Abdullah Amin)}
+
+\paragraph{Evidence capture.} Scripts capture a stored verification run, replay
+its output through the real gate and compare repeated runs
+(\texttt{9578622}).
+
+\paragraph{Incremental publication.} The analyser stores a content hash and does
+not rewrite unchanged evidence (\texttt{47f9975}, migration \texttt{00046}).
+Equivalence with a full rescan has not been measured.
+
+\paragraph{Interface.} The reviewer surface's navigation and verdict
+presentation were restructured on 5~December (\texttt{abaf1d3}).
+
+\section{Model Runtime and Hardware}
+\label{sec:ch6-model-runtime}
+
+This section records the choice of model and hardware. It is a record of a
+choice, not a benchmark; a comparative claim needs the ablations planned for
+FYP-2. The same record is kept in \texttt{docs/model-runtime.md}.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
+\caption{Model, runtime settings and hardware.}\label{tab:model-runtime}\\
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+\endhead
+Model & Inkling~2 Mini \\
+Ollama tag & \texttt{inkling-2-mini:26b-a5b} \\
+Serving & Local Ollama HTTP API at a loopback address \\
+Output format and temperature & JSON mode, temperature~0 \\
+Model call timeout & 180\,s \\
+Context packet budget & 8,000 tokens (estimated) \\
+GPU & One NVIDIA A100, 40\,GB \\
+\bottomrule
+\end{longtable}
+
+\noindent The settings are fixed in \texttt{apps/worker/src/config.ts} and
+\texttt{apps/worker/src/model/ollama.ts}. The hardware is the team's confirmed
+position; no GPU listing is committed. Two scripts set up a run:
+\texttt{apps/worker/scripts/colab-inkling-smoke.py} and
+\texttt{scripts/setup-a100.sh}.
+
+\paragraph{Variance from the plan.} Chapter~\ref{ch:fyp2plan} commits that no
+model is downloaded before the selection protocol and the hardware ceiling are
+recorded; in fact the model was selected and run first, and the record was
+written afterwards.
+
+\paragraph{Locality (NFR-11).} The configured provider sends model requests only
+to a loopback address; an SSH tunnel carries them to the team's GPU server when
+the worker runs on a development machine. No egress capture has been run.
+Storage locality is pending, since this build uses managed PostgreSQL and hosts
+the web application on Vercel. An \texttt{opencode} provider exists in the code
+and is not selected.
+
+\section{Algorithms and Technical Decisions}
+
+The hidden algorithms of both iterations are set out in
+Chapter~\ref{ch:impl-details}.
+
+\section{Tools, Frameworks and Technologies}
+
+TypeScript, Next.js, a Node worker, Zod contracts, Supabase PostgreSQL with
+SQL migrations, Vitest with PGlite for migration tests, GitHub Actions, Ollama,
+and the GitHub, Jira and Figma APIs.
+
+\section{Testing and Demonstration Evidence}
+
+At the evaluation build 498 tests pass (contracts 123, web 254, worker 121), as
+do the web production build, the typechecks and the web lint. Acceptance tests
+added afterwards on 5~December, with no change to product code (\texttt{f33f588}),
+and the fixes above (\texttt{ee6f1aa}) bring the total to 558 (contracts 123,
+web 299, worker 136). Sixteen end-to-end scenario tests, run separately against
+a local database, also pass. Most use a stub model or an in-memory database.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\caption{Recorded runs against real services.}\label{tab:iter2-runs}\\
+\toprule
+Date & Observation & Evidence\\
+\midrule
+\endfirsthead
+\toprule
+Date & Observation & Evidence\\
+\midrule
+\endhead
+12 Oct to 16 Nov & GitHub redelivery stored once; Figma and Jira connected and nodes observed & Manual, not captured for Figma and Jira nodes (Ch.~\ref{ch:testing})\\
+27 Nov & Jira edit produced ticket, criteria and a \texttt{CONSTRAINS} edge to a Figma frame; poll loop recovered a missed Jira update & \texttt{docs/evidence/2026-11-27-*}\\
+28 Nov & Real local model: three passes, \texttt{PARTIAL} verdict with one citation, on a smoke fixture & \texttt{docs/evidence/2026-11-28-verifier-ollama/}\\
+1 Dec & No model server: job succeeded with \texttt{INSUFFICIENT\_EVIDENCE}, \texttt{MODEL\_UNAVAILABLE}, no citations; seven checks pass & \texttt{docs/evidence/2026-12-01-verifier-degraded/}\\
+\bottomrule
+\end{longtable}
+
+\noindent Replaying the 28~November output through the gate, the unmodified
+output passes, an output with no citation is rejected, and a fabricated span is
+downgraded. The criterion was a smoke fixture with no requirement text or diff,
+so the run shows that the pipeline executes and says nothing about the quality
+of the model's judgement.
+
+\section{Iteration Outcome and What Was Not Built}
+\label{sec:ch7-outcome}
+
+\textbf{Gate: partly met.} Ingestion runs against three providers, the graph,
+analyser, packet, verifier and gate are integrated, and degraded mode has been
+demonstrated. The following are not met.
+
+\begin{itemize}
+  \item The evaluation set is not frozen and the supervisor audit is pending.
+  \item The scenarios have run only against stand-in vendors (TC-30), and T10
+    with a stub model; T6 and T11 cannot run.
+  \item Hard gate~2, run-to-run agreement, has not been measured, nor have
+    latency or GPU memory use.
+  \item Rule~3 is defined and seeded but has no evaluator. Rule~1, the scheduled
+    re-check and the workflow state map have not been verified live.
+  \item No recorded run takes a live provider event through to a verdict on a
+    real criterion.
+  \item The commit-pinned \texttt{SATISFIES} anchor, policy P4, the
+    link-suggestion producer, Slack delivery and single-host deployment do not
+    exist.
+  \item Provider secrets are stored in plain text, with encryption still to be
+    reinstated (\S\ref{sec:ch9-security}).
+\end{itemize}
+
+\noindent These carry into Iterations~3 and~4 in FYP-2
+(Chapter~\ref{ch:fyp2plan}), except those listed there as owed before the FYP-1
+final evaluation.

@@ -1,0 +1,161 @@
+\chapter{Form 13: External Tool, API and GenAI Disclosure}
+\label{ch:appendix-form13}
+
+\providecommand{\tbc}[1]{\textbf{[TO CONFIRM: #1]}}
+
+\noindent Unify, F26-009, Panel~2, FYP-1 final. Supervisor: Dr Ali Zeeshan
+Ijaz. Evaluation build:
+\texttt{abaf1d3c6ff957261fbb7266294adec3be73e748} (5~December 2026).
+
+\noindent The \emph{Form~13 category} (Support, Core-assist or
+Core-replacement) describes what the tool supplies. The project also declares an
+autonomy level, L1--L4, for each assisted activity. The two correspond as
+follows: L1 and L2 are Support, L3 is Core-assist, and L4 would be
+Core-replacement and is not claimed. Where a row below departs from this
+correspondence, because an activity was recorded at a level by its member before
+the mapping was fixed, both values are shown. A check marked
+\emph{AI-assisted review} was carried out by an AI model and is not a student's
+or a supervisor's verification.
+
+\newcommand{\thirteenhead}{\toprule
+\textbf{Tool, API, model or template} & \textbf{Used in which part} &
+\textbf{Category} & \textbf{Student contribution beyond the tool} &
+\textbf{Validation and risk control}\\
+\midrule}
+
+\begin{landscape}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\caption{Development and documentation assistance.}\label{tab:form13-dev}\\
+\thirteenhead
+\endfirsthead
+\thirteenhead
+\endhead
+Claude (Anthropic), application and coding agent
+& \textbf{Haaniah Ismail}: Figma version binding, stale checkpoints, routing and delivery recovery, migrations 00044--00045 (T-21--T-23)
+& Core-assist; L3
+& Diagnosed the missing stale-state writer by tracing the repository; wrote the fixes' specifications and acceptance conditions; chose to fail explicitly on a Figma version mismatch; reviewed and changed retained code.
+& Diff review and suite reruns. AI-assisted review reproduced the version-binding, stale-recovery and uniqueness tests. Outage recovery and inbox receipt not yet shown on the evaluation build. Workbook \S\S2B, 2C, 4. \\
+Claude and Copilot, as recorded in the earlier worksheet
+& \textbf{Haaniah Ismail}: earlier GitHub, Jira and Figma adapter and integration work; setup and replay documentation
+& Core-assist (L3) for implementation; Support (L2) for setup documentation
+& Adapted generated integration code to the route handlers and shared event contracts; kept provider access read-only with workspace checks; turned requirements into repeatable setup steps.
+& Checked provider headers, event filtering, workspace authorisation, idempotency and setup commands; removed unsupported live-run claims. Mid pre-evaluation worksheet, assistance and contribution sections. \\
+Claude (Anthropic)
+& \textbf{Haaniah Ismail}: traceability restatement and discrepancy review (T-24, T-33, A-29); report prose (T-28)
+& Core-assist (L3) for traceability; Support (L2) for report prose
+& Set statuses against repository evidence, marked rows lacking it and corrected inaccurate generated status statements; the team kept repository-level splits after reading the split manifest and schema.
+& Retained rows and statements checked against source. Workbook \S4. \\
+Claude Code (Anthropic, Claude Sonnet 5.5)
+& \textbf{Haaniah Ismail}: report version~2.0 revision of 5~December: commit-citation repair, Forms 10 and 13, restructuring into Iterations 1 and 2, the Implementation Details and User Manual chapters, data dictionary and other added sections; matrix update for FR-29; Chapter~4 acceptance tests and runbook (\texttt{f33f588}); end-to-end scenarios, ingestion fixes and migration 00048 (\texttt{ee6f1aa}); the resulting status changes
+& Core-assist; L3 \tbc{category and level}
+& Supplied the gap review the revision answers. \tbc{what Haaniah checked, rewrote or rejected}
+& Commit identifiers matched to the main branch by patch identity; data dictionary generated from the migration chain; suites, typechecks, lint and build run. No separate chapter-owner review of the drafted text is recorded. \\
+\tbc{specific assistant used under the workbook's Claude disclosure}
+& \textbf{Abdullah Amin}: model-selection protocol and runtime documentation (T-26)
+& Support \tbc{level}
+& Chose thresholds, weighting and fallback conditions and recorded them before measurement; retained the proposed structure with edits.
+& Unmeasured rows left marked as such; disclosed that the first model download preceded the protocol and hardware record. Workbook \S\S2C, 4. \\
+GenAI assistant \tbc{exact model}
+& \textbf{Abdullah Amin}: verification worker, evidence packet, gate code and tests
+& Core-assist; recorded as L2 in the earlier worksheet \tbc{reconcile L2 with the L3 mapping}
+& Diagnosed the queue and packet mismatch, wrote the packet builder, modified and integrated generated verifier and gate code.
+& Shared contract enums checked; worker tests run. AI-assisted review replayed saved output through the gate: missing citations rejected, unknown citations downgraded. \tbc{which portions and tests were written, adapted or retained} \\
+Claude through the OpenCode agent
+& \textbf{Abdullah Amin}: pilot annotation setup for annotator A; earlier traceability generator and report drafts
+& Support (L2) annotation mechanics; Core-assist (L3) generator; report drafts recorded as L3
+& Made the case judgements and evidence selections; chose matrix columns and statuses; tested the generator; withdrew unreviewed drafts in other members' chapters.
+& Checkout and span-hash checks; annotation sheet validated; generator rejects invalid entries. \texttt{docs/genai\_register.md}. \\
+Claude (Opus 5.5)
+& \textbf{Mishal Fatima}: deterministic pull-request linker, change analyser, graph publication and packet hand-off
+& Core-assist; L3
+& Chose explicit issue keys without placeholder nodes, moved linker writes into one transaction and chose the graph edges the packet builder reads.
+& Five live linker cases and targeted tests; tests caught a partial-index conflict condition that she corrected (worksheet, TC-10--TC-22). \\
+Claude (Opus 5.5)
+& \textbf{Mishal Fatima}: screening and constructing the 15-case pilot, annotation guide, integrity and agreement tooling
+& Core-assist; L3
+& Chose the screening approach, acted as case constructor and adjudicator, decided how to report the inconclusive external pilot.
+& Pinned commits, span hashes, original ratings and adjudication history preserved; $\kappa=0.90$ reproduced by AI-assisted review. External $\alpha=0.64$ is below target; its records and interval are not yet supplied. \\
+Copilot SDK in VS Code
+& \textbf{Haaniah Ismail}: pilot evidence navigation and annotator~B sheet
+& Support; L2
+& Read the guide, inspected changed code and tests, selected the final labels and spans.
+& Structural and annotation-rule checks; assistant summaries kept distinct from the student's judgements. \texttt{docs/genai\_register.md}. \\
+Claude (Anthropic), Gemini 3.1 Pro, FAST report template
+& \textbf{Mishal Fatima and team}: diagram drafts, \LaTeX{} placement, report chapters, worksheet and formatting
+& Support \tbc{Gemini level}; Claude drafts recorded as L3
+& Selected the diagram set and TikZ format, corrected cross-references, wrote the external-review paragraph.
+& Compilation and visual checks. The anchor example in the diagrams is invented and marked as illustrative. \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\caption{Runtime tools, data sources and other dependencies.}\label{tab:form13-runtime}\\
+\thirteenhead
+\endfirsthead
+\thirteenhead
+\endhead
+Ollama serving Inkling~2 Mini (\texttt{inkling-2-mini:26b-a5b})
+& \textbf{Abdullah Amin and team}: local verifier in the worker (T-25, T-29)
+& Core-assist at runtime \tbc{team}; model behaviour is L2 in the project's usage register
+& Selected and pinned the model; integrated bounded passes, packet assembly, structured output, citation checks and abstention. Deterministic code controls state and actions.
+& 28~November smoke run: three passes, \texttt{PARTIAL}, one citation. 1~December with no model server: \texttt{INSUFFICIENT\_EVIDENCE}, no citations. Model digest, licence, repeat agreement and a real provider-to-verdict run are not verified. \texttt{docs/evidence/}. \\
+GitHub, Jira and Figma APIs and OAuth
+& \textbf{Haaniah Ismail and team}: read-only ingestion, version and identity capture, stale tracking, routing
+& Support; external data services
+& Built normalisation, identity mapping, deduplication, versioned Figma polling, rule inputs and in-application routing.
+& Provider access scoped to the workspace. Manual live captures of 27~November (Ch.~8). Provider credentials are stored in plain text (U-019). Retention of provider-person data to be confirmed (T-34). \\
+Supabase (PostgreSQL and Auth), \texttt{supabase-js}, Next.js, React, Zod, Vitest, PGlite
+& \textbf{Team}: web and worker infrastructure, contracts, storage, migrations, tests
+& Support; frameworks and infrastructure
+& Designed the schema, SQL functions, authorisation rules, packet and verdict contracts, review screens and project checks.
+& 558 tests, typechecks, lint and build pass (\texttt{ee6f1aa}); build checked at the build. Deployed migration state and permissions to be verified; managed storage locality unconfirmed. \\
+Public repositories \texttt{react-hook-form}, \texttt{excalidraw}, \texttt{mantine}
+& \textbf{Mishal Fatima and team}: source material for the pilot
+& Support; external source data
+& Screened and selected cases, pinned commits and patches, wrote annotation rules and adjudicated.
+& Licence and provenance recorded per revision; constructed cases distinguished from real commits; splits by repository. Audit and split assignment open. Workbook \S4A. \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+\caption{Repository contributions awaiting the member's confirmation of tool, category and personal checks.}\label{tab:form13-pending}\\
+\toprule
+\textbf{Member and contribution} & \textbf{Validation and limit} & \textbf{Commit}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Member and contribution} & \textbf{Validation and limit} & \textbf{Commit}\\
+\midrule
+\endhead
+\textbf{Mishal Fatima}: Rule~2 Jira checkpoint guard; FR-29 workflow state map proposal and implementation; Rule~2 scenario test. \tbc{tool, category, level, checks; share of T-32}
+& Tests cover stale and missing checkpoints, workspace isolation, proposal and approval. No screen calls the FR-29 actions; migration 00047 not recorded as applied.
+& \texttt{e4c0280}, \texttt{e0f7c05}, \texttt{a650f01} \\
+\textbf{Abdullah Amin}: verifier evidence and replay scripts; content hashes that avoid rewriting unchanged analyser evidence; interface restructuring of 5~December. \tbc{tool, category, level, checks}
+& AI-assisted review reproduced the citation replay and local SQL tests. Hosted migration 00046 and equivalence with a full rescan are unverified.
+& \texttt{9578622}, \texttt{47f9975}, \texttt{abaf1d3} \\
+\bottomrule
+\end{longtable}
+\end{landscape}
+
+\paragraph{Student declaration.} We confirm that the above disclosure is
+accurate to the best of our knowledge. Hiding core tool, API or GenAI use may
+lead to mark deduction, re-defense, re-scoping or academic integrity action.
+
+\medskip
+\begin{tabular}{p{0.38\textwidth}p{0.30\textwidth}p{0.18\textwidth}}
+\toprule
+\textbf{Member} & \textbf{Signature} & \textbf{Date}\\
+\midrule
+Haaniah Ismail (23i-0605) & \rule{0pt}{5ex} & \\
+Abdullah Amin (23i-0691) & \rule{0pt}{5ex} & \\
+Mishal Fatima (23i-0776) & \rule{0pt}{5ex} & \\
+\bottomrule
+\end{tabular}
+
+\paragraph{Sources.} FYP Handbook 2026, pp.~35 and 46; FYP project workbook
+(\texttt{FYP\_Project\_Workbook\_FILLED\_rev4\_01Dec.docx}), \S\S1A, 2B, 2C, 4
+and 4A; supervisor review R03 pack
+(\texttt{Unify\_R03\_2026-11-24\_Complete\_Supervisor\_Review\_v1});
+\texttt{docs/genai\_register.md} and
+\texttt{docs/FYP1 Mid Pre-Evaluation Student Worksheet.md} in
+\texttt{https://github.com/abdullahamin231/fyp}.

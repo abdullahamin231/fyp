@@ -7,6 +7,7 @@ vi.mock("@/lib/supabase/admin", () => ({ admin: () => fake.client }));
 
 const { reconcileGithubWorkspace } = await import("./github-reconcile");
 const { processPullRequestDelivery } = await import("./pipeline");
+const { recentlyClosedPullRequests } = await import("./github");
 
 const WS = "ws-1";
 const A = "a".repeat(40);
@@ -49,6 +50,7 @@ describe("GitHub reconciliation", () => {
     setup();
     const results = await reconcileGithubWorkspace(WS, {
       openPullRequests: async () => [pr(1, A, "UNI-7 already seen"), pr(2, B, "UNI-7 missed webhook")],
+      closedPullRequests: async () => [],
     });
     expect(results).toHaveLength(1);
     expect(results[0]!.replayed.map((r) => [r.number, r.head])).toEqual([[2, B]]);
@@ -64,6 +66,7 @@ describe("GitHub reconciliation", () => {
   it("reports a repository it could not read instead of failing the pass", async () => {
     setup();
     const results = await reconcileGithubWorkspace(WS, {
+      closedPullRequests: async () => [],
       openPullRequests: async () => {
         throw new Error("GitHub /repos/acme/shop/pulls returned 404");
       },
@@ -73,17 +76,69 @@ describe("GitHub reconciliation", () => {
       expect.objectContaining({ source_tool: "github", resource_id: "acme/shop", source_stale: true, stale_reason: "GitHub /repos/acme/shop/pulls returned 404" }),
     ]);
 
-    await reconcileGithubWorkspace(WS, { openPullRequests: async () => [] });
+    await reconcileGithubWorkspace(WS, { openPullRequests: async () => [], closedPullRequests: async () => [] });
     expect(fake.tables.checkpoints[0]).toMatchObject({ source_stale: false, stale_reason: null, stale_since: null });
   });
 
   it("still reports the original failure when staleness cannot be recorded", async () => {
     fake = fakeSupabase({ tables: { analysis_targets: [{ workspace_id: WS, repo_full_name: "acme/shop" }] }, errors: { checkpoints: "permission denied" } });
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    const results = await reconcileGithubWorkspace(WS, { openPullRequests: async () => { throw new Error("outage"); } });
+    const results = await reconcileGithubWorkspace(WS, { openPullRequests: async () => { throw new Error("outage"); }, closedPullRequests: async () => [] });
     expect(results[0]!.error).toBe("outage");
     expect(logged).toHaveBeenCalledWith(expect.stringContaining("permission denied"));
     logged.mockRestore();
+  });
+});
+
+describe("merges and closes whose webhook was lost", () => {
+  const closed = (number: number, merged: boolean) => ({
+    ...pr(number, A, "UNI-7 done"), state: "closed", merged, merged_at: merged ? "2026-12-04T10:00:00Z" : null, updated_at: "2026-12-04T10:00:00Z",
+  });
+  const run = (list: Record<string, unknown>[]) =>
+    reconcileGithubWorkspace(WS, { openPullRequests: async () => [], closedPullRequests: async () => list });
+
+  it("replays a merge the graph still holds as open, although the head is unchanged", async () => {
+    setup();
+    const [result] = await run([closed(1, true)]);
+    expect(result!.replayed.map((r) => r.number)).toEqual([1]);
+    const link = fake.rpcCalls.find((c) => c.name === "link_pull_request_event")!;
+    expect(link.args).toMatchObject({ p_action: "closed", p_delivery_id: `reconcile:acme/shop#1@${A}:merged@2026-12-04T10:00:00Z` });
+    expect(link.args.p_pr).toMatchObject({ state: "merged" });
+  });
+
+  it("leaves a merge it already holds alone", async () => {
+    setup();
+    fake.tables.nodes!.find((n) => n.id === "pr1")!.status = "merged";
+    expect((await run([closed(1, true)]))[0]!.replayed).toEqual([]);
+    expect(fake.rpcCalls).toEqual([]);
+  });
+
+  it("replays a reopening of a pull request it holds as closed", async () => {
+    setup();
+    fake.tables.nodes!.find((n) => n.id === "pr1")!.status = "closed";
+    await reconcileGithubWorkspace(WS, {
+      openPullRequests: async () => [{ ...pr(1, A, "UNI-7 again"), updated_at: "2026-12-05T09:00:00Z" }],
+      closedPullRequests: async () => [],
+    });
+    expect(fake.rpcCalls.find((c) => c.name === "link_pull_request_event")!.args.p_action).toBe("reopened");
+  });
+});
+
+describe("recently closed pull requests", () => {
+  it("derives the merged flag and stops at the first one older than the window", async () => {
+    const urls: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      urls.push(url);
+      return new Response(JSON.stringify([
+        { number: 3, state: "closed", merged_at: "2026-12-04T00:00:00Z", updated_at: "2026-12-04T00:00:00Z" },
+        { number: 2, state: "closed", merged_at: null, updated_at: "2026-12-03T00:00:00Z" },
+        { number: 1, state: "closed", merged_at: null, updated_at: "2026-11-01T00:00:00Z" },
+      ]));
+    }) as unknown as typeof fetch;
+    const found = await recentlyClosedPullRequests("tok", "acme/shop", new Date("2026-12-01T00:00:00Z"), fetchImpl);
+    expect(found.map((p) => [p.number, p.merged])).toEqual([[3, true], [2, false]]);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("state=closed&sort=updated&direction=desc");
   });
 });
 
