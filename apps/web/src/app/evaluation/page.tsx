@@ -8,7 +8,7 @@ import type { EvalMetric } from "@/lib/types";
 export const metadata: Metadata = {
   title: "Evaluation",
   description:
-    "Internal system evaluation and benchmark metrics: verdict quality, targets and per-metric status for the four-way verdict task.",
+    "Counts over stored verdicts showing how the gate and the model behaved. They do not measure model accuracy.",
 };
 
 /* ------------------------------------------------------------------- data */
@@ -84,8 +84,9 @@ export default async function EvaluationPage() {
       {/* Headline metric tiles from evalMetrics */}
       <section aria-label="Evaluation metrics">
         <SectionHeading
-          kicker="Verdict-level metrics"
-          title="Evaluation Suite Results"
+          kicker="Safety telemetry"
+          title="Verdict gate and model behaviour"
+          note="Counts over stored verdicts. They show how the gate and the model behaved, not how accurate the model is."
         />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter">
           {evalMetrics.length === 0 ? (

@@ -1,3 +1,4 @@
+import { withoutWebhookSecret } from "./adapters";
 import { randomBytes } from "node:crypto";
 import { decryptSecret as unseal, encryptSecret as seal } from "@unify/contracts/secret-box";
 import { admin } from "@/lib/supabase/admin";
@@ -145,7 +146,7 @@ export async function persistDelivery(input: {
     provider: input.provider,
     vendor_delivery_id: input.deliveryId,
     event_id: input.eventId,
-    raw_payload: input.payload,
+    raw_payload: withoutWebhookSecret(input.payload),
   }, { onConflict: "workspace_id,provider,vendor_delivery_id", ignoreDuplicates: true });
   if (error) throw new Error(`Could not persist webhook delivery: ${error.message}`);
 }
