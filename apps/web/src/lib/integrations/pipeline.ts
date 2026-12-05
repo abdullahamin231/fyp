@@ -218,6 +218,8 @@ export type LinkResult = {
   eventId: string;
   prNodeId?: string;
   keys?: { key: string; status: string }[];
+  /** The delivery is older than the state already stored (00048). */
+  stale?: boolean;
 };
 
 export async function linkPullRequestFromGithub(
@@ -302,7 +304,8 @@ export async function processPullRequestDelivery(
   // duplicate event and would not get here again.
   const mergedAt = payload.action === "closed" && pr.merged === true ? text(pr.merged_at) : null;
   if (linking.prNodeId && mergedAt) await recordDesignAtMerge(db, linking.prNodeId, mergedAt);
-  if (linking.prNodeId) {
+  // An old delivery names old assignees and an old head: acting on either would undo newer state.
+  if (linking.prNodeId && !linking.stale) {
     const { actors, assigneesKnown } = githubPullRequestActors(payload);
     const sync = await syncRoleEdges(db, workspaceId, linking.prNodeId, actors, assigneesKnown, "github:pr-assignee");
     if (sync.created > 0) await rerouteUnroutableAround(db, linking.prNodeId);
@@ -312,7 +315,7 @@ export async function processPullRequestDelivery(
     if (mergedAt) outcome.findingsCreated += await evaluateDesignDriftRule(db, linking.prNodeId);
   }
   const action = text(payload.action) ?? "unknown";
-  if (linking.prNodeId && VERIFIABLE_ACTIONS.has(action) && linking.keys) {
+  if (linking.prNodeId && !linking.stale && VERIFIABLE_ACTIONS.has(action) && linking.keys) {
     outcome.verification = await enqueueVerificationForTickets(db, {
       workspaceId,
       ticketKeys: linking.keys.map((key) => key.key),

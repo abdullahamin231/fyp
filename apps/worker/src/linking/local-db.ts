@@ -27,6 +27,7 @@ const LOADED = [
   "00046_analyser_content_hash.sql",
   "00035_events_delivery_per_workspace.sql",
   "00037_workspace_event_identity.sql",
+  "00048_pull_request_version_order.sql",
 ];
 
 export const WORKSPACE_ID = "11111111-1111-4111-8111-111111111111";

@@ -1,0 +1,36 @@
+
+ RUN  v5.0.4 C:/Users/hp/Desktop/fyp shit/fyp/apps/web
+
+ ✓ src/scenarios/matrix.scenario.ts > T1: explicit-reference chain > links ticket, pull request and criteria, and queues one job per criterion 626ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: a merged change on an unfinished ticket raises one finding after the grace period 743ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: nothing is raised inside the grace period 720ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T5: a state the workspace accepts after merge raises nothing 696ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding
+{"message":"rule 1 skipped drifted pairs","nodeId":"28296fae-f9f2-463a-9e75-bc8faf419684","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding 1403ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing
+{"message":"rule 1 skipped drifted pairs","nodeId":"96e47a0a-6f52-45b2-96a9-2984556c299d","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing 1204ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > every delivery twice ends in the same state 2636ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older ticket delivery arriving late ends in the same state 1826ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > the pull request arriving before its ticket ends in the same state 1702ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older pull-request delivery arriving late ends in the same state 1740ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > a failed search of the whole Jira site marks the source stale (FR-16) 568ms
+stderr | src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once
+{"message":"rule 2 skipped due links","nodeId":"6c380a2c-2a57-4b08-bde9-2c63a4e70e80","sourceNotCurrent":1}
+
+stderr | src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once
+{"message":"rule 2 skipped due links","nodeId":"bbc2d08d-70e5-4641-b307-305d923189ae","sourceNotCurrent":1}
+
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once 1130ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > two edits lost in one outage are both on record after recovery 412ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > notifies the member the ticket is assigned to 913ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > records an unroutable outcome when the assignee is not a member 781ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  19:15:38
+   Duration  17.91s (tests 97%, import 2%, transform 1%)
+

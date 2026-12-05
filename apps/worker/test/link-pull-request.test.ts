@@ -37,6 +37,22 @@ async function count(db: PGlite, table: string): Promise<number> {
   return r.rows[0]!.n;
 }
 
+describe("late deliveries (00048)", () => {
+  it("records an older delivery without reverting the newer pull-request state", async () => {
+    const db = await createTestDb();
+    const link = viaSql(db);
+    await seedTickets(db, ["UNI-123"]);
+    const merged = { ...prEvent({ state: "merged" }, "late-2"), action: "closed", occurredAt: "2026-10-11T12:00:00Z" };
+    const opened = { ...prEvent({ state: "open" }, "late-1"), occurredAt: "2026-10-11T10:00:00Z" };
+    await linkPullRequestEvent(link, merged, OPTIONS);
+    await linkPullRequestEvent(link, opened, OPTIONS);
+    const node = await db.query<{ status: string }>("select status from public.nodes where type = 'PullRequest'");
+    expect(node.rows).toEqual([{ status: "merged" }]);
+    expect(await count(db, "events")).toBe(2);
+    expect(await count(db, "edges")).toBe(1);
+  });
+});
+
 describe("linkPullRequestEvent", () => {
   let db: PGlite;
   let link: LinkFunction;

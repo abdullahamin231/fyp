@@ -95,6 +95,69 @@ describe("Jira reconciliation", () => {
   });
 });
 
+describe("a failed Jira search (FR-16)", () => {
+  const ticket = { id: "t1", workspace_id: WS, type: "Ticket", external_id: "UNI-1", version: "2026-10-19T10:00:00.000+0000", valid_to: null };
+
+  it("marks every known project stale, and the next successful search clears it", async () => {
+    fake = fakeSupabase({
+      tables: {
+        integration_apps: [{ workspace_id: WS, provider: "jira", criteria_field: null }],
+        nodes: [ticket],
+        checkpoints: [{ workspace_id: WS, source_tool: "jira", resource_id: "OPS", last_event_id: "e1", source_stale: false }],
+      },
+    });
+    await expect(reconcileJiraWorkspace(WS, { search: async () => { throw new Error("Jira search returned 503"); } })).rejects.toThrow("503");
+    expect(fake.tables.checkpoints.map((c) => [c.resource_id, c.source_stale]).sort()).toEqual([["OPS", true], ["UNI", true]]);
+
+    await reconcileJiraWorkspace(WS, { search: async () => [] });
+    expect(fake.tables.checkpoints.every((c) => c.source_stale === false)).toBe(true);
+    expect(fake.tables.checkpoints.find((c) => c.resource_id === "OPS")).toMatchObject({ last_event_id: "e1" });
+  });
+
+  it("does not clear a project that went stale for another reason", async () => {
+    fake = fakeSupabase({
+      tables: {
+        integration_apps: [{ workspace_id: WS, provider: "jira", criteria_field: null }],
+        nodes: [],
+        checkpoints: [{ workspace_id: WS, source_tool: "jira", resource_id: "BAD", source_stale: true, stale_reason: "ingest exploded" }],
+      },
+    });
+    await reconcileJiraWorkspace(WS, { search: async () => [] });
+    expect(fake.tables.checkpoints[0]).toMatchObject({ source_stale: true });
+  });
+});
+
+describe("edits missed between passes (NFR-02)", () => {
+  it("records each earlier change from the changelog once, and applies only the current state", async () => {
+    fake = fakeSupabase({
+      tables: {
+        integration_apps: [{ workspace_id: WS, provider: "jira", criteria_field: null }],
+        nodes: [{ id: "t1", workspace_id: WS, type: "Ticket", external_id: "UNI-1", version: "2026-10-19T10:00:00.000+0000", valid_to: null }],
+      },
+      rpc: { ingest_jira_issue: () => ({ kind: "ticket", nodeId: "t1" }) },
+    });
+    const history = (id: string, created: string) => ({ id, created, author: { accountId: "acc" }, items: [{ field: "summary" }] });
+    const changed = {
+      ...issue("UNI-1", "2026-10-19T13:00:00.000+0000"),
+      changelog: { histories: [
+        history("100", "2026-10-19T09:00:00.000+0000"), // already covered by the stored version
+        history("101", "2026-10-19T11:00:00.000+0000"),
+        history("102", "2026-10-19T12:00:00.000+0000"),
+        history("103", "2026-10-19T13:00:00.000+0000"), // the current state
+      ] },
+    };
+    const pass = () => reconcileJiraWorkspace(WS, { search: async () => [changed] });
+    await pass();
+    expect(fake.tables.integration_deliveries.map((d) => d.vendor_delivery_id)).toEqual([
+      "reconcile-history:UNI-1:101", "reconcile-history:UNI-1:102", "reconcile:UNI-1@2026-10-19T13:00:00.000+0000",
+    ]);
+    expect(fake.tables.events).toHaveLength(3);
+    expect(fake.rpcCalls.filter((c) => c.name === "ingest_jira_issue")).toHaveLength(1);
+    await pass();
+    expect(fake.tables.events).toHaveLength(3);
+  });
+});
+
 describe("enhanced JQL search", () => {
   it("follows nextPageToken, and stops on a repeated token even if isLast never flips", async () => {
     const urls: string[] = [];
@@ -113,6 +176,7 @@ describe("enhanced JQL search", () => {
     expect(first.pathname).toBe("/ex/jira/cloud-1/rest/api/3/search/jql");
     expect(first.searchParams.get("jql")).toBe("updated >= -60m ORDER BY updated ASC");
     expect(first.searchParams.get("fields")).toContain("customfield_10045");
+    expect(first.searchParams.get("expand")).toBe("changelog");
     expect(new URL(urls[1]!).searchParams.get("nextPageToken")).toBe("t1");
   });
 });
