@@ -772,9 +772,13 @@ D-18 & Jira edits made between two reconciliation passes were not recorded. &
 D-19 & A merge or close whose webhook was lost was never recovered. & High &
   Haaniah & \textbf{Closed 5 Dec} within a seven-day window; not tried on live
   GitHub. \\
+D-20 & Code merged on 3~December reads a column added by migration 00047, which
+  had not been applied to the live project, so on code reading Rule~2 could not
+  evaluate a merged change there. & High & All three & \textbf{Closed 5 Dec}:
+  00046 and 00047 applied; a live Rule~2 run is still owed. \\
 \hline\end{longtable}
 
-Twelve of the nineteen defects (D-03, D-07 and D-10 to D-19) are closed, D-02, D-04 and
+Thirteen of the twenty defects (D-03, D-07 and D-10 to D-20) are closed, D-02, D-04 and
 D-09 are partly closed, D-05 was not reproduced, and D-01, D-06 and D-08 remain
 open with owners.
 

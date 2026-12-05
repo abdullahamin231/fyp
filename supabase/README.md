@@ -114,6 +114,23 @@ merge is saved but its audit row is rejected.
    applied). Run 00042 and 00043 on their own. Do not use `supabase db push`.
 4. Run the query again: every column should be true.
 
+### 00046–00048 on the existing live project
+
+**All three applied to the live project**, as reported by the operator on 5
+December 2026, with this query returning true for each. `00046` and `00047` had
+been missing until then, although code on `main` read `00047`'s column.
+
+```sql
+select
+  pg_get_functiondef('public.publish_analysis(uuid,jsonb,jsonb)'::regprocedure)
+    like '%__analyserContentHash%' as m00046,
+  exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'workspaces'
+             and column_name = 'workflow_state_map') as m00047,
+  pg_get_functiondef('public.link_pull_request_event(uuid,text,text,text,timestamptz,text,jsonb,jsonb)'::regprocedure)
+    like '%v_stale%' as m00048;
+```
+
 ### Deploying 00044–00045 to the existing live project
 
 **Both applied to the live project**, as reported by the operator on 30 November

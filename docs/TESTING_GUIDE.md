@@ -10,8 +10,9 @@ Allow about 30 minutes for both. Use test repositories and test issues only.
 
 ## Before you start
 
-1. **Apply the migrations to the live database.** Applying `00046`, `00047` and
-   `00048` is not recorded. Check first, in the Supabase SQL editor:
+1. **Check the migrations on the live database.** `00046`, `00047` and `00048`
+   were applied on 5 December 2026. On any other database, check first, in the
+   Supabase SQL editor:
 
    ```sql
    select

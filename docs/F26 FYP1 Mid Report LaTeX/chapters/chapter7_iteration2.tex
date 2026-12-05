@@ -68,9 +68,9 @@ reason a checkpoint is stale (\texttt{00044}), notification identity
 (\texttt{00045}), analyser content hashes (\texttt{00046}) and the workspace
 workflow state map (\texttt{00047}) and the ordering of pull-request deliveries
 (\texttt{00048}). The data dictionary is in
-Appendix~\ref{ch:appendix-dictionary}. Migrations up to \texttt{00045} are
-recorded as applied to the live project; application of \texttt{00046} to
-\texttt{00048} is not recorded.
+Appendix~\ref{ch:appendix-dictionary}. All are recorded as applied to the live project;
+\texttt{00046} to \texttt{00048} were applied on 5~December, after a check showed
+that \texttt{00046} and \texttt{00047} had been missing (D-20).
 
 \section{Implementation}
 
