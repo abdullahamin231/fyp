@@ -1,5 +1,5 @@
 /**
- * Figma webhook smoke test (INTEGRATION_WEBHOOK_TESTING.md §9 and §10, Figma rows).
+ * Figma webhook smoke test (Figma rows of the former webhook testing guide, removed 5 December 2026).
  *
  * Runs against the app on localhost, so no tunnel and no Figma OAuth app are
  * needed. The webhook route reads the passcode from integration_connections
