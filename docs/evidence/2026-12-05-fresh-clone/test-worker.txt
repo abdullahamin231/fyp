@@ -1,0 +1,111 @@
+
+> @unify/worker@0.1.0 pretest
+> npm run build --workspace @unify/contracts
+
+
+> @unify/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @unify/worker@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <clone>/apps/worker
+
+warning: in the working copy of 'src/form.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/utils.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shop/cart.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shop/rules.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_cart.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/form.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/utils.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shop/cart.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shop/rules.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_cart.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/a.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/a.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/cart.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/other.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/cart.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/other.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'e2e/flow.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'e2e/flow.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/form.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/form.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/total.ts', LF will be replaced by CRLF the next time Git touches it
+
+ Test Files  17 passed (17)
+      Tests  136 passed (136)
+   Start at  23:43:03
+   Duration  28.11s (tests 89%, import 7%, transform 4%)
+

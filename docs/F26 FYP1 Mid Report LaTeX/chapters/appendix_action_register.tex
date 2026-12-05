@@ -1,14 +1,16 @@
 \chapter{Form 10: Panel Action Register}
+\label{ch:appendix-actions}
 
 This is the carried record of panel and supervisor feedback, in the columns of
-Form~10 of the FYP Handbook 2026. It holds the eleven proposal-defence comments
+Form~10 of the FYP Handbook 2026. It holds the mid-evaluation comments, the eleven proposal-defence comments
 (P-01 to P-11, as received in Chapter~3), the findings of supervisor review R03
 (U-001 to U-020; U-001 to U-014 were first raised in earlier rounds of the same
 register) and the open team decisions that need a supervisor response (A-27 to
 A-31). Original identifiers are kept. Statuses are the team's, as of
 \textbf{5~December 2026}. The \emph{Panel status} column (Accepted or Carry
-forward) is left blank for the panel. No comment from the mid evaluation is
-recorded in the repository or the workbook.
+forward) is left blank for the panel. The mid-evaluation comments (Section~\ref{sec:mid-feedback}) are
+carried as M-01 to M-05; M-01 and M-02 come from the presentation comments and
+M-03 to M-05 from the report comments.
 
 \noindent Abbreviations: Ab~=~Abdullah Amin, Ha~=~Haaniah Ismail, Mi~=~Mishal
 Fatima, All~=~all three. \emph{F1}~=~before the FYP-1 final evaluation; no
@@ -28,6 +30,12 @@ revision~4.
 \endfirsthead
 \tenhead
 \endhead
+M-01 & Mid evaluation, presentation & Provider-to-graph integration requires correction. & Ha, Mi & F1 & Partly & Provider events reach the graph through the webhook route, poller and reconciliation. Jira and Figma graph outcome captured on 27~November (Ch.~\ref{ch:testing}); 16 end-to-end scenarios pass on \texttt{3da387c} with vendors stood in for. No real GitHub webhook run through the linker is recorded (D-09), and no run from a live provider event to a verdict. & \\
+M-02 & Mid evaluation, presentation & Event identity and replay handling require correction. & Ha & F1 & Partly & Pull-request numbers accepted; late older deliveries no longer revert state (D-16, migration 00048); failed searches mark sources stale (D-17); missed Jira edits and lost merges recovered (D-18, D-19); duplicate, out-of-order and outage scenarios pass. Figma webhook delivery identity corrected (U-005). Open: recovery and the Figma webhook not tried on live vendors. & \\
+M-03 & Mid evaluation, report & Resolve conflicting completion claims. & All & F1 & Partly & The traceability matrix is the one status source: of 35 FYP-1 requirements, 12 implemented, 19 partially implemented, 4 designed, as stated in the abstract, executive summary, Ch.~4 and conclusion. Each owner's review outstanding. & \\
+M-04 & Mid evaluation, report & Align the documentation with one evaluated version. & All & F1 & Partly & Evaluation build \texttt{3da387c}; checks repeated from a fresh clone (Ch.~\ref{ch:manual}). Earlier results keep their own dates and commits. No release tag yet. & \\
+M-05 & Mid evaluation, report & Reconcile traceability and validation results. & Mi, Ha & F1 & Partly & The acceptance tests and scenarios cited by implemented rows pass on the evaluation build; NFR-04 rests on the recorded run of 1~December. Partial rows not re-assessed; demo-step tokens open (A-29). & \\
+\midrule
 P-01 & Proposal defence & Research how project-manager involvement can be reduced. & All & F1; measure in FYP-2 & Partly & Configuration proposal and approval (FR-29, \texttt{a650f01}); role-edge routing (Ch.~7). Intervention metrics not measured. & \\
 P-02 & Proposal defence & Research which language model and resources will be used. & Ab & F1 & Partly & Model and hardware recorded (Ch.~7); selection protocol committed after the model was run; no candidate comparison or resource measurement. & \\
 P-03 & Proposal defence & Add a traceability aspect. & Mi, Ab & FYP-2 & Partly & 43-row matrix (Ch.~4). Commit-pinned \texttt{SATISFIES} anchor and policy P4 designed only. & \\
@@ -40,12 +48,12 @@ P-09 & Proposal defence & Explore use of the model for large code design. & Ab &
 P-10 & Proposal defence & Include the validation process. & All & FYP-2 & Partly & Five-layer plan (Ch.~\ref{ch:fyp2plan}); only the data layer is executed. & \\
 P-11 & Proposal defence & Link functional and non-functional requirements to exact lines of code. & Mi & FYP-2 & Partly & Anchoring granularity defined (Ch.~4, Ch.~5); anchoring not implemented. & \\
 \midrule
-U-001 & Review R03 & Fix the evaluation baseline: one SHA, matching report and runnable configuration. & All & F1 & Partly & Report names one build (Appendix~\ref{ch:appendix-repository}); no release tag; migrations 00046 to 00048 applied to the live project on 5~December. & \\
+U-001 & Review R03 & Fix the evaluation baseline: one SHA, matching report and runnable configuration. & All & F1 & Partly & Report names one build, \texttt{3da387c} (Appendix~\ref{ch:appendix-repository}); no release tag; migrations 00046 to 00048 applied to the live project on 5~December. & \\
 U-002 & Review R03 & Report and worksheet disagree on what is complete. & All & F1 & Partly & Chapters rewritten against the current build in version~2.0; each owner's review outstanding. & \\
-U-003 & Review R03 & Clean builds and an accurate 43-row traceability matrix. & Ab, Ha & F1 & Done & Types, lint, build and 558 tests pass (Ch.~\ref{ch:testing}); matrix restated (\texttt{docs/traceability/}). Phase denominator awaits approval, see A-27. & \\
+U-003 & Review R03 & Clean builds and an accurate 43-row traceability matrix. & Ab, Ha & F1 & Done & Types, lint, build and 564 tests pass (Ch.~\ref{ch:testing}); matrix restated (\texttt{docs/traceability/}). Phase denominator awaits approval, see A-27. & \\
 U-004 & Review R03 & Source events do not complete the central workflow. & Ha, Mi, Ab & F1 & Partly & Provider ingestion reaches the graph; failed polls now mark sources stale (\texttt{acb7268}). No recorded run from a live provider event to a verdict. & \\
-U-005 & Review R03 & Provider payload identity defects. & Ha & F1 & Partly & Numeric pull-request numbers are accepted. The Figma webhook path still falls back to the subscription's \texttt{webhook\_id} as delivery identity; Figma is polled. & \\
-U-006 & Review R03 & Webhook passcode retained in the stored raw payload. & Ha & F1 & Open & \texttt{persistDelivery} still stores the payload as received. & \\
+U-005 & Review R03 & Provider payload identity defects. & Ha & F1 & Done & Numeric pull-request numbers are accepted. A Figma webhook delivery is now identified by subscription, file, node, version, event, status and timestamp (\texttt{3da387c}; tests). Not tried with a live Figma webhook; Figma is polled. & \\
+U-006 & Review R03 & Webhook passcode retained in the stored raw payload. & Ha & F1 & Done & The passcode is removed from the normalised event and the stored payload (\texttt{3da387c}; tests). Rows stored earlier are not rewritten. & \\
 U-007 & Review R03 & Local model and deployment unproved. & Ab & F1; deployment FYP-2 & Partly & One real-model smoke run (28~November) and one model-unavailable run (1~December) committed under \texttt{docs/evidence/}. No latency, memory or egress measurement; single-host deployment not built. & \\
 U-008 & Review R03 & Pilot credibility: missing test logs, external rows and audit. & Mi & F1 & Open & Workbook task T-05, not started. & \\
 U-009 & Review R03 & GenAI classifications and attribution inconsistent. & All, Ha coordinates & F1 & Partly & Form~13 (Appendix~\ref{ch:appendix-form13}); member confirmations and signatures outstanding. & \\
@@ -56,7 +64,7 @@ U-013 & Review R03 & Contribution and coordination baseline: individual understa
 U-014 & Review R03 & Verify external claims and references. & Ha, chapter owners & F1 & Partly & The Desai reference now carries a DOI; commercial comparisons are from documentation and not trialled (Ch.~2). & \\
 U-015 & Review R03 & No frozen scenario evidence for model-dependent behaviour. & Ab & F1 & Open & Scenarios without a model pass on a local database (TC-30); model-dependent scenarios are not run against the real model. & \\
 U-016 & Review R03 & Provenance of the external agreement figure ($\alpha$ 0.48 revised to 0.64). & Mi & F1 & Open & Revised run reported in Ch.~\ref{ch:testing}; its script output and interval are not committed. & \\
-U-017 & Review R03 & Gate-metric tiles must be labelled as safety telemetry, not model accuracy. & Ab & F1 & Open & Not re-checked since it was raised. & \\
+U-017 & Review R03 & Gate-metric tiles must be labelled as safety telemetry, not model accuracy. & Ab & F1 & Done & Evaluation page relabelled and states that the counts do not measure model accuracy (\texttt{3da387c}). & \\
 U-018 & Review R03 & Bind Figma request and content to the selected version. & Ha & F1 & Done & \texttt{acb7268}, migration 00044; tests. No live demonstration. & \\
 U-019 & Review R03 & Provider secrets and tokens stored unchanged. & Ha, Ab reviews & F1 & Open & Plain text by team decision, encryption scheduled (A-28). Not an approved exception. & \\
 U-020 & Review R03 & Recover queued delivery, prevent duplicate recipient rows, move notifications on a person merge. & Ha, Ab, Mi & F1 & Done & \texttt{acb7268}, migration 00045; 19 routing tests. Live demonstration outstanding. & \\

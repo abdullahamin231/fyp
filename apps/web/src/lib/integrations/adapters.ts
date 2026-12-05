@@ -123,6 +123,13 @@ export const jiraAdapter: IntegrationAdapter = {
   },
 };
 
+/** A webhook body with the shared secret removed, safe to store. */
+export function withoutWebhookSecret(body: Record<string, unknown>): Record<string, unknown> {
+  const rest = { ...body };
+  delete rest.passcode;
+  return rest;
+}
+
 export const figmaAdapter: IntegrationAdapter = {
   provider: "figma",
   verify(rawBody, _headers, secret) {
@@ -132,14 +139,19 @@ export const figmaAdapter: IntegrationAdapter = {
     if (given.length !== want.length || !timingSafeEqual(given, want)) throw new Error("Invalid Figma webhook passcode");
   },
   normalise(payload, receivedAt) {
-    const body = asRecord(payload);
+    // The passcode authenticates the delivery; it is not part of the event.
+    const body = withoutWebhookSecret(asRecord(payload));
     const eventType = text(body.event_type) ?? text(body.eventType);
     if (eventType !== "FILE_VERSION_UPDATE" && eventType !== "DEV_MODE_STATUS_UPDATE") return [];
     const fileKey = text(body.file_key) ?? text(body.fileKey);
     if (!fileKey) return [];
     const version = text(body.version_id) ?? text(body.versionId);
     const nodeId = text(body.node_id) ?? text(body.nodeId) ?? "file";
-    const delivery = text(body.id) ?? text(body.webhook_id) ?? `${fileKey}:${version ?? "none"}:${eventType}`;
+    // `webhook_id` names the subscription and repeats on every delivery, so it
+    // cannot identify one. A redelivery repeats all of these fields.
+    const delivery = text(body.id)
+      ?? [text(body.webhook_id), fileKey, nodeId, version ?? "none", eventType, text(body.status), text(body.timestamp)]
+        .filter(Boolean).join(":");
     const actor = text(asRecord(body.user).handle) ?? text(asRecord(body.user).email) ?? "figma";
     const occurredAt = text(body.timestamp) ?? receivedAt.toISOString();
     return [baseEvent("figma", delivery, "design_artifact", `${fileKey}:${nodeId}`, eventType, actor, occurredAt, receivedAt, body, {

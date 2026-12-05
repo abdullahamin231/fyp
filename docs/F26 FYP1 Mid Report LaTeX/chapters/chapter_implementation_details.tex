@@ -159,7 +159,7 @@ Comments & A header comment on modules and migrations stating purpose and constr
 \label{sec:static-analysis}
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
-\caption{Static analysis of the evaluation build, 5 December 2026.}\label{tab:static}\\
+\caption{Static analysis of the evaluation build \texttt{3da387c}, fresh clone, 5 December 2026.}\label{tab:static}\\
 \toprule
 Check & Configuration & Result\\
 \midrule
@@ -172,11 +172,11 @@ Check & Configuration & Result\\
 \texttt{tsc}, worker & Same strictness, tests included & No errors\\
 \texttt{tsc}, web & \texttt{tsc --noEmit} & No errors\\
 ESLint, web & Next.js core-web-vitals and TypeScript rule sets & No findings\\
-Production build, web & \texttt{next build} & Succeeds\\
+Production build, web & \texttt{next build} & Succeeds with no settings\\
+Dependency audit & \texttt{npm audit} & No known advisories\\
 \bottomrule
 \end{longtable}
 
 \noindent ESLint is configured for the web application only; the worker and
-contracts are checked by the compiler. No complexity, duplication or dependency
-vulnerability analysis is claimed. The typecheck and lint jobs run on every pull
-request.
+contracts are checked by the compiler. No complexity or duplication analysis is claimed. The typecheck, lint, test
+and web build jobs run on every pull request.

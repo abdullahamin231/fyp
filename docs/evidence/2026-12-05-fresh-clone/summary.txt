@@ -1,0 +1,10 @@
+install exit=0
+build-contracts exit=0
+test-contracts exit=0
+typecheck-contracts exit=0
+typecheck-worker exit=0
+test-worker exit=0
+typecheck-web exit=0
+test-web exit=0
+lint-web exit=0
+build-web exit=0
