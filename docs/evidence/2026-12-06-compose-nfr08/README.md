@@ -29,3 +29,11 @@ constant in `apps/worker/src/model/ollama.ts`), provider OAuth callbacks (need a
 URL), and the demo secrets in `env.example` are unsafe for anything reachable from a
 network. The first failed attempt (auth could not log in because the image creates
 service roles without passwords; `roles.sql` fixes it) is why the file exists.
+
+## Addendum: a gateway defect found by the real-pull-request run
+
+Loading 60 real pull requests through the stack failed with 502 from the gateway
+(`upstream sent too big header`): PostgREST echoes the request URL in a response header and the
+application sends long `in.(...)` filters. `deploy/compose/nginx.conf` now sets larger header
+buffers. After the fix the whole scenario directory, including the three real-pull-request
+tests, passes against the stack: **28 of 28** (worker stopped).
