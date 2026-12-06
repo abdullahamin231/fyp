@@ -3,103 +3,62 @@
 
 \section*{The problem}
 
-Product teams deliberately use separate tools for design, requirements and
-implementation, because each is better at its own task than a combined product
-would be. The cost is that the relationships between their contents exist only
-in the heads of the people doing the work. When a designer moves a screen after
-the code was written, or a ticket is closed while the implementation is still
-changing, no artifact notices. The failure surfaces in a code review, where a
-reviewer must decide whether one pull request still matches the intent it
-claims to implement --- a judgement formed across several interfaces, from
-memory, with nothing recording what evidence supported it. The reasoning is lost
-the moment the change is merged.
+Product teams use separate tools for design, requirements and implementation, so
+the relationships between their contents exist only in the heads of the people
+doing the work. When a designer moves a screen after the code was written, or a
+ticket closes while the implementation is still changing, no artifact notices.
+The failure surfaces in code review, where a reviewer must judge from memory,
+across several interfaces, whether a pull request still matches the intent it
+claims to implement, and nothing records what evidence supported the judgement.
 
 \section*{What UNIFY does}
 
 UNIFY subscribes to one design source, one work-item source and one change
-source, normalises their events into a single envelope, and stores every
-artifact version as an immutable snapshot. Relationships between artifacts are
-persisted as typed edges that record how they were established and how confident
-the resolver was, so an explicit reference in a pull request title is
-distinguishable in the data from an unconfirmed inference. For each atomic
-acceptance criterion the system assembles a bounded evidence packet
-deterministically, runs a fixed-pass local verification loop over it, and passes
-the structured result through a deterministic gate that resolves every citation
-against the stored packet. A verdict whose citations do not resolve is
-downgraded, and the reason is recorded. The output vocabulary is closed ---
-supported, contradicted, partial, or insufficient evidence --- with freshness
-and review-required carried as separate fields. All inference runs on
-infrastructure the team operates; no repository, ticket or design content is
-transmitted to a hosted model interface. Storage is not yet local: the current
-build uses a managed database and a hosted web application (NFR-11).
+source, normalises their events and stores every artifact version as an immutable
+snapshot. Relationships are typed edges that record how they were established, so
+an explicit reference in a pull request title is distinguishable in the data from
+an unconfirmed inference. For each atomic acceptance criterion the system
+assembles a bounded evidence packet, runs a fixed-pass local verification loop
+over it, and passes the result through a deterministic gate that resolves every
+citation against the stored packet; a verdict whose citations do not resolve is
+downgraded. The outcomes are supported, contradicted, partial or insufficient
+evidence. Inference runs on infrastructure the team operates, while storage and
+the web application are hosted services in the current build (NFR-11).
 
-\section*{Research position}
+Comparable products already check pull requests against Jira acceptance criteria
+(Chapter~2), so that overlap is conceded. The claimed differentiators are
+versioned provenance across tools, deterministic gating, reconciliation of late,
+duplicated and out-of-order events, and local execution.
 
-Chapter~2 reviews the comparable systems from their own documentation. CodeRabbit
-pulls Jira issue context into a pull request review and returns addressed, not
-addressed or unclear per linked objective; Atlassian's Rovo Dev compares a pull
-request against the acceptance criteria of a linked Jira work item. Both overlap
-directly with part of this project, both are hosted, and neither preserves the
-versioned evidence behind a conclusion. The overlap is therefore conceded: the
-claimed differentiators are local execution, versioned provenance across tools,
-deterministic gating, and reconciliation of late, duplicated and out-of-order
-events. Prior research in requirements traceability and automated code review,
-and public evaluation corpora, are cited for what they establish rather than
-borrowed for authority.
+\section*{Status at the end of FYP-1}
 
-\section*{Status at the FYP-1 final evaluation}
+The requirements baseline has 29 functional and 14 non-functional requirements,
+each with an acceptance check, and the design baseline is complete as a target
+design (Chapters~4 and~5). Of the 35 first-phase requirements, 12 pass their
+acceptance checks, 19 are partly implemented and four are designed only.
+Ingestion from the three providers, the evidence graph, the change analyser, the
+verification pipeline and the reviewer interface are built. Rules~1 and~2 had
+evaluators at the evaluated build and Rule~3 was added on 6~December. A
+fifteen-case annotated pilot is complete: 127 of 138 integrity checks pass, the
+11 failures being missing test logs, and the annotation agreement is
+$\kappa = 0.90$. The supervisor audit is pending.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\caption{Status at the FYP-1 final evaluation (report version 2.0), 5 December 2026.}\label{tab:exec-status}\\
-\hline\textbf{Area} & \textbf{State} & \textbf{Evidence} \\
-\hline\endfirsthead
-\hline\textbf{Area} & \textbf{State} & \textbf{Evidence} \\
-\hline\endhead
-Requirements baseline & Complete & 29 functional and 14 non-functional
-  requirements, acceptance check per requirement (Ch.~4) \\
-Design baseline & Complete as a target design & Layered architecture,
-  components, data flow, domain model, ERD, verifier loop, anchoring and
-  autonomy-ladder diagrams (Ch.~5) \\
-Reviewer surface & Built, bound to the database & 24 page routes; typecheck,
-  lint and production build pass (Ch.~\ref{ch:testing}) \\
-Ingestion and evidence graph & Built, partly validated & Three providers,
-  graph, linker and analyser; live runs are manual, including the 27~November
-  Jira/Figma graph capture (Ch.~6, Ch.~\ref{ch:testing}) \\
-Rules and routing & Partial & Rules~1 and~2 have evaluators; in-application
-  delivery, no Slack; state-map proposal built (Ch.~\ref{ch:iter2}) \\
-Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
-  fabricated citations (T10); one real-model smoke run on a fixture
-  (28~November) and one degraded-mode run; no latency or quality measurement
-  (Ch.~\ref{ch:iter2}) \\
-Evaluation-data pilot & Pilot complete, not frozen & 15 cases from 3
-  TypeScript/React repositories; 127 of 138 integrity checks pass, 11 failing on missing test logs;
-  $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~\ref{ch:testing}) \\
-Requirements met (FYP-1 scope) & 12 of 35 implemented & 19 partially implemented,
-  4 designed (Ch.~4); handbook gate is 60\% meaningfully implemented \\
-Process evidence & Maintained & 380 commits and 77 merged pull requests on
-  5~December; per-member artefacts and GenAI register (Ch.~\ref{ch:devevidence}) \\
-\hline\end{longtable}
+The evidence is of three kinds: automated tests and scenarios that mostly use
+stand-ins; manual runs against real accounts, including the 27~November Jira and
+Figma graph capture; and one end-to-end run from a GitHub pull request through the
+deployed application to completed verification jobs and a reviewer's
+acknowledgement (Section~\ref{sec:live-integration}), whose raw records are held
+outside the repository.
 
 \section*{Risks and what comes next}
 
-Three risks carry into the second year. Local inference has not been measured on
-the team's hardware, so the ceiling on verification quality is unknown. The
-system is proven end to end only once: one live run took a GitHub pull request through the
-deployed application to completed verification jobs and a reviewer's acknowledgement
-(Section~\ref{sec:live-integration}), but its raw records are held outside the repository and its verdicts
-are not in the report; the automated scenarios have run only against stand-in vendors and, for T10, a stub
-model; and T6 and T11 were added on 6~December on the same stand-ins.
-And the comparable products have been read but not trialled, so that
-comparison rests on documentation until the dated trials are recorded.
+Three risks carry forward. Local inference has not been measured on the team's
+hardware, so the ceiling on verification quality is unknown. The system has been
+proven end to end only once, and its verdicts are not in the report. And the
+comparable products were read, not trialled.
 
-The rest of FYP-1 verifies Rules~1 to~3 against
-live sources, freezes the evaluation data before any component is tuned
-against it, demonstrates the second hard gate, run-to-run agreement (rejection of uncited
-verdicts and degraded mode have been shown), and repeats the scenarios against live sources. FYP-2
-is mainly measurement. Its construction is Slack delivery, the commit-pinned
-requirement anchor with policy P4 and the single-host deployment. The
-fine-tuning experiment is run and reported either way; a rule written in advance
-decides only whether the adapted weights ship.
-The frozen scope list in the team checklist --- no new integrations, no
-autonomous write-back, no hosted model in the committed system, no visual
-certification --- remains in force.
+The rest of FYP-1 verifies Rules~1 and~3 against live sources, freezes the
+evaluation data before any component is tuned against it, demonstrates run-to-run
+agreement, and repeats the scenarios against live sources. FYP-2 is mainly
+measurement, with Slack delivery, requirement anchoring and policy P4, and the
+single-host deployment as its construction.
