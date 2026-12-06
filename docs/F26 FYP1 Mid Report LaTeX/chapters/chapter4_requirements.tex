@@ -40,7 +40,7 @@ Linking with provenance and confirmation thresholds & Explicit and manual linkin
 Code, test and comment analysis & Built for changed symbols; repository indexing not built & FR-06, FR-25\\
 Comment contradiction and documentation score & Designed & FR-26, FR-27\\
 Criterion verification with a provenance gate & Built; tested with a stub model & FR-08 to FR-11\\
-Deterministic rules & Rules~1 and~2 evaluate; Rule~3 does not & FR-12, FR-13\\
+Deterministic rules & Rules~1 to~3 evaluate (Rule~3 since 6~December) & FR-12, FR-13\\
 Routing and notification & In-application only & FR-14\\
 Reviewer evidence case, resolution and disputes & Built in part & FR-17, FR-18, FR-20\\
 Configuration and its proposal from history & Versioned edits built in part; proposal built without a screen & FR-19, FR-29\\
@@ -315,7 +315,7 @@ check passes against an in-memory database, and no screen calls it yet.
 \paragraph{Implementation status of FR-12, FR-14 and FR-21 (5 December).}
 FR-12 is split by rule. Rules~1 (design-version drift) and~2 (workflow-state
 inconsistency) have evaluators. Rule~3 is defined in the contracts package,
-seeded in the rules migration and designed, but has no evaluator. Rule~2 fired
+seeded in the rules migration and designed, but has no evaluator at the evaluated build \texttt{3da387c}. (An evaluator, a full-rescan mode and the scenarios T6 and T11 were added on 6~December, after that build; see \texttt{docs/evidence/2026-12-06-rule3-nfr03}. They enter the report's status figures at the next evaluation tag.) Rule~2 fired
 on live Jira transitions while it applied no grace period. Since 1~December it
 waits for its record's four hours, and Rule~1, added the same day, for its
 record's 24 hours. The poll loop re-checks both, so a finding that falls due
@@ -708,12 +708,11 @@ NFR-01 & Sending the same delivery twice creates no second event, edge or
   database, vendors stood in for (T7, TC-30) \\
 NFR-02 & Events arriving before, during and after a simulated vendor outage
   are all present after recovery & Fault-injection harness with a paused
-  delivery stream & Zero lost events & Partly: lost Jira edits and a lost GitHub merge are
+  delivery stream & Zero lost events & Partly (16 of 16 scenarios pass, 6~December): lost Jira edits and a lost GitHub merge are
   recovered in scenarios; intermediate GitHub changes are not recorded \\
 NFR-03 & Incremental evaluation and a full rescan produce the same findings &
   Benchmark run of both modes over the same inputs & $\geq$ 99\% agreement &
-  Not yet measured; Rule~3 has no evaluator and no full-rescan mode
-  exists \\
+  Measured on 6~December on synthetic file sets for Rule~3 pairs: 30 of 30 agree (\texttt{docs/evidence/2026-12-06-rule3-nfr03}); not yet on real pull requests \\
 NFR-04 & With the model server stopped, ingestion and Rules 1--3 continue and
   affected criteria are marked verification-unavailable & Worker suite with
   the model client forced to fail & No criterion silently skipped & Demonstrated
@@ -775,6 +774,38 @@ validation rather than treated as satisfied by the design. For NFR-11, model
 egress rests on the configured local model client alone until the capture is
 taken, and storage locality is not met by the FYP-1 build.
 
+\subsection*{Plan for the remaining NFR measurements}
+
+Table~\ref{tab:nfr-plan} lists, for each requirement not yet fully measured, the
+measurement still owed, the instrument and when it is scheduled. Timing follows
+the iterations of Chapter~\ref{ch:fyp2plan}: ``FYP-1 final'' means before the
+final evaluation, Iterations~3 and~4 are FYP-2. Owners follow module
+ownership (Chapter~\ref{ch:impl-details}); they are proposals until the
+supervisor confirms them. NFR-01 and NFR-10 are not listed because their
+checks already pass at the evaluation commit.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}}
+\caption{Plan for the remaining NFR measurements.}\label{tab:nfr-plan}\\
+\hline
+\textbf{NFR} & \textbf{Measurement owed} & \textbf{Instrument} & \textbf{Owner} & \textbf{When} \\
+\hline\endfirsthead
+\hline
+\textbf{NFR} & \textbf{Measurement owed} & \textbf{Instrument} & \textbf{Owner} & \textbf{When} \\
+\hline\endhead
+NFR-02 & Record intermediate GitHub changes (pushes between passes) and GitHub losses older than seven days, then re-run the pause test; Jira half passes (6~December) & Fault-injection harness with a paused delivery stream & Ha & FYP-1 final \\
+NFR-03 & Repeat the benchmark on pull requests from the pilot repositories. Rule~3 and both modes are built; on 6~December, 30 of 30 pairs agreed on synthetic file sets (\texttt{docs/evidence/2026-12-06-rule3-nfr03}) & The same benchmark script over real pull requests & Mi & Iteration~3 \\
+NFR-05 & One PM-role participant completes the acceptance task unaided & Moderated session, scripted task, observer notes & Ab & Iteration~4 \\
+NFR-06 & Run on a workload where people act on findings (the counting is built, \texttt{npm run metrics}, and was run on 6~December on scenario data with no human action) & Metrics script over a real workspace & Mi, Ha & Iteration~4 \\
+NFR-07 & Model inference time added to the analyser timings; p95 on the declared hardware & Timed run over the pilot cases & Ab & FYP-1 final (analyser), Iteration~4 (model) \\
+NFR-08 & Cold start on a truly clean host and the model container. The Compose file is written; on 6~December the stack came up in 25~s from built images and the scenario suite passed 24 of 24 against it (\texttt{docs/evidence/2026-12-06-compose-nfr08}) & Clean host, one Compose file, recorded transcript & Ab & Iteration~3 \\
+NFR-09 & Encryption of stored tokens reinstated; read-only scopes per provider & Scope inspection per provider; role check on the database & Ha & FYP-1 final \\
+NFR-11 & Egress capture during a full run; storage locality decision & Network capture with the model client on a local address & Ab & Iteration~3 \\
+NFR-12 & Rate of unsupported confident assertions over the gold set & Gate check on each decisive verdict with a real model & Ab & Iteration~4 \\
+NFR-13 & Correct-abstention rate on the labelled ambiguous subset & Frozen evaluation set scored with a real model & Ab & Iteration~4 \\
+NFR-14 & Repeat agreement across three runs per packet & Three runs at temperature 0, pinned model & Ab & Iteration~4 \\
+\hline
+\end{longtable}
+
 % ---------------------------------------------------------------------------
 \section{Requirements Traceability}
 \label{sec:traceability}
@@ -822,8 +853,8 @@ NFR-12 and the abstention path behind NFR-13 are implemented and tested with a
 stub model, while NFR-07 is still only designed.
 Second, a dash in the test column means no T1--T11 scenario applies, not that the
 requirement is verified; a scenario named there is specified, and of the eleven,
-T1 to T5 and T7 to T9 have run end to end without a model, T10 with a stub
-model, and T6 and T11 cannot run (Chapter~\ref{ch:testing}). Third, the demo-step column is provisional and must
+T1 to T9 and T11 have run end to end without a model (T6 and T11 on 6~December, after the evaluated build), T10 with a stub
+model (Chapter~\ref{ch:testing}). Third, the demo-step column is provisional and must
 be renumbered once the final evaluation's demo script numbers its steps. Of six
 discrepancies between this matrix, the proposal and chapter~4, recorded in
 \texttt{docs/traceability/README.md}, four are now decided; the demo-step tokens

@@ -44,7 +44,7 @@
 
 1. **Bibliography warnings** — 8 undefined citations in the `.bbl` (`delucia2007`, `lissa2025`, `coderabbitdocs`, `rovodocs`, `alor2025`, `figmawebhooks`, `forgy1982`, `desai2026`). Either add these entries to `references.bib` or remove/rewrite the corresponding `\cite` commands.
 
-2. **Live OAuth/webhook provider rehearsal** — Pending per Ch3 iteration plan. Complete configuration of provider apps/secrets and run the documented live rehearsal before final evaluation.
+2. **Live OAuth/webhook provider rehearsal** — **Resolved:** Jira and Figma OAuth, webhook and polling runs were captured on 2026-11-27 (`docs/evidence/2026-11-27-*`) and are cited in Ch8 `sec:live-integration`. No further rehearsal is pending.
 
 3. **NFR thresholds "not yet measured"** — The acceptance table deliberately acknowledges this. If the supervisor expects all NFR measurements, plan and document the remaining measurements.
 

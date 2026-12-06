@@ -170,6 +170,24 @@ Any hosted model interface in the committed system. Pixel-level certification
 that an implementation matches a design. Additional source integrations beyond
 those bound at the proposal stage.
 
+\begin{table}[h]
+\centering
+\caption{Scope table: what is in, what is out, and the boundary.}\label{tab:scope}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
+\toprule
+Area & In scope & Out of scope \\
+\midrule
+Sources & One design, one work-item and one change source (Figma, Jira, GitHub), read-only & Further integrations; write-back to any source \\
+Linking & Deterministic and manually confirmed links & Unreviewed automatic linking as the sole authority \\
+Storage & Immutable versioned artifacts; typed evidence graph with provenance & Pixel-level design certification \\
+Policies & Design-version drift, workflow-state inconsistency, overlapping scope, requirement--implementation divergence & General program correctness claims \\
+Analysis & Code and test analysis for the declared languages; bounded dependency neighbourhood & Other languages; configuration parsed into symbols \\
+Verification & Criterion decomposition, bounded local verification loop, deterministic verdict and provenance gate & Autonomous code generation or repair; hosted model interface \\
+Interface & Reviewer surface with resolution and audit history; role-based routing; one outbound channel & Unrestricted conversational interaction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 The exclusions are stated as firmly as the inclusions because several of them
 describe capabilities the system could plausibly be extended to offer, and an
 unstated boundary tends to be assumed away during evaluation.

@@ -142,14 +142,14 @@ Ordered by dependency. Each feature's **Definition of Done**: tests green · evi
 - [ ] T1 explicit-reference chain resolves end-to-end
 - [ ] T2/T3 Rule 1 positive + negative (cosmetic edit must not fire) — covered in memory by `apps/web/src/lib/integrations/rule1-design-drift.test.ts`; not run against live sources
 - [ ] T4/T5 Rule 2 positive + negative (mapped acceptable post-merge state must not fire) — T4 covered in memory by `apps/web/src/lib/integrations/rule2-grace.test.ts`; T5 cannot pass until a workflow state map exists
-- [ ] T6 Rule 3 positive + negative
+- [x] T6 Rule 3 positive + negative — `apps/web/src/scenarios/matrix.scenario.ts`, local Supabase, stand-in vendors (6 December 2026, after the evaluated build); not live
 - [ ] T7 duplicate / out-of-order delivery converges to one final state across the complete event-to-finding path; component tests cover delivery replay and Jira version ordering, but not the full scenario.
 - [ ] T8 simulated outage → `SOURCE_STALE` → reconciliation recovery
 - [ ] T9 role routing correctness
 - [x] T10 fabricated-citation injection → gate downgrades, never shown as decisive (`apps/worker/test/e2e-gate.test.ts`).
-- [ ] T11 incremental vs. full rescan equivalence
+- [x] T11 incremental vs. full rescan equivalence — 30 of 30 pairs agree on a seeded batch of 30 synthetic pull requests (`docs/evidence/2026-12-06-rule3-nfr03`); not on real pull requests
 - [x] Degraded mode (1 December 2026): with the model server off, the worker abstained — `MODEL_UNAVAILABLE`, `INSUFFICIENT_EVIDENCE`, the model's own words recorded as the missing evidence — while Rules 1–2, linking, routing and the reviewer surface kept working (120/120 worker tests; web app served). Evidence: `docs/evidence/2026-12-01-verifier-degraded/`
-- [ ] Rule 3 under degraded mode: cannot be shown, because there is no Rule 3 evaluator (FYP-2). Listed separately so the checked line above is not read as covering it.
+- [ ] Rule 3 under degraded mode: not yet shown. The evaluator exists since 6 December; the degraded-mode run of 1 December predates it. Listed separately so the checked line above is not read as covering it.
 
 ---
 

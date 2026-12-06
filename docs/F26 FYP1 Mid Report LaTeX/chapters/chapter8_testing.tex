@@ -114,7 +114,7 @@ External review (pilot of the review instrument) & Ten industry engineers,
 System / end-to-end & Scenario matrix T1--T11 from Chapter~4 &
   \texttt{vitest -c vitest.\allowbreak{}scenarios.\allowbreak{}config.\allowbreak{}ts} in \texttt{apps/\allowbreak{}web};
   T10 in \texttt{apps/\allowbreak{}worker} & Partly: T1--T5 and T7--T9 pass on a local
-  database with stand-in vendors; T10 with a stub model; T6 and T11 cannot run \\
+  database with stand-in vendors; T10 with a stub model; T6, T11 and the NFR-06 count were added on 6~December, after the evaluated build (24 of 24 pass) \\
 Performance & Latency and memory measurement & -- & Analyser time only
   (median 0.3\,s per case); model not measured \\
 \hline\end{longtable}
@@ -798,7 +798,7 @@ Functional correctness & Typechecks, web lint and web build pass; contracts 123,
   live on Supabase.
   & The live Jira and Figma graph outcome was captured in one manual run
     (Section~\ref{sec:live-integration}) and its criteria were not verified;
-    Rule 3 is a record with no evaluator; the 30 November and 1 December changes
+    Rule 3 had no evaluator at this build (added 6 December, see \texttt{docs/evidence/2026-12-06-rule3-nfr03}); the 30 November and 1 December changes
     have no recorded verification against the live project.
   & Component tests (D-04); real pull requests (D-09); scenario matrix
     T1--T11 against live sources \\
