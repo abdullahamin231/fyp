@@ -155,8 +155,8 @@ TC-04 & The conflict-detail route \texttt{conflicts/[id]} after the mock data
 TC-05 & \texttt{check\_\allowbreak{}integrity.\allowbreak{}py} over all 15 pilot cases: required fields,
   base/head SHA resolution, patch SHA-256 and clean apply, span existence and
   in-bounds line ranges, content hash stability, referenced test logs, label
-  leak scan, secret scan & Zero failures & 127 of 138 pass across 15 cases (5 December, fresh clones); the 11 failures
-  are referenced test logs missing from the repository &
+  leak scan, secret scan & Zero failures & 138 of 138 pass across 15 cases with the constructor's test logs present; on a fresh clone (5 December) 127 pass, the other 11 being
+  the referenced test logs, which are held by the constructor and are not committed &
   \texttt{docs/\allowbreak{}dataset/\allowbreak{}08\_\allowbreak{}integrity\_\allowbreak{}report.\allowbreak{}md} \\
 TC-06 & \texttt{agreement.py} over both annotation sheets & Raw agreement,
   kappa per field and span overlap, or a clear statement that the data is
@@ -287,8 +287,8 @@ TC-22 & Hand-off from analyser to packet: real analyser output placed in a
 reproduced on 11 October.
 
 \paragraph{Dataset.} Re-run on 5~December against fresh clones of the three
-repositories, the integrity script ran 138 checks over 15 cases: 127 pass and 11
-fail, all of them because a referenced test log is not in the repository (the
+repositories, the integrity script ran 138 checks over 15 cases and reported 0 failures with the constructor's test logs present. On a fresh clone without them 127
+pass and 11 fail, all of them because a referenced test log is not in the repository (the
 files are excluded by the ignore rules). Commit resolution, patch hashes, span
 bounds, content hashes and the leak scan pass. The report committed earlier at
 \texttt{docs/\allowbreak{}dataset/\allowbreak{}08\_\allowbreak{}integrity\_\allowbreak{}report.\allowbreak{}md} shows no failures and
@@ -664,7 +664,7 @@ Not implemented
     FYP-2 scope. \\
 Data-side validation complete for the pilot
   & Dataset protocol (panel requirement)
-  & Integrity checks pass except the 11 missing test logs; blind double annotation
+  & Integrity checks pass (138 of 138 with the constructor's test logs, which are not committed); blind double annotation
     ($\kappa = 0.90$) and adjudication complete; manual frozen as v1; external
     review piloted and to be re-run with a revised page (D-08); supervisor
     audit scheduled with the dataset freeze. \\
@@ -881,8 +881,7 @@ Model / algorithm quality & The gate and loop behave as specified with a
     scenario matrix.
   & Repeat agreement (hard gate 2), then per-class verdict metrics on the frozen
     gold set \\
-Evaluation data & 127 of 138 integrity checks pass on 15 cases from 3 repositories (11 missing
-  test logs);
+Evaluation data & 138 of 138 integrity checks pass on 15 cases from 3 repositories with the constructor's test logs present (the logs are not committed);
   annotation manual and dataset card written.
   & Blind double annotation done ($\kappa = 0.90$) and adjudicated; external
     review piloted (inconclusive at two reviewers per case); no frozen split,

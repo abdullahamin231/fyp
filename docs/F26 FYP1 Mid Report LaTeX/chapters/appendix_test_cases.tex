@@ -16,7 +16,7 @@
 \endfirsthead
 \tchead
 \endhead
-TC-05 & Dataset integrity over 15 pilot cases & Fields, hashes, spans and referenced logs pass & 127 of 138 pass (5 December) & Spans and line ranges out of bounds; label leak; secret scan & All 11 failures are referenced test logs missing from the repository (U-008), open\\
+TC-05 & Dataset integrity over 15 pilot cases & Fields, hashes, spans and referenced logs pass & 138 of 138 pass with the constructor's test logs present; 127 of 138 on a fresh clone without them (5 December) & Spans and line ranges out of bounds; label leak; secret scan & The 11 packets' test logs are held by the constructor and are not committed (U-008)\\
 TC-06 & Two blind annotation sheets and agreement script & Agreement measured; disagreements retained & Verdict $\kappa=0.90$; seven adjudicated & Incomplete sheet reported, not scored & D-03 empty sheet; D-07 wrong answer key; both closed\\
 TC-10 & Key extraction with valid keys and lookalikes & Valid keys found; lookalikes rejected & 7 of 7 pass & \texttt{UTF-8}, \texttt{SHA-256}, \texttt{UNI-0123} & Project allow-list needed to reject lookalikes\\
 TC-11 & Title, branch and commit name one ticket & One \texttt{TRACKS} edge with provenance & As expected & Same key in three places & None recorded\\

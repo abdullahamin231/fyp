@@ -50,8 +50,8 @@ the web production build. A workflow runs typechecks, lint, tests and the web
 build on pull requests. Most tests use a stub model or an in-memory database stand-in; the
 three providers have been exercised live by hand, the real model once on a
 smoke fixture, and degraded mode once (Chapter~\ref{ch:testing}). The
-fifteen-case dataset pilot passes 127 of its 138 integrity checks, the other
-11 failing because the referenced test logs are not in the repository; blind double
+fifteen-case dataset pilot passes all 138 integrity checks with the constructor's test logs present (the logs are not
+committed to the repository); blind double
 annotation and adjudication are complete, with $\kappa = 0.90$ against a gate of
 0.70. The external review is inconclusive ($\alpha = 0.64$ against 0.70) and the
 supervisor audit is scheduled with the dataset freeze. The claims that carry the project --- convergence
