@@ -508,9 +508,8 @@ available.
 \texttt{workflow\_state\_inconsistency}, state open, severity medium, annotation ``\texttt{specimen-org/\allowbreak{}specimen-web\#41}
 was merged but SCRUM-5 is still ``In Progress''.'', routed to the Jira assignee, who is a workspace member.
 \textbf{Deviation:} the grace period on Rule~2 was shortened from four hours to five minutes on the Rules
-screen at 09:33 so that the rule could be observed inside the session. That saved a new rule version,
-\texttt{RULE\_2@2026-12-09T09:33Z}, which is what raised the finding; the check therefore shows the
-evaluator and the poll loop working on 9~December 2026, not the four-hour period of the seeded record. No
+screen at 09:33 so that the rule could be observed inside the session. That saved a new rule version at 09:33~UTC, which is what raised the finding; the check therefore shows the
+evaluator and the poll loop working on 6~December 2026, not the four-hour period of the seeded record. No
 workspace state map had been approved, so any status outside the done category counted as inconsistent.
 
 What the run establishes is the plumbing from a provider event to a reviewed finding: ingestion, the
@@ -837,7 +836,7 @@ D-19 & A merge or close whose webhook was lost was never recovered. & High &
 D-20 & Code merged on 3~December reads a column added by migration 00047, which
   had not been applied to the live project, so on code reading Rule~2 could not
   evaluate a merged change there. & High & All three & \textbf{Closed 5 Dec}:
-  00046 and 00047 applied; a live Rule~2 run followed on 9~December (Section~\ref{sec:live-integration}). \\
+  00046 and 00047 applied; a live Rule~2 run followed on 6~December (Section~\ref{sec:live-integration}). \\
 D-21 & On a fresh clone the web production build failed while prerendering unless
   the public Supabase settings were present. & Low & All three & \textbf{Closed 5 Dec} (\texttt{3da387c}); a CI job now builds with no settings. \\
 \hline\end{longtable}
