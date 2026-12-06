@@ -708,11 +708,11 @@ NFR-01 & Sending the same delivery twice creates no second event, edge or
   database, vendors stood in for (T7, TC-30) \\
 NFR-02 & Events arriving before, during and after a simulated vendor outage
   are all present after recovery & Fault-injection harness with a paused
-  delivery stream & Zero lost events & Partly (16 of 16 scenarios pass, 6~December): lost Jira edits and a lost GitHub merge are
-  recovered in scenarios; intermediate GitHub changes are not recorded \\
+  delivery stream & Zero lost events & Partly (25 of 25 scenarios pass, 6~December): lost Jira edits, a lost GitHub merge and pushes lost between two passes are
+  recovered on stand-in vendors; a GitHub loss older than seven days is not looked for, and no live vendor has been tried \\
 NFR-03 & Incremental evaluation and a full rescan produce the same findings &
   Benchmark run of both modes over the same inputs & $\geq$ 99\% agreement &
-  Measured on 6~December on synthetic file sets for Rule~3 pairs: 30 of 30 agree (\texttt{docs/evidence/2026-12-06-rule3-nfr03}); not yet on real pull requests \\
+  Measured on 6~December on synthetic file sets for Rule~3 pairs: 30 of 30 agree (\texttt{docs/evidence/2026-12-06-rule3-nfr03}); and on 125 real open pull requests of the three pilot repositories: 82 pairs, 100\% agreement (\texttt{docs/evidence/2026-12-06-rule3-real-prs}); the usefulness of the pairs is not measured \\
 NFR-04 & With the model server stopped, ingestion and Rules 1--3 continue and
   affected criteria are marked verification-unavailable & Worker suite with
   the model client forced to fail & No criterion silently skipped & Demonstrated
@@ -731,8 +731,7 @@ NFR-07 & p95 analysis time for one pull request & Timed over the pilot cases
   (5~December); model inference time not measured \\
 NFR-08 & The whole system, including the local model server, comes up on one
   host under Docker Compose & Cold start on a clean host, then the smoke suite
-  & Single host, one Compose file & Deployment view designed; not yet run as a
-  cold start \\
+  & Single host, one Compose file & Compose file written on 6~December: up in 25~s from built images, 28 of 28 scenarios pass against it; not run on a clean host, and the model container is not wired to the worker (\texttt{docs/evidence/2026-12-06-compose-nfr08}) \\
 NFR-09 & Each integration requests only read scopes; tokens are encrypted at
   rest and readable only by the API service & Scope inspection per provider,
   plus a role check against the database & Read-only, least privilege &
@@ -747,8 +746,8 @@ NFR-10 & Output that does not parse against the schema cannot influence
 NFR-11 & No repository, ticket or design content leaves the deployment
   boundary & Egress inspection during a full run, with the model client
   pointed at a local address only & Zero external egress of artifact content &
-  Model egress: satisfied by configuration, not yet inspected. Storage
-  locality: pending (managed PostgreSQL, web application on Vercel); may change
+  Model egress: no model or other external destination in a capture of the Compose stack on 6~December (the worker's only external traffic was the analyser cloning from GitHub); the model path itself was not exercised (\texttt{docs/evidence/2026-12-06-egress-nfr11}). Storage
+  locality: not met (managed PostgreSQL, web application on Vercel); may change
   in FYP-2 \\
 NFR-12 & Every \texttt{SUPPORTED} or \texttt{CONTRADICTED} finding carries
   resolvable provenance & Gate check on each decisive verdict, over the gold
@@ -792,14 +791,14 @@ checks already pass at the evaluation commit.
 \hline
 \textbf{NFR} & \textbf{Measurement owed} & \textbf{Instrument} & \textbf{Owner} & \textbf{When} \\
 \hline\endhead
-NFR-02 & Record intermediate GitHub changes (pushes between passes) and GitHub losses older than seven days, then re-run the pause test; Jira half passes (6~December) & Fault-injection harness with a paused delivery stream & Ha & FYP-1 final \\
-NFR-03 & Repeat the benchmark on pull requests from the pilot repositories. Rule~3 and both modes are built; on 6~December, 30 of 30 pairs agreed on synthetic file sets (\texttt{docs/evidence/2026-12-06-rule3-nfr03}) & The same benchmark script over real pull requests & Mi & Iteration~3 \\
+NFR-02 & A GitHub loss older than seven days, and a run against a live vendor. Pushes between passes are now recorded (6~December) & Fault-injection harness with a paused delivery stream & Ha & FYP-1 final \\
+NFR-03 & Done on 30 synthetic and 125 real pull requests (100\% agreement, 6~December). Owed: Rule~3 usefulness (precision) on labelled cases & Review of the 82 real pairs by the team & Mi & Iteration~4 \\
 NFR-05 & One PM-role participant completes the acceptance task unaided & Moderated session, scripted task, observer notes & Ab & Iteration~4 \\
 NFR-06 & Run on a workload where people act on findings (the counting is built, \texttt{npm run metrics}, and was run on 6~December on scenario data with no human action) & Metrics script over a real workspace & Mi, Ha & Iteration~4 \\
 NFR-07 & Model inference time added to the analyser timings; p95 on the declared hardware & Timed run over the pilot cases & Ab & FYP-1 final (analyser), Iteration~4 (model) \\
-NFR-08 & Cold start on a truly clean host and the model container. The Compose file is written; on 6~December the stack came up in 25~s from built images and the scenario suite passed 24 of 24 against it (\texttt{docs/evidence/2026-12-06-compose-nfr08}) & Clean host, one Compose file, recorded transcript & Ab & Iteration~3 \\
+NFR-08 & Cold start on a truly clean host and the model container. The Compose file is written; on 6~December the stack came up in 25~s from built images and the scenario suite passed 28 of 28 against it (\texttt{docs/evidence/2026-12-06-compose-nfr08}) & Clean host, one Compose file, recorded transcript & Ab & Iteration~3 \\
 NFR-09 & Encryption of stored tokens reinstated; read-only scopes per provider & Scope inspection per provider; role check on the database & Ha & FYP-1 final \\
-NFR-11 & Egress capture during a full run; storage locality decision & Network capture with the model client on a local address & Ab & Iteration~3 \\
+NFR-11 & Egress capture with the model server running (done without it, 6~December); storage locality decision & Network capture with the model client on a local address & Ab & Iteration~3 \\
 NFR-12 & Rate of unsupported confident assertions over the gold set & Gate check on each decisive verdict with a real model & Ab & Iteration~4 \\
 NFR-13 & Correct-abstention rate on the labelled ambiguous subset & Frozen evaluation set scored with a real model & Ab & Iteration~4 \\
 NFR-14 & Repeat agreement across three runs per packet & Three runs at temperature 0, pinned model & Ab & Iteration~4 \\

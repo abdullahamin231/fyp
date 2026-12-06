@@ -16,3 +16,15 @@ Not covered, so NFR-02 stays "Partly": intermediate GitHub changes (pushes betwe
 passes), GitHub losses older than seven days, and any live vendor. Vendors are
 stand-ins; the harness fails on any other outbound request. T6 and T11 are not in
 this run (no Rule 3 evaluator, no full-rescan mode).
+
+## Addendum: pushes lost between two passes (NFR-02, GitHub half)
+
+Reconciliation now lists a pull request's commits when the graph's known head is behind the
+current one, and replays each head it never saw, oldest first, through the webhook path (id
+`reconcile:<repo>#<n>@<sha>`, so a real webhook for the same head is a duplicate). Capped at 20
+heads per pull request per pass; if the known head is not in the commit list (a force push) only
+the latest head is replayed. Scenario "pushes lost between two passes": head b known, GitHub
+shows b, c, d, e; after reconciliation events for c, d and e exist, the node is at e, and a second
+pass replays nothing. **25 of 25 scenarios pass** on the local Supabase (`apps/web` suite
+at that point; the real-pull-request file made it 28 in later runs). Still not covered: a
+loss older than the seven-day window, and any live vendor.

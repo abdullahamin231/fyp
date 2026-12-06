@@ -1,0 +1,21 @@
+
+ RUN  v5.1.2 C:/Users/hp/Desktop/fyp shit/fyp/apps/web
+
+stdout | src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > react-hook-form: incremental and full rescan agree
+NFR-03 real react-hook-form {"pullRequests":5,"full":6,"incremental":6,"agree":6,"union":6,"agreement":1,"largest":10}
+
+ ✓ src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > react-hook-form: incremental and full rescan agree 3549ms
+stdout | src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > excalidraw: incremental and full rescan agree
+NFR-03 real excalidraw {"pullRequests":60,"full":53,"incremental":53,"agree":53,"union":53,"agreement":1,"largest":5}
+
+ ✓ src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > excalidraw: incremental and full rescan agree 15741ms
+stdout | src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > mantine: incremental and full rescan agree
+NFR-03 real mantine {"pullRequests":60,"full":23,"incremental":23,"agree":23,"union":23,"agreement":1,"largest":5}
+
+ ✓ src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > mantine: incremental and full rescan agree 12732ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:49:54
+   Duration  32.70s (tests 99%, import 1%)
+
