@@ -4,7 +4,7 @@
  * GitHub-connected workspace's open pull requests and every Jira-connected
  * workspace's recently updated issues against the graph, makes any stranded
  * in-app notification visible, and re-checks the rules that have a grace period
- * (Rules 1 and 2), from a machine with the app's environment (`.env`: Supabase
+ * (Rules 1, 2 and 3), from a machine with the app's environment (`.env`: Supabase
  * URL, secret key, INTEGRATION_ENCRYPTION_KEY). While it is not running, a
  * finding that becomes due between events is not raised.
  *
@@ -24,6 +24,7 @@ import { figmaWatchedWorkspaces, pollFigmaWorkspace } from "../src/lib/integrati
 import { githubConnectedWorkspaces, reconcileGithubWorkspace } from "../src/lib/integrations/github-reconcile.js";
 import { jiraConnectedWorkspaces, reconcileJiraWorkspace } from "../src/lib/integrations/jira-reconcile.js";
 import { sweepDesignDriftRule, sweepWorkflowRule } from "../src/lib/integrations/pipeline.js";
+import { sweepOverlapRule } from "../src/lib/integrations/rule3-overlap.js";
 import { admin } from "../src/lib/supabase/admin.js";
 
 // Same convention as the wire-up scripts: read whichever env file exists.
@@ -122,7 +123,7 @@ async function rulesPass(): Promise<void> {
     log("rule sweep failed", { error: error.message });
     return;
   }
-  const sweeps = [["RULE_1", sweepDesignDriftRule], ["RULE_2", sweepWorkflowRule]] as const;
+  const sweeps = [["RULE_1", sweepDesignDriftRule], ["RULE_2", sweepWorkflowRule], ["RULE_3", sweepOverlapRule]] as const;
   for (const workspace of (data ?? []) as { id: string; slug: string }[]) {
     for (const [rule, sweep] of sweeps) {
       try {

@@ -1,0 +1,144 @@
+# UNIFY on one host (NFR-08): database, authentication, REST API, gateway, the
+# reviewer web application and the verification worker, from this one file.
+#
+#   cp deploy/compose/env.example .env       # demo secrets; change them for anything real
+#   docker compose up --build -d
+#   docker compose ps                         # migrate exits 0, everything else healthy
+#
+# The web application is at http://localhost:3000, the Supabase-compatible API at
+# http://localhost:54321. The local model server is a separate profile because it
+# needs an NVIDIA GPU (`docker compose --profile model up -d`); without it the worker
+# runs and every verification abstains with MODEL_UNAVAILABLE (NFR-04). The worker
+# currently addresses Ollama at 127.0.0.1:11434 (a constant in
+# apps/worker/src/model/ollama.ts), so wiring it to the model container is still to do.
+#
+# Not covered: Figma, Jira and GitHub OAuth callbacks need a public URL and the
+# provider apps' secrets; none of that is in this file.
+name: unify
+
+services:
+  db:
+    image: public.ecr.aws/supabase/postgres:17.12.0.006
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/compose/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h localhost"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:54321/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9999/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  rest:
+    image: public.ecr.aws/supabase/postgrest:v16.6
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+
+  # Applies supabase/migrations in order, once, after the auth service has made its schema.
+  migrate:
+    image: public.ecr.aws/supabase/postgres:17.12.0.006
+    depends_on:
+      auth: { condition: service_healthy }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./supabase/migrations:/migrations:ro
+      - ./deploy/compose/migrate.sh:/migrate.sh:ro
+    entrypoint: ["bash", "/migrate.sh"]
+    restart: "no"
+
+  # One address for the browser and for server-side calls: /rest/v1 and /auth/v1.
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - rest
+      - auth
+    volumes:
+      - ./deploy/compose/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "54321:54321"
+      - "3000:3000" # the web application shares this network namespace, so it reaches the API as localhost:54321
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:54321/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+    restart: unless-stopped
+    network_mode: "service:gateway"
+    depends_on:
+      gateway: { condition: service_healthy }
+    environment:
+      SUPABASE_SECRET_KEY: ${SERVICE_ROLE_KEY}
+      INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:-}
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      gateway: { condition: service_healthy }
+    environment:
+      SUPABASE_URL: http://gateway:54321
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+
+  ollama:
+    profiles: ["model"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - { driver: nvidia, count: all, capabilities: [gpu] }
+
+volumes:
+  db-data:
+  ollama-models:
