@@ -36,8 +36,9 @@ code changes, assembles context packets, runs the bounded verifier and its gate,
 evaluates Rules~1 and~2 (and, since 6~December, Rule~3), proposes a workflow state map, routes findings with
 in-application delivery, and presents them on a reviewer surface bound to the
 database. Not built are Slack delivery, the commit-pinned
-\texttt{SATISFIES} anchor and policy P4, and the single-host deployment. Rule~1,
-the scheduled re-check and the state map are not verified live. Of the 35
+\texttt{SATISFIES} anchor and policy P4, and the single-host deployment. Rule~2 and
+the scheduled re-check were observed live once, with a shortened grace period; Rule~1, Rule~3
+and the state map are not verified live. Of the 35
 requirements in FYP-1 scope, the traceability matrix marks 12 implemented, 19
 partially implemented and 4 designed (Chapter~4).
 
@@ -76,7 +77,7 @@ Chapter~2 is documented rather than demonstrated under controlled conditions.
 
 \section{Remaining Work and Continuation into FYP-2}
 
-FYP-1 still owes live verification of Rules~1 to~3, a
+FYP-1 still owes live verification of Rules~1 and~3 and the state map, a
 frozen evaluation set, the second hard gate and the scenarios against live sources.
 FYP-2, planned in Chapter~\ref{ch:fyp2plan} as Iterations~3 and~4, is mainly measurement. Its
 construction is Slack delivery, the \texttt{SATISFIES} anchor with policy P4 and

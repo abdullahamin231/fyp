@@ -494,12 +494,31 @@ Audit & One \texttt{audit\_log} row with a reason and the finding & One row, act
 \bottomrule
 \end{longtable}
 
-What this run establishes is the plumbing from a provider event to a reviewed finding: ingestion, the
+\paragraph{Migration readback of the live project.} In the same session the three migrations added after
+the mid evaluation were read back from the live database by their effects. The
+\texttt{workflow\_state\_map} column of \texttt{workspaces} (migration \texttt{00047}) is present;
+\texttt{publish\_analysis} contains \texttt{\_\_analyserContentHash} (\texttt{00046}); and
+\texttt{link\_pull\_request\_event} contains \texttt{v\_stale} (\texttt{00048}). The
+\texttt{supabase\_migrations.schema\_migrations} table does not exist, because the migrations were applied
+outside the Supabase CLI, so these three object checks are the readback and no migration version list is
+available.
+
+\paragraph{Rule 2 live.} After the pull request was merged, at 09:31~UTC, with \texttt{SCRUM-5} left in
+\emph{In Progress}, the poll-loop pass at 09:39 raised one finding: kind
+\texttt{workflow\_state\_inconsistency}, state open, severity medium, annotation ``\texttt{specimen-org/\allowbreak{}specimen-web\#41}
+was merged but SCRUM-5 is still ``In Progress''.'', routed to the Jira assignee, who is a workspace member.
+\textbf{Deviation:} the grace period on Rule~2 was shortened from four hours to five minutes on the Rules
+screen at 09:33 so that the rule could be observed inside the session. That saved a new rule version,
+\texttt{RULE\_2@2026-12-09T09:33Z}, which is what raised the finding; the check therefore shows the
+evaluator and the poll loop working on 9~December 2026, not the four-hour period of the seeded record. No
+workspace state map had been approved, so any status outside the done category counted as inconsistent.
+
+What the run establishes is the plumbing from a provider event to a reviewed finding: ingestion, the
 link, one job per criterion, completion of both jobs and a reviewer action recorded in the audit log, on
-live accounts. What this account does not contain: the verdicts themselves and their citations, the
-packet hashes, the model identity and runtime placement, a live Figma change, a live Rule~1 or Rule~2
-finding, and a migration readback. Verdict quality, latency and repeat agreement remain unmeasured, and a
-single run shows that the path works once, not how well it works.
+live accounts, plus a live Rule~2 finding raised by the scheduled re-check. What this account does not
+contain: the verdicts themselves and their citations, the packet hashes, the model identity and runtime
+placement, a live Figma change, and a live Rule~1 or Rule~3 finding. Verdict quality, latency and repeat
+agreement remain unmeasured, and a single run shows that the path works once, not how well it works.
 
 \begin{figure}[htbp]
   \centering
