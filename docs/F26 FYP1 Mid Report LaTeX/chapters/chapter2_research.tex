@@ -177,9 +177,18 @@ Pairwise design integration & Partial & Pairwise & Absent & Absent & Absent & Ab
 Orchestration platform & Full & Authored & Absent & Full & Partial & Absent \\
 Review assistant with linked issues & Full & Partial & Absent & Absent & Absent & Absent \\
 Design-to-code generation & Partial & Absent & Absent & Absent & Absent & Full \\
-\textbf{This project} & Full & Full & Full & Full & Full & \textbf{Absent} \\
+\textbf{This project (target)} & Full & Full & Full & Full & Full & \textbf{Absent} \\
 \bottomrule
 \end{longtable}
+
+The "This project" row states the target. At the evaluated build the same row reads:
+links data, partial (explicit references and confirmed links; no inference is decisive);
+detects drift, partial (Rules~1 and~2 evaluate, Rule~3 did not); versioned provenance,
+built for the artifacts ingested; routes by role, partial (in-application delivery only,
+no Slack); local only, partial (inference runs on team machines, but the web application
+and database are on Vercel and managed Supabase, NFR-11). The other rows describe
+products from their public documentation; "Absent" means the capability is not documented,
+not that it was tested and found missing.
 
 The final column is the honest one. Generating an implementation from a design
 is a capability this project explicitly excludes, and a product offering it is

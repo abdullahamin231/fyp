@@ -119,11 +119,26 @@ Two routes are supported, and they differ in what provides the \texttt{auth}
 schema:
 
 \begin{itemize}
-\item \textbf{Local Supabase (recommended for a demonstration).} With the
-  Supabase CLI installed, \texttt{supabase start} brings up the database, Auth,
-  Storage and the API locally and prints the URL and keys to put in the two
-  \texttt{.env} files. \texttt{supabase db reset} then applies every migration in
-  order, including the \texttt{auth} objects they reference.
+\item \textbf{Local Supabase (recommended for a demonstration).} The repository
+  holds migrations only, with no Supabase project configuration, so the CLI needs
+  a project directory of its own. The steps below were run on 6~December with CLI
+  3.5.0 and Docker, and applied all 40 migration files:
+\begin{verbatim}
+mkdir unify-db && cd unify-db
+npx supabase init
+cp ../fyp/supabase/migrations/*.sql supabase/migrations/
+npx supabase start -x studio,imgproxy,mailpit,storage-api,realtime,\
+  edge-runtime,logflare,vector,supavisor,postgres-meta
+npx supabase status -o env      # API_URL, ANON_KEY, SERVICE_ROLE_KEY
+\end{verbatim}
+  \texttt{supabase start} applies the migrations in order, including the
+  \texttt{auth} objects they reference, and prints the URL and keys for the two
+  \texttt{.env} files. The excluded services are not used by UNIFY. A second
+  route, a Docker Compose file at the repository root, was added after the
+  evaluation build (6~December) and brings up the database, Auth, REST, a gateway,
+  the migrations, the web application and the worker with
+  \texttt{docker compose up --build}; it is described in
+  \texttt{docs/evidence/2026-12-06-compose-nfr08/}.
 \item \textbf{Hosted Supabase project.} Create the project, copy its URL, anon
   key and service-role key into the \texttt{.env} files, and apply the same
   files with \texttt{psql "\$DATABASE\_URL" -f} (below) or
@@ -310,6 +325,7 @@ Link Management & Create a link manually, inspect a link's provenance, and confi
 Rules & Read each rule's trigger and guards; changing the grace period, severity or template saves a new rule version.\\
 Activity and Audit & Review what happened; filter the append-only audit log and export it as CSV or JSONL.\\
 Settings & Manage members and roles, assign unresolved provider accounts to members, and set routing roles.\\
+Not available in this build & Approving the proposed workflow state map from a screen (the server actions exist and are tested, but no screen calls them), requirement-to-code anchoring and its divergence review, the repository eligibility score, and Slack delivery. Findings are delivered in the application only.\\
 \bottomrule
 \end{longtable}
 
@@ -331,6 +347,8 @@ Verdict & Meaning\\
 changes anything in GitHub, Jira or Figma.
 
 \subsection{Troubleshooting}
+
+A worked case. A pull request is merged and its ticket is still "In Progress", but no Rule~2 finding appears. Check the source's status: if the Jira project is shown as stale (for example after a failed search), the rule holds the finding back by design and raises it on the first sweep after the source is current, so the correct outcome is "stale", not "no finding". If the source is current, check that a workspace state map has been approved, because until then any ticket outside the done category counts as inconsistent. A criterion that shows \texttt{INSUFFICIENT\_EVIDENCE} with reason \texttt{MODEL\_UNAVAILABLE} means the worker could not reach the model server; start Ollama and the criterion is verified on the next claim.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}}
 \toprule

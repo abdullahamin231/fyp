@@ -884,6 +884,25 @@ rows, 31 have code: 12 pass their acceptance check and 19 in part. Four
 are designed only. A partial row is not counted here as complete, and the phase
 boundary still awaits supervisor confirmation.
 
+Three different figures follow from the same rows and should not be read as one.
+\emph{Accepted rows:} 12 of 35, 34.3\% by unweighted count. \emph{Rows with code:}
+31 of 35, 88.6\%. \emph{Meaningfully implemented}, the handbook's wording, is a
+judgement about whether the core path of a committed row runs; for the 19
+partial rows the evidence for that judgement is in the status column of
+Table~\ref{tab:traceability} (what runs, and what is missing for acceptance). Which
+rows and acceptance checks form the committed scope is for the supervisor to
+confirm, and until then the 60\% test is left open rather than claimed.
+
+Three rows need their reading stated. \textbf{FR-18:} the accepted check covers the
+lifecycle transitions of Figure~\ref{fig:state-machines}(c) in tests; which of them the
+reviewer interface exposes to a user is narrower (acknowledge, resolve, dispute,
+suppress with a reason and reopen are exposed; supersede is set in the database when
+a criterion is revised, migration \texttt{00039}, and is not a reviewer action). \textbf{FR-29:} three levels are separate --- the server actions
+and proposal generation (tested against an in-memory database), a PM-accessible
+approval screen (not built) and a live approval on a real project (not run).
+\textbf{FR-14:} controlled recipient and delivery records exist for in-application
+delivery; a live receipt, and Slack, are not shown.
+
 \begin{landscape}
 \input{../traceability/chapter4_table}
 \end{landscape}

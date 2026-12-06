@@ -97,8 +97,11 @@ Unit + integration (web) & Integration pipeline, rule evaluation and web
   (5 December) \\
 Analyser evaluation & The analyser on the 15 pilot cases, scored against the
   committed case files &
-  \texttt{npm run analyse:\allowbreak{}evaluate} & Complete; 11 of 11 changed
-  symbols found, 21 of 21 unchanged not flagged \\
+  \texttt{npm run analyse:\allowbreak{}evaluate} & Complete. Fresh clone, build \texttt{3da387c}, 5~December
+  (Windows~11, Node~24; log at \texttt{35f0fa5}). All spans, 15 cases: files 29/29,
+  changed spans 16/17, unchanged not flagged 30/30, changed tests 14/14. Symbol spans
+  only: 11/11 changed found, 21/21 unchanged not flagged (the one miss is a region
+  span, P06-S3) \\
 Unit (proof of concept) & Component tests for the proof-of-concept adapters &
   \texttt{python3 -m pytest} & Removed 5 December with the orphaned files (D-01) \\
 Data integrity & Scripted per-case checks over the dataset package &
@@ -115,8 +118,11 @@ System / end-to-end & Scenario matrix T1--T11 from Chapter~4 &
   \texttt{vitest -c vitest.\allowbreak{}scenarios.\allowbreak{}config.\allowbreak{}ts} in \texttt{apps/\allowbreak{}web};
   T10 in \texttt{apps/\allowbreak{}worker} & Partly: T1--T5 and T7--T9 pass on a local
   database with stand-in vendors; T10 with a stub model; T6, T11 and the NFR-06 count were added on 6~December, after the evaluated build (24 of 24 pass) \\
-Performance & Latency and memory measurement & -- & Analyser time only
-  (median 0.3\,s per case, 11 October); model not measured \\
+Performance & Latency and memory measurement & -- & Analyser time only, per pilot case
+  (15 cases, target $<$ 60\,s). 11~October, first machine: median 0.3\,s, max 4\,s.
+  5~December fresh clone (\texttt{3da387c}, warm cache): median 1.03\,s, max 10.8\,s, and at
+  $n=15$ the p95 is the maximum. The two runs differ in machine and build, so they are
+  not a trend. Model inference time, latency and memory are not measured \\
 \hline\end{longtable}
 
 A CI workflow added on 13 October runs the typechecks, the web lint and the
