@@ -6,11 +6,12 @@
 #   docker compose ps                         # migrate exits 0, everything else healthy
 #
 # The web application is at http://localhost:3000, the Supabase-compatible API at
-# http://localhost:54321. The local model server is a separate profile because it
-# needs an NVIDIA GPU (`docker compose --profile model up -d`); without it the worker
-# runs and every verification abstains with MODEL_UNAVAILABLE (NFR-04). The worker
-# currently addresses Ollama at 127.0.0.1:11434 (a constant in
-# apps/worker/src/model/ollama.ts), so wiring it to the model container is still to do.
+# http://localhost:54321. The local model server is a separate profile; it
+# is added by docker-compose.model.yml (and docker-compose.gpu.yml for an NVIDIA GPU);
+# without it the worker runs and every verification abstains with MODEL_UNAVAILABLE
+# (NFR-04). The worker addresses Ollama at 127.0.0.1:11434, a constant in
+# apps/worker/src/model/ollama.ts; docker-compose.model.yml makes that true by putting
+# the worker in the model container's network namespace.
 #
 # Not covered: Figma, Jira and GitHub OAuth callbacks need a public URL and the
 # provider apps' secrets; none of that is in this file.
@@ -133,11 +134,7 @@ services:
     restart: unless-stopped
     volumes:
       - ollama-models:/root/.ollama
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - { driver: nvidia, count: all, capabilities: [gpu] }
+    # GPU access is in docker-compose.gpu.yml; the worker is pointed here by docker-compose.model.yml.
 
 volumes:
   db-data:

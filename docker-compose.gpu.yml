@@ -1,0 +1,9 @@
+# Gives the model container the NVIDIA GPUs (needs the NVIDIA container toolkit).
+# Use together with docker-compose.model.yml; see the comment there.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - { driver: nvidia, count: all, capabilities: [gpu] }

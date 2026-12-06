@@ -1,0 +1,18 @@
+# Adds the local model server to the stack and points the worker at it.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.model.yml --profile model up -d
+#   docker compose -f docker-compose.yml -f docker-compose.model.yml -f docker-compose.gpu.yml --profile model up -d   # NVIDIA GPU
+#
+# The worker addresses Ollama at 127.0.0.1:11434, a constant in
+# apps/worker/src/model/ollama.ts that is deliberately not an environment variable
+# (a run's inputs are a recorded decision). Putting the worker in the model
+# container's network namespace makes that address true without changing the code:
+# the worker still reaches the gateway and database by service name, because the
+# namespace is attached to the Compose network. Pull the pinned model once with
+#   docker compose exec ollama ollama pull inkling-2-mini:26b-a5b
+services:
+  worker:
+    network_mode: "service:ollama"
+    depends_on:
+      ollama: { condition: service_started }
+      gateway: { condition: service_healthy }
