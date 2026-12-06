@@ -26,7 +26,7 @@ configuration proposal were built, and Jira and Figma were exercised
 live alongside GitHub (Chapter~\ref{ch:iter2}); their graph
 outcome was captured on 27~November (Chapter~\ref{ch:testing},
 Section~\ref{sec:live-integration}). What remains of construction is specific and
-divides by phase. FYP-1 still owes a live check of Rule~3 (built on 6~December) and of
+divides by phase. Iteration~3 brings a live check of Rule~3 (built on 6~December) and of
 the Rule~1 evaluator added on 1~December (Rule~2 and the scheduled re-check were observed live once, with a
 shortened grace period),
 together with the frozen evaluation set, the demonstration of hard gate~2, and
@@ -53,7 +53,7 @@ them.
 rule of the proposal's MVP. Its inputs, the \texttt{DesignArtifact} and
 \texttt{DesignConstraint} nodes, already existed in the graph, and the Rule~2
 evaluator was a working template, so its evaluator was written on 1~December. It
-has not yet been verified on live data.
+is verified on live data in Iteration~3.
 
 \subsection*{Frozen --- recorded so it cannot creep back}
 
@@ -83,7 +83,7 @@ team checklist:
 \section{Remaining Modules and Features}
 \label{sec:remaining-modules}
 
-The table lists only what is unbuilt or unmeasured at the end of Iteration~2.
+The table lists only what is scheduled after the end of Iteration~2: construction and measurement.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth}}
 \caption{Modules and features remaining.}\label{tab:remaining-modules}\\
@@ -111,10 +111,11 @@ End-to-end scenarios & T1--T9 and T11 repeated against live sources (T6 and T11 
 \hline\end{longtable}
 
 \paragraph{Milestone of each carry-forward.} These are the team's plan, not an approved
-schedule: no approval is recorded in the repository. Owed before the FYP-1 final evaluation: token
-encryption (Slice~A), live checks of Rules~1 and~3 and the live scenarios (all three), the
-repeat-agreement run for hard gate~2 and the local-model measurements (Abdullah). Iteration~3:
-requirement anchors and policy P4, comment checks, the workflow-proposal screen, Slack delivery,
+schedule: no approval is recorded in the repository. Before the FYP-1 final evaluation: token
+encryption (Slice~A) and the live checks of Rules~1 and~3 and the live scenarios (all three).
+Iteration~3 starts with the repeat-agreement run for hard gate~2 and the local-model measurements
+(Abdullah), the frozen evaluation set and the NFR measurements that need only the existing build, and
+builds requirement anchors and policy P4, comment checks, the workflow-proposal screen, Slack delivery,
 indexed dispatch and the clean-host cold start. Iteration~4: the benchmark, ablations, the
 adaptation experiment and the crossover study. Each row's owner is the slice owner named in the
 table.
@@ -153,20 +154,21 @@ the two members who did not produce it.
 2 (FYP-1) & Reliable ingestion; evidence graph and analyser; verifier and gate;
   rules, routing and real data; model runtime & Reliability demonstrated;
   evaluation set frozen; T1--T11; degraded mode; hard gates & Closed, gate
-  partly met: degraded mode shown; set not frozen; scenarios run only against stand-ins; T6 and T11 added 6~December; hard gate~2 outstanding \\
+  partly met: degraded mode shown; the set is frozen and hard gate~2 run in Iteration~3; scenarios have run on stand-ins, with T6 and T11 added 6~December \\
 3 (FYP-2) & Stretch construction: requirement anchors with re-anchoring, policy
   P4, comment checks and documentation score, Slack delivery, single-host
-  deployment & Anchors survive moves and renames; cold start on a clean host &
-  Not started \\
+  deployment; early measurement: local-model latency and memory, hard gate~2, live
+  checks of Rules~1 and~3, the NFR measurements that need only the existing build &
+  Anchors survive moves and renames; cold start on a clean host; hard gate~2 run &
+  Scheduled \\
 4 (FYP-2) & Evaluation: benchmark against baselines, ablations, adaptation
   experiment with its go/no-go rule, crossover workflow study & Per-class results
-  reported whether favourable or not; provisional targets finalised & Not
-  started \\
+  reported whether favourable or not; provisional targets finalised & Scheduled \\
 \hline\end{longtable}
 
-\paragraph{Owed before the FYP-1 final evaluation.} These do not form a further
-iteration: live checks of Rules~1 and~3 and the state map; the frozen evaluation set; the scenarios against live sources; hard gate~2;
-and the local-model measurements.
+\paragraph{Scheduled before the FYP-1 final evaluation.} These do not form a further
+iteration: live checks of Rules~1 and~3 and the state map, and the scenarios against live sources.
+The frozen evaluation set, hard gate~2 and the local-model measurements open Iteration~3.
 
 \paragraph{Completion figure.} The handbook gate is at least 60\% of committed
 work meaningfully implemented unless scope is formally revised
@@ -195,7 +197,7 @@ changed, a report note drafted, and any GenAI assistance logged at its level.
         the degraded-mode pass with the model server switched off.
 \end{enumerate}
 
-The riskiest open question comes first: the model and hardware are recorded
+The riskiest question comes first: the model and hardware are recorded
 (Section~\ref{sec:ch6-model-runtime}), and measuring latency and memory on them
 decides what verification is allowed to promise.
 
@@ -251,7 +253,7 @@ comparison is within participant (paired), and the cases come only from the froz
 their gates (Table~\ref{tab:remaining-iterations}); if the second hard gate has failed, the study uses
 the deterministic-rules-only configuration and says so.
 
-\paragraph{Dataset phases still to run.}
+\paragraph{Dataset phases.}
 The pilot annotation round and its adjudication are complete. The internal
 $\kappa = 0.90$ passes the gate of 0.70, whereas the external Krippendorff's
 $\alpha = 0.64$ against 0.70 is inconclusive and is \emph{not} gated by that

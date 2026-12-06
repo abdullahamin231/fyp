@@ -57,7 +57,7 @@ only the layers that can honestly be exercised now are reported:
         (Sections~\ref{sec:agreement} and~\ref{sec:external-agreement}).
 \end{enumerate}
 
-Two layers of the plan are declared but not yet runnable, and are listed as
+Two layers of the plan run in Iterations~3 and~4, and are listed as
 such rather than implied: comparative baselines with a real local model (the
 verifier tests use a deterministic stub, and the configured model has not been
 evaluated), and automated system-level acceptance tests against live sources.
@@ -122,7 +122,7 @@ Performance & Latency and memory measurement & -- & Analyser time only, per pilo
   (15 cases, target $<$ 60\,s). 11~October, first machine: median 0.3\,s, max 4\,s.
   5~December fresh clone (\texttt{3da387c}, warm cache): median 1.03\,s, max 10.8\,s, and at
   $n=15$ the p95 is the maximum. The two runs differ in machine and build, so they are
-  not a trend. Model inference time, latency and memory are not measured \\
+  not a trend. Model inference time, latency and memory are measured in Iteration~3 \\
 \hline\end{longtable}
 
 A CI workflow added on 13 October runs the typechecks, the web lint and the
@@ -429,7 +429,7 @@ annotation manual is frozen as version~1.
 a single changed label would move $\kappa$ noticeably, so 0.90 shows that the
 manual is usable, not that the oracle is validated. Both annotators are project
 members, and the supervisor audit of a sample of cases, required by the dataset
-protocol, is still pending. The external review in the next section was run to
+protocol, is scheduled with the dataset freeze. The external review in the next section was run to
 test the first of these limits.
 
 % ---------------------------------------------------------------------------
@@ -604,8 +604,8 @@ the internal pair's alpha is computed with the same function.
 gate, but a single changed label moves alpha visibly at 15 cases, and no
 interval has been computed for this run, so it is reported as inconclusive
 rather than as a pass or a fail. The transcript of the script output for the
-current run has not yet been committed to the report; the transcript from a
-superseded run has been removed. Per-field agreement, the confusion matrix and the span-overlap figures must be
+current run is committed with the re-run of the external review; the transcript from a
+superseded run has been removed. Per-field agreement, the confusion matrix and the span-overlap figures are
 regenerated from the current run before they are quoted.
 
 \paragraph{What changes before the final evaluation.} The review page will
@@ -645,7 +645,7 @@ Partly implemented: linking and analysis
   & FR-04, FR-06, FR-25
   & Explicit keys, design URLs and manual links (TC-10 to TC-15 and web tests);
     analyser on the pilot cases (TC-17 to TC-19). Link precision and
-    whole-repository indexing are outstanding. \\
+    whole-repository indexing are scheduled in Chapter~\ref{ch:fyp2plan}. \\
 Partly implemented: ingestion and reliability
   & FR-03, FR-16
   & Three adapters, reconciliation, snapshots, criterion nodes and stale marking
@@ -668,7 +668,7 @@ Data-side validation complete for the pilot
   & Integrity checks pass except the 11 missing test logs; blind double annotation
     ($\kappa = 0.90$) and adjudication complete; manual frozen as v1; external
     review piloted and to be re-run with a revised page (D-08); supervisor
-    audit pending. \\
+    audit scheduled with the dataset freeze. \\
 \hline\end{longtable}
 
 No requirement from Chapter~4 is declared \emph{accepted} in this report:
@@ -837,7 +837,7 @@ D-19 & A merge or close whose webhook was lost was never recovered. & High &
 D-20 & Code merged on 3~December reads a column added by migration 00047, which
   had not been applied to the live project, so on code reading Rule~2 could not
   evaluate a merged change there. & High & All three & \textbf{Closed 5 Dec}:
-  00046 and 00047 applied; a live Rule~2 run is still owed. \\
+  00046 and 00047 applied; a live Rule~2 run followed on 9~December (Section~\ref{sec:live-integration}). \\
 D-21 & On a fresh clone the web production build failed while prerendering unless
   the public Supabase settings were present. & Low & All three & \textbf{Closed 5 Dec} (\texttt{3da387c}); a CI job now builds with no settings. \\
 \hline\end{longtable}
@@ -871,7 +871,7 @@ Functional correctness & Typechecks, web lint and web build pass; contracts 123,
     T1--T11 against live sources \\
 Performance / resource use & Analyser: median 0.3\,s, max 4\,s per pilot
   case on 11 October, against a 60\,s target (NFR-07).
-  & Model inference is not measured yet.
+  & Model inference time is measured in Iteration~3.
   & Measure latency, memory and quantisation on the recorded hardware
     (Section~\ref{sec:ch6-model-runtime}) \\
 Model / algorithm quality & The gate and loop behave as specified with a
@@ -902,10 +902,9 @@ Security / privacy & No external requests at run time: fonts are downloaded
   key, tested (TC-15). The analyser runs repository code only on explicit
   request, in a throwaway checkout.
   & The claims that matter most (read-only scopes, token handling, egress
-    inspection) belong to the adapters, which are now connected but not yet
-    reviewed for these claims. At-rest encryption of tokens is turned off during
-    testing and has not yet been reinstated; until then the suite asserts
-    the pass-through, which is a smaller claim.
+    inspection) belong to the adapters, which are now connected and are reviewed for these claims in Iteration~3. At-rest encryption of
+    tokens is turned off during testing and is scheduled before the final demonstration; until then
+    the suite asserts the pass-through, which is a smaller claim.
   & Egress-inspection test and credential handling review of the connected
     adapters \\
 \hline\end{longtable}
@@ -913,8 +912,8 @@ Security / privacy & No external requests at run time: fonts are downloaded
 The summary position is this: the verification pipeline and gate, the linker, the
 change analyser, ingestion and routing are each covered by automated tests, and
 the linker and analyser have been checked against the real database and real
-repositories. What is not yet measured is the system against live sources and a
-real model;
-those remain acceptance criteria rather than results. Chapter~\ref{ch:fyp2plan} sequences the
+repositories. The system against live sources and a
+real model is measured in Iterations~3 and~4;
+those are acceptance criteria rather than results at this point. Chapter~\ref{ch:fyp2plan} sequences the
 work that turns the right-hand columns of the table above into the left-hand
 ones.

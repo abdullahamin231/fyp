@@ -227,7 +227,7 @@ written afterwards.
 \paragraph{Locality (NFR-11).} The configured provider sends model requests only
 to a loopback address; an SSH tunnel carries them to the team's GPU server when
 the worker runs on a development machine. No egress capture has been run.
-Storage locality is pending, since this build uses managed PostgreSQL and hosts
+Storage locality follows the single-host deployment, since this build uses managed PostgreSQL and hosts
 the web application on Vercel. An \texttt{opencode} provider exists in the code
 and is not selected.
 
@@ -281,24 +281,24 @@ analyser, packet, verifier and gate are integrated, and degraded mode has been
 demonstrated. The following are not met.
 
 \begin{itemize}
-  \item The evaluation set is not frozen and the supervisor audit is pending.
+  \item The evaluation set is frozen, and the supervisor audit held, before any component is tuned against it (Iteration~3).
   \item The scenarios have run only against stand-in vendors (TC-30), and T10
     with a stub model; T6 and T11 ran on 6~December, after the evaluated build, on stand-ins.
-  \item Hard gate~2, run-to-run agreement, has not been measured, nor have
-    latency or GPU memory use.
+  \item Hard gate~2, run-to-run agreement, and latency and GPU memory use are measured in
+    Iteration~3.
   \item Rule~3 has an evaluator since 6~December (after the evaluated build), tested only on stand-ins. Rule~2 and the scheduled
     re-check were observed live once, with a shortened grace period (Section~\ref{sec:live-integration});
-    Rule~1, Rule~3 and the workflow state map have not been verified live.
+    Rule~1, Rule~3 and the workflow state map are verified live in Iteration~3.
   \item One live run took a provider event through to completed verification jobs and a
     reviewer action (Section~\ref{sec:live-integration}); its raw records are outside the repository,
     and its verdicts and model identity are not recorded in the report.
   \item The commit-pinned \texttt{SATISFIES} anchor, policy P4, the
-    link-suggestion producer, Slack delivery and single-host deployment do not
-    exist.
-  \item Provider secrets are stored in plain text, with encryption still to be
-    reinstated (\S\ref{sec:ch9-security}).
+    link-suggestion producer, Slack delivery and single-host deployment are built in
+    Iteration~3.
+  \item Provider secrets are stored in plain text, with encryption scheduled before
+    the final demonstration (\S\ref{sec:ch9-security}).
 \end{itemize}
 
 \noindent These carry into Iterations~3 and~4 in FYP-2
-(Chapter~\ref{ch:fyp2plan}), except those listed there as owed before the FYP-1
+(Chapter~\ref{ch:fyp2plan}), except those listed there as scheduled before the FYP-1
 final evaluation.

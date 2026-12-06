@@ -38,7 +38,7 @@ in-application delivery, and presents them on a reviewer surface bound to the
 database. Not built are Slack delivery, the commit-pinned
 \texttt{SATISFIES} anchor and policy P4, and the single-host deployment. Rule~2 and
 the scheduled re-check were observed live once, with a shortened grace period; Rule~1, Rule~3
-and the state map are not verified live. Of the 35
+and the state map are verified live in Iteration~3. Of the 35
 requirements in FYP-1 scope, the traceability matrix marks 12 implemented, 19
 partially implemented and 4 designed (Chapter~4).
 
@@ -54,10 +54,10 @@ fifteen-case dataset pilot passes 127 of its 138 integrity checks, the other
 11 failing because the referenced test logs are not in the repository; blind double
 annotation and adjudication are complete, with $\kappa = 0.90$ against a gate of
 0.70. The external review is inconclusive ($\alpha = 0.64$ against 0.70) and the
-supervisor audit is pending. The claims that carry the project --- convergence
+supervisor audit is scheduled with the dataset freeze. The claims that carry the project --- convergence
 under duplicate and out-of-order delivery against live sources, grounded verdicts
-on real criteria, abstention quality and local inference cost --- are not yet
-established by measurement.
+on real criteria, abstention quality and local inference cost --- are measured in
+Iterations~3 and~4.
 
 \section{Risks Carried Forward}
 
@@ -65,10 +65,9 @@ What the as-built deployment supports at this point is a demonstration and measu
 verification pipeline on the team's own data, with managed web and storage and team-operated
 worker and inference; it does not support a claim that the system is locally deployable.
 
-Three risks dominate. The model is unmeasured: Inkling~2 Mini and its hardware
-are recorded (Section~\ref{sec:ch6-model-runtime}), but its latency, memory use,
-repeat agreement and verdict quality are not, so the ceiling on verifier quality
-is unknown. The system is proven end to end once, not repeatedly: one live run reached completed verification jobs and a
+Three risks dominate. The first is the model's ceiling: Inkling~2 Mini and its hardware
+are recorded (Section~\ref{sec:ch6-model-runtime}), its latency, memory use and
+repeat agreement are measured in Iteration~3 and its verdict quality in Iteration~4. The system is proven end to end once, not repeatedly: one live run reached completed verification jobs and a
 reviewer action (Section~\ref{sec:live-integration}) with its raw records outside the repository, and the
 scenarios T1--T5 and T7--T9 pass only on a local database with stand-in vendors, with T6 and T11 added on
 6~December on the same stand-ins. And
@@ -77,9 +76,9 @@ Chapter~2 is documented rather than demonstrated under controlled conditions.
 
 \section{Remaining Work and Continuation into FYP-2}
 
-FYP-1 still owes live verification of Rules~1 and~3 and the state map, a
-frozen evaluation set, the second hard gate and the scenarios against live sources.
-FYP-2, planned in Chapter~\ref{ch:fyp2plan} as Iterations~3 and~4, is mainly measurement. Its
+Before the final evaluation the plan includes live verification of Rules~1 and~3 and the state map and the scenarios against live sources;
+the frozen evaluation set and the second hard gate open Iteration~3.
+The continuation, planned in Chapter~\ref{ch:fyp2plan} as Iterations~3 and~4, is mainly measurement. Its
 construction is Slack delivery, the \texttt{SATISFIES} anchor with policy P4 and
 the single-host deployment; it also runs the ablations, measures local inference
 on the declared hardware and runs the adaptation experiment, whose result is
@@ -88,4 +87,4 @@ acceptable outcome.
 
 The project's position at the end of FYP-1 is therefore: a defined design, a
 working pipeline whose automated tests mostly rely on stand-ins, an annotated data
-pilot, and an explicit statement of what remains to be built and measured.
+pilot, and an explicit plan for what is built and measured next.

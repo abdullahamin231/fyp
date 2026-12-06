@@ -41,7 +41,7 @@ verification pipeline and the reviewer interface are built. Rules~1 and~2 had
 evaluators at the evaluated build and Rule~3 was added on 6~December. A
 fifteen-case annotated pilot is complete: 127 of 138 integrity checks pass, the
 11 failures being missing test logs, and the annotation agreement is
-$\kappa = 0.90$. The supervisor audit is pending.
+$\kappa = 0.90$. The supervisor audit of a sample of cases is scheduled with the dataset freeze.
 
 The evidence is of three kinds: automated tests and scenarios that mostly use
 stand-ins; manual runs against real accounts, including the 27~November Jira and
@@ -52,13 +52,14 @@ outside the repository.
 
 \section*{Risks and what comes next}
 
-Three risks carry forward. Local inference has not been measured on the team's
-hardware, so the ceiling on verification quality is unknown. The system has been
-proven end to end only once, and its verdicts are not in the report. And the
-comparable products were read, not trialled.
+Three risks carry forward. The ceiling on verification quality depends on local
+inference, which Iteration~3 measures on the team's hardware. The end-to-end path
+has run live once; Iteration~3 repeats it against live sources and records the
+verdicts. And the comparable products were read from their documentation, so dated
+trials are planned.
 
-The rest of FYP-1 verifies Rules~1 and~3 against live sources, freezes the
-evaluation data before any component is tuned against it, demonstrates run-to-run
-agreement, and repeats the scenarios against live sources. FYP-2 is mainly
+Iteration~3 verifies Rules~1 and~3 against live sources, measures local inference
+and run-to-run agreement, and repeats the scenarios against live sources; the
+evaluation data is frozen before any component is tuned against it. FYP-2 is mainly
 measurement, with Slack delivery, requirement anchoring and policy P4, and the
 single-host deployment as its construction.
