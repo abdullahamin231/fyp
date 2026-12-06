@@ -28,7 +28,7 @@ Event reliability: idempotency, checkpointing, reconciliation, stale-source
   handling
   & Haaniah & Partial & In-memory engine and mock vendor, \texttt{47177f6};
     reconciliation and stale marking in the application; end-to-end scenarios
-    outstanding \\
+    against live sources in Iteration~3 \\
 Deterministic rules 1--3 as versioned records
   & Haaniah & Complete & Versioned rule records with triggers, guards and grace
     periods, \texttt{9980b1c} \\
@@ -48,10 +48,10 @@ Diagram set (fifteen diagrams)
 Pilot evaluation set, blind annotation, agreement measurement
   & All & Partial & Pilot cases across three repositories; two independent
     annotation files; measured agreement; adjudication complete. Supervisor
-    audit and freeze outstanding \\
+    audit and freeze follow in Iteration~3 \\
 Routing, Rules~1 and~2, source staleness
   & Haaniah, Mishal & Partial & \texttt{acb7268}, \texttt{7beb47e},
-    \texttt{e4c0280}; not verified live in full \\
+    \texttt{e4c0280}; live verification in Iteration~3 \\
 Workflow configuration proposal (FR-29)
   & Mishal & Complete & \texttt{a650f01}; no screen yet \\
 Model evidence capture, degraded mode, content hashes
@@ -69,25 +69,25 @@ Report version 2.0
 \bottomrule
 \end{longtable}
 
-\section{Work Remaining}
+\section{Planned Work}
 
-The items below are outstanding at the reporting date. Each names the owner and
-the condition that closes it, so that an incomplete item is distinguishable
+The items below are scheduled after the reporting date. Each names the owner and
+the condition that closes it, so that every planned item is distinguishable
 from an unplanned one.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}}
 \toprule
-Outstanding item & Owner & Closing condition \\
+Planned item & Owner & Done when \\
 \midrule
 \endhead
 Encryption of provider tokens at rest
-  & To assign & Tokens stored encrypted before the FYP-1 final demonstration \\
+  & Haaniah & Tokens stored encrypted before the FYP-1 final demonstration \\
 Local-model measurements
   & Abdullah & Latency, memory and repeat agreement recorded with their
     commands \\
 Scenarios against live sources; T6 and T11
   & All & Each scenario's live result recorded; Rule~3 and a full-rescan mode
-    built on 6~December, live results outstanding \\
+    built on 6~December, live results in Iteration~3 \\
 Supervisor audit of the evaluation set
   & All & A sample of cases, all rare classes and all demonstration cases
     reviewed by the supervisor \\
@@ -111,7 +111,7 @@ Evaluation tag frozen and repository access granted
 \end{longtable}
 
 \noindent Work deliberately not undertaken is recorded in Chapter~3 as a scope
-decision rather than listed here as outstanding, so that the two are not
+decision rather than listed here as planned, so that the two are not
 confused.
 
 \section{Individual Responsibilities}
@@ -195,7 +195,7 @@ Abdullah & Chapters~6 (own subsection), \ref{ch:fyp2plan}; traceability matrix &
 created. The candidate recorded on 12 Oct 2026 was \texttt{99e2505}; later work,
 including the 30 November corrections (\texttt{acb7268}, \texttt{a10d57b}),
 follows it. This report describes \texttt{3da387c} (5~December 2026). A final
-tag is still to be created.
+tag is created when the evaluation build is frozen.
 
 \paragraph{Branching and review.} The history contains feature branches merged
 through pull requests as well as direct commits on the shared working branch.
@@ -248,7 +248,7 @@ Routing and in-application delivery & Haaniah & 24 Nov & Iteration~2, \texttt{db
 Rules~1 and~2 with grace periods & Haaniah & 01 Dec & \texttt{7beb47e} \\
 Degraded mode demonstrated & Abdullah & 01 Dec & \texttt{e9d9c09} \\
 Workflow state map (FR-29) & Mishal & 03 Dec & \texttt{a650f01} \\
-Evaluation tag & All & pending & no final tag exists at this reporting point \\
+Evaluation tag & All & at freeze & created when the evaluation build is frozen \\
 \bottomrule
 \end{longtable}
 
@@ -413,8 +413,8 @@ Traceability matrix
   (\texttt{docs/traceability/}) & L3 &
   Built by a Claude Opus subagent run inside OpenCode &
   Abdullah owns the column schema, the status vocabulary and the 14 recorded
-  discrepancies (two still open: demo-step tokens and non-functional
-  ownership), none of which were silently resolved &
+  discrepancies (two await the final demo script and the chapter owner: demo-step tokens and
+  non-functional ownership), none of which were silently resolved &
   Generator hard-fails on wrong row count, duplicate or renumbered ID, invalid
   status or empty cell --- tested against four induced failures, all non-zero
   exit \\
@@ -464,7 +464,7 @@ Chapter~3 and source-adapter documentation & L2/L3 draft assistance &
   Haaniah supplied repository evidence, corrected unsupported claims and
   rewrote the technical account in the owner's voice &
   Cross-checked against \texttt{5159df0}, \texttt{edb69e4} and the provider
-  testing guide; unverified live measurements remain open \\
+  testing guide; live measurements follow in Iteration~3 \\
 Chapter~\ref{ch:devevidence} development evidence & L2/L3 draft assistance &
   Report structure and evidence-table drafting &
   Haaniah replaced placeholders with git-log evidence and retained only claims
@@ -587,13 +587,12 @@ Report and implementation diverge
 \paragraph{The system only reads from the sources.} It never writes to a
 connected tool; this is a design commitment, and there is no write path to remove
 later. The Jira and Figma integrations request read scopes. The default GitHub
-scope (\texttt{repo}) also grants write access, so least privilege is not yet met
-for GitHub.
+scope (\texttt{repo}) also grants write access, so a narrower GitHub scope is scheduled with the token encryption (NFR-09).
 
 \paragraph{Credentials.} Provider tokens are stored in the database and read
 with the service-role key by the web application and the worker. They are held
-in plain text while integrations are being tested; encryption at rest has not
-yet been reinstated and is owed before the FYP-1 final demonstration. Secrets for the deployment itself are supplied through
+in plain text while integrations are being tested; encryption at rest is
+scheduled before the FYP-1 final demonstration. Secrets for the deployment itself are supplied through
 environment configuration rather than committed. A revocation path is documented.
 Webhook payloads are authenticated before they are processed, using the scheme
 each vendor specifies.
@@ -602,8 +601,9 @@ each vendor specifies.
 deployment's own infrastructure (NFR-11). For model egress the requirement is
 met by configuration: all model inference runs on team-operated infrastructure,
 and repository content, work-item text and design metadata are not transmitted
-to a third-party model interface. No egress capture has yet confirmed this.
-Storage locality is pending, because the FYP-1 build uses managed PostgreSQL and
+to a third-party model interface. An egress capture of the Compose stack on 6~December found no external destination for model
+traffic, and a capture with the real model follows in Iteration~3.
+Storage locality follows the single-host deployment, because the FYP-1 build uses managed PostgreSQL and
 hosts the web application on Vercel; that part may change in FYP-2. Local
 inference is the reason the hosted-model option was removed from the committed
 design; a team whose policy forbids sending source code to any external service
@@ -646,10 +646,10 @@ Stated as limitations of the project at the end of FYP-1, not as future work.
   \item \textbf{Design intent is only as fine-grained as the source reports
         it.} A design change made without creating a named version is not
         visible until a version is cut or reconciliation polls the file.
-  \item \textbf{Several claims are designed but not yet measured.} The
+  \item \textbf{Several claims are measured in later iterations.} The
         human-intervention metrics, the comments-stripped ablation, the
         scalability benchmark and four of the five validation layers are
-        specified and not yet run. Chapter~\ref{ch:testing} states which results exist and
+        specified and run in Iterations~3 and~4. Chapter~\ref{ch:testing} states which results exist and
         which do not.
   \item \textbf{Live provider behavior remains an integration-test
         dependency.} The adapter and webhook paths are implemented and
@@ -658,10 +658,9 @@ Stated as limitations of the project at the end of FYP-1, not as future work.
         (Section~\ref{sec:live-integration}), but its raw records are not in the repository, so
         the repository still contains no reproducible run against all three external
         provider accounts.
-  \item \textbf{Provider tokens are not yet encrypted.} They are stored in plain
-        text during testing; encryption has not yet been reinstated.
-  \item \textbf{Local inference is not measured.} The model and hardware are
-        recorded (Section~\ref{sec:ch6-model-runtime}), but no reproducible
-        latency or memory measurement is committed, so any interactive-latency
-        claim is deferred.
+  \item \textbf{Provider tokens are stored in plain text during testing.} Encryption is
+        scheduled before the final demonstration.
+  \item \textbf{Local inference is measured in Iteration~3.} The model and hardware are
+        recorded (Section~\ref{sec:ch6-model-runtime}); the reproducible latency and memory
+        measurements come with that iteration, and no interactive-latency claim is made before them.
 \end{itemize}

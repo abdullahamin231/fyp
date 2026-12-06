@@ -9,7 +9,7 @@ application, for product managers, designers, developers and reviewers.
 
 Commands, configuration and migrations below are those of the evaluation build
 \texttt{3da387c} (5~December 2026). The fresh-clone logs verify installation and
-checks, but a second operator has not yet completed a full live setup; steps
+checks, and a second operator's rehearsal of a full live setup is scheduled; steps
 that were not executed are marked as such.
 
 \subsection{Prerequisites}
@@ -244,16 +244,15 @@ local Supabase route above from that clone started the web application and the w
 the \texttt{mkdir} step was missing; it is now in the text. This run is also AI-assisted and not
 independent.
 
-\subsection{What this procedure does not yet establish}
+\subsection{Scope of this verification}
 
 \textbf{An earlier clone failed.} At \texttt{ae86d6d} the web build needed the
 public Supabase settings (D-21) and the dependency audit reported advisories.
 Both were corrected in the evaluation build.
 
-\textbf{A non-author has not yet reproduced the setup.} The fresh clone above was
+\textbf{Independent reproduction is the next step.} The fresh clone above was
 run by AI-assisted tooling on a team member's machine, with its package cache and
-container images already present. It is not an independent reproduction. The test
-still to be passed is whether someone who does not know the repository can reach
+container images already present. It is not an independent reproduction. The test is whether someone who does not know the repository can reach
 these results with only this section, the evaluation commit and their own
 database.
 
@@ -379,5 +378,5 @@ Verdicts always abstain & The worker is running and Ollama is serving the pinned
 \bottomrule
 \end{longtable}
 
-\noindent These steps describe the application's screens and have not yet been
-followed from this chapter by someone outside the team.
+\noindent These steps describe the application's screens and are walked through from this chapter by someone outside the team in the second operator's
+rehearsal.

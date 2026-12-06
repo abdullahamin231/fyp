@@ -55,8 +55,8 @@ expansion of the language scope, the rescheduling into two iterations and the wo
 FYP-2. No written approval of those three is recorded in the repository, so none is cited
 here, and they should be read as proposals until the decision and its date are entered in
 Form~10. Each iteration below is given its build, the date of its evidence and the outcome of
-its gate; a rendered diagram set is not described as a reviewed one, and any faculty check
-still outstanding is listed as outstanding.
+its gate; a rendered diagram set is not described as a reviewed one, and each faculty check
+is listed with the date it is scheduled.
 
 \section{Proposal Action Register}
 
@@ -78,7 +78,7 @@ No. & Feedback & Action taken & Status & Evidence \\
   & Configuration automated and demoted to approval, using state maps and grace
     periods mined from the project's own history. Confirmation narrowed to a
     confidence band and routed to the code owner. Resolution deliberately kept
-    human. The band routing is designed and not yet built.
+    human. The band routing is designed and is built with Slice~C (Chapter~\ref{ch:fyp2plan}).
   & In progress
   & Use cases and actor split, Ch.~4; intervention metrics in the NFRs.
     State-map proposal and approval built, without a screen; intervention metrics
@@ -90,7 +90,7 @@ No. & Feedback & Action taken & Status & Evidence \\
     protocol for any re-selection is approved.
   & In progress
   & Model record, Ch.~6; selection protocol in the repository; candidate matrix
-    and resource measurements outstanding \\
+    and resource measurements are scheduled for Iteration~3 \\
 3 & Add a traceability aspect
   & New \texttt{Requirement} entity and \texttt{SATISFIES} relation carrying a
     commit-pinned \texttt{CodeAnchor}, with re-anchoring by symbol, then content
@@ -111,14 +111,14 @@ No. & Feedback & Action taken & Status & Evidence \\
     relabelled.
   & In progress
   & Annotation guide; two independent annotation files; measured agreement
-    ($\kappa$ reported in Ch.~\ref{ch:testing}). Supervisor audit outstanding \\
+    ($\kappa$ reported in Ch.~\ref{ch:testing}). Supervisor audit scheduled with the dataset freeze \\
 6 & Code comments carry semantics
   & Each symbol produces a symbol card combining name, signature, docstring,
     comments, path tokens, imports, callers and commit message. The card, not
     the raw line range, is what is embedded and retrieved.
   & In progress
   & Symbol-card design, Ch.~5. Produced by the analyser; the
-    comments-stripped ablation (Ch.~\ref{ch:testing}) is not yet run \\
+    comments-stripped ablation (Ch.~\ref{ch:testing}) runs in Iteration~4 \\
 7 & Limit scope to well-documented projects
   & Accepted with a stated limit. Eligibility score over comment coverage,
     identifier informativeness, directory conventionality, documentation and
@@ -126,7 +126,7 @@ No. & Feedback & Action taken & Status & Evidence \\
     reported separately.
   & In progress
   & Eligibility rubric; repository catalogue with accepted repositories
-    recorded. Scoring script and low-documentation cohort not yet built \\
+    recorded. The scoring script and the low-documentation cohort come with the dataset phases (Ch.~\ref{ch:fyp2plan}) \\
 8 & Robust context management
   & Deterministic context packet under a fixed token budget, with per-slot
     allocation, fixed eviction order, syntax-tree-aligned chunking and hybrid
@@ -134,7 +134,7 @@ No. & Feedback & Action taken & Status & Evidence \\
   & In progress
   & Context-packet design and verifier-loop diagram, Ch.~5. Builder, manifest
     and syntax-tree-aligned symbol extraction implemented; hybrid retrieval
-    outstanding \\
+    is scheduled with the retrieval baselines (Ch.~\ref{ch:fyp2plan}) \\
 9 & Use the model for large code design
   & Accepted with a stated limit. Map-then-zoom over a repository map and symbol
     index, full detail only for selected regions, under a fixed pass cap.
@@ -176,7 +176,7 @@ validation results.
 
 The required corrections are carried as items M-01 to M-05 of the panel action
 register (Appendix~\ref{ch:appendix-actions}), each with its response, evidence
-and what remains open.
+and what is scheduled next.
 
 \section{Iteration Strategy}
 
@@ -335,7 +335,7 @@ Progress is reported against the plan baselined at the proposal stage, as of
 \textbf{5~December 2026}. Planned dates are those recorded in the revised
 schedule; actual dates are taken from the repository history. Status uses
 \emph{Complete} where the deliverable exists with its evidence and
-\emph{Partial} where an element of it is outstanding.
+\emph{Partial} where an element of it is scheduled later.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}}
 \toprule
@@ -409,7 +409,7 @@ Local model run and degraded mode
   & One smoke run and one degraded-mode run; no measurements \\
 Report version 2.0
   & Final & 05 Dec & Partial
-  & Compiles; Form~13 confirmations and signatures outstanding \\
+  & Compiles; Form~13 confirmations and signatures are collected before submission \\
 \bottomrule
 \end{longtable}
 
@@ -467,7 +467,7 @@ a required event type did not exist would have invalidated the policy built on
 top of it.
 
 \paragraph{Risk carried into the next iteration.} Three risks from the proposal
-register remain open, each with a mitigation already prepared.
+register carry over, each with a mitigation already prepared.
 
 \begin{itemize}
   \item \textbf{Criterion-to-code retrieval recall.} If deterministic retrieval

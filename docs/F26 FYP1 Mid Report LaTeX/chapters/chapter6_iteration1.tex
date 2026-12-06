@@ -13,7 +13,7 @@ architecture (Chapter~3): vendor access to the three source systems, and local
 inference on the team's hardware. The first is closed. The second was still open
 when the iteration ended (Section~\ref{sec:ch6-outcome}); the model and hardware
 were recorded afterwards (Section~\ref{sec:ch6-model-runtime}), and latency and
-memory use remain unmeasured. Three members each owned one part of that
+memory use are measured in Iteration~3. Three members each owned one part of that
 objective, and each part has something its owner alone defends.
 
 \section{Selected Use Cases and Features}
@@ -294,8 +294,8 @@ hunks arrive. The worker suite passed 76 of 76 on that date.
         did not reach the \texttt{CodeSymbol} and \texttt{TestCase} nodes the
         analyser writes. Abdullah raised the bound to three hops on 11 October,
         so they are now reached. The hand-off is tested end to end on the
-        production provider and packet builder, but not yet in a live run
-        against Supabase.
+        production provider and packet builder, and is exercised in a live run
+        against Supabase in Iteration~3.
 \end{itemize}
 
 % Haaniah Ismail: source ingestion (FR-01), event reliability (FR-02, FR-16)

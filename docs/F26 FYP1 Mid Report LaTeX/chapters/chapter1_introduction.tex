@@ -309,8 +309,9 @@ increase in findings they dismiss.
 \textbf{Deployment and privacy.} The system is to run within a single
 self-hosted deployment boundary that artifact content does not leave. This rules
 out hosted model interfaces in the committed system and bounds model selection
-to what the available hardware can serve. The current build does not yet keep
-storage inside that boundary (NFR-11, Chapter~4).
+to what the available hardware can serve. In the current build storage is a
+managed service outside that boundary; the single-host deployment of Iteration~3 brings it
+inside (NFR-11, Chapter~4).
 
 \textbf{Source system behaviour.} Notification coverage, delivery guarantees and
 rate limits are set by the external products and cannot be altered. The design

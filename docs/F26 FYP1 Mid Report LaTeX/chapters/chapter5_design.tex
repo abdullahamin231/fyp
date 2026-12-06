@@ -33,8 +33,8 @@ diagram convention: it encloses the deployment's own infrastructure, and in the
 target design only two paths cross it, the read-only adapter inbound and the
 notification channel outbound. No repository content, ticket text or design data
 is sent to a hosted model interface, because all inference is performed by a
-local, team-operated model server. The FYP-1 build does not yet keep storage
-inside the boundary: it uses managed PostgreSQL and hosts the web application on
+local, team-operated model server. In the FYP-1 build storage sits
+outside the boundary: it uses managed PostgreSQL and hosts the web application on
 Vercel (NFR-11, Chapter~4).
 
 \lsfigure{\input{diagrams/layered-arch}}
@@ -114,7 +114,7 @@ not been built.
            \texttt{3da387c0aa0a5f531e0e89e0d925def2149d0fd8}, the four GitHub
            Actions jobs of pull request~83 (run 47556012978) and the Vercel deployment
            of that commit. The revisions actually running the poll loop and the
-           worker, and the host each runs on, are not yet recorded. One provider event was later taken
+           worker, and the host each runs on, are recorded when the live checks are repeated in Iteration~3. One provider event was later taken
            through to a reviewer action (Section~\ref{sec:live-integration}) with its raw records kept outside
            the repository.}
   {fig:as-built}
@@ -151,8 +151,8 @@ design does not assume it is: the reconciliation mechanism exists precisely
 because a source may not notify on every state change that matters. The system
 only reads from the sources, and access is intended to be read-only and
 least-privilege, with credentials encrypted at rest. The current build stores
-them in plain text while integrations are tested (encryption is still to be
-reinstated), and its default GitHub scope also grants write access.
+them in plain text while integrations are tested (encryption is scheduled before
+the final demonstration), and its default GitHub scope also grants write access.
 Artifact content arriving through these interfaces is treated
 as untrusted input throughout the system, including by the verifier, which never
 executes instructions found inside issue text, commit messages or design
