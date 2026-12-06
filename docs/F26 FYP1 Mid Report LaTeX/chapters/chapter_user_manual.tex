@@ -232,6 +232,18 @@ End-to-end scenarios on an empty local Supabase with all migrations applied &
 \bottomrule
 \end{longtable}
 
+\paragraph{Re-run on the current \texttt{main}, 6~December.} The same commands were run on a fresh
+clone at \texttt{87d1675} (the merge of pull request~85, after the evaluation build), on the same
+machine. Contracts 123, worker 136 and web 310, 569 of 569 passing; typechecks, web lint and the web
+build without configuration pass; the 28 end-to-end scenarios pass on a local Supabase (the 16 of the
+table above plus Rule~3, the lost-push recovery, the intervention count and three real-pull-request
+benchmark files); the analyser gives files 29/29, changed spans 16/17, unchanged 30/30 and tests
+14/14, with a median of 1.4\,s and a maximum of 15.6\,s. The logs are in
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-06-current-main-verification/}. A dry run of the
+local Supabase route above from that clone started the web application and the worker, and found that
+the \texttt{mkdir} step was missing; it is now in the text. This run is also AI-assisted and not
+independent.
+
 \subsection{What this procedure does not yet establish}
 
 \textbf{An earlier clone failed.} At \texttt{ae86d6d} the web build needed the
