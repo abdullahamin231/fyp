@@ -1,0 +1,2104 @@
+{
+  "workspace": "scenario-db2f478a",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-5dca22b8",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-3a8e96c9",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-d69e1218",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-e89bc021",
+  "events": 5,
+  "findings": 2,
+  "prompts": {
+    "developer": 4
+  },
+  "promptsTotal": 4,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-20f9e740",
+  "events": 5,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-34c53e1e",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a82f32be",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a7d7a910",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-5fa43250",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-88c1201f",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-33aa6dae",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-45e9777e",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c5f6efcc",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-e6b46439",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-bbaa281d",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-4012b1b4",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-53672c22",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-9837fe58",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-3d3824cb",
+  "events": 3,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-24beca24",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-7bfe1cc4",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-0fab6234",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-f91e2f92",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a9ab9b71",
+  "events": 5,
+  "findings": 2,
+  "prompts": {
+    "developer": 4
+  },
+  "promptsTotal": 4,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-905ca18b",
+  "events": 5,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-d49079ae",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-fa330e5a",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-beeb5013",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-63af8f5f",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-88d03fc8",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a9840f90",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a2ff32ed",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-77fc3362",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-237341a7",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-1b5d74f8",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-554d0d34",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-94195754",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-24baf173",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-0ad63fa8",
+  "events": 3,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-de624da7",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-b568add7",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c836d285",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-e340d798",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-da3f754b",
+  "events": 5,
+  "findings": 2,
+  "prompts": {
+    "developer": 4
+  },
+  "promptsTotal": 4,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-4dd9c3b5",
+  "events": 5,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-840fa44a",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-513e3733",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-eb30a28e",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-f2602eed",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-ab232311",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-f1403c1e",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-0353e212",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-3578e45c",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-41fa578a",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-ca79cf84",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-6d4cd250",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-286ed6ff",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-6c0e28d5",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-285e4994",
+  "events": 3,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-99e184af",
+  "events": 2,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c0b360d2",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-cf209673",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-559632ae",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-bcc7a570",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-bb27af22",
+  "events": 6,
+  "findings": 4,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 4,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-7b3f2583",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-e1e1e8cc",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-eb7999c0",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-fe731cb4",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-f9fe600c",
+  "events": 5,
+  "findings": 2,
+  "prompts": {
+    "developer": 4
+  },
+  "promptsTotal": 4,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-54715ae3",
+  "events": 5,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-f318a73f",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-14ebce47",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-302edbf0",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-14440022",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-ddedd325",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-8c02cce9",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-623073d1",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-2733b96c",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-71a4c328",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-e25b737c",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-abfdd676",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-624ad488",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-8e87c5fc",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-ac7370c2",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-61739778",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c132834e",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-00aa0695",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-bdc579a5",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-6826711f",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-ac3be307",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-02a6aaf9",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-6b12de3f",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-12bdbfd2",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-bc12e715",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-83ceea65",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-2ef12793",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-b18dbac2",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-5a3ab5d8",
+  "events": 6,
+  "findings": 4,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 4,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-55e9c17a",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-f50b14a9",
+  "events": 3,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c43e4745",
+  "events": 2,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-34f8e8aa",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-27b14660",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-9c7cf680",
+  "events": 6,
+  "findings": 4,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 4,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-6a85a8c9",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a0525843",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c7d78c3f",
+  "events": 5,
+  "findings": 2,
+  "prompts": {
+    "developer": 4
+  },
+  "promptsTotal": 4,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-7e1b8315",
+  "events": 5,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-9ff38ad2",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c4cb7798",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-751c373b",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-48966cad",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-92c5127e",
+  "events": 3,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-a2595f13",
+  "events": 2,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-25958573",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-3c54b875",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-12978650",
+  "events": 30,
+  "findings": 30,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 30,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-fb8008ef",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-94dfa0b5",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-1f640f2f",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-5aea7200",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-8aad8e7d",
+  "events": 5,
+  "findings": 2,
+  "prompts": {
+    "developer": 4
+  },
+  "promptsTotal": 4,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-99bdb02f",
+  "events": 5,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-e3eed90b",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c7d162b4",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-1440f53f",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-722817b7",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-15ed3b70",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-068ccea5",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-ca95dfe5",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-9e8a74be",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-410c152f",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-fe8c6fa2",
+  "events": 4,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-740de03b",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-4bfa3fb5",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-c9a45bd6",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-9f3d3436",
+  "events": 3,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-561a9ca2",
+  "events": 2,
+  "findings": 1,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 1,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-beb1a57e",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-223ea235",
+  "events": 3,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-5ab3cfca",
+  "events": 3,
+  "findings": 1,
+  "prompts": {
+    "developer": 2
+  },
+  "promptsTotal": 2,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {
+    "developer": 2
+  },
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-64752cbb",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-0d46a904",
+  "events": 2,
+  "findings": 0,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 0,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": null,
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-9200016c",
+  "events": 6,
+  "findings": 4,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 4,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}
+{
+  "workspace": "scenario-bd41f913",
+  "events": 30,
+  "findings": 30,
+  "prompts": {},
+  "promptsTotal": 0,
+  "unroutable": 30,
+  "interventions": 0,
+  "interventionsPer100Events": 0,
+  "promptsPerFinding": {},
+  "manualBaselinePer100Events": 100
+}

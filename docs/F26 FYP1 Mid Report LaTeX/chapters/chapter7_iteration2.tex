@@ -181,7 +181,7 @@ its output through the real gate and compare repeated runs
 
 \paragraph{Incremental publication.} The analyser stores a content hash and does
 not rewrite unchanged evidence (\texttt{47f9975}, migration \texttt{00046}).
-Equivalence with a full rescan has not been measured.
+Equivalence with a full rescan was measured on 6~December for Rule~3 pairs only (30 of 30 on synthetic file sets, \texttt{docs/evidence/2026-12-06-rule3-nfr03}); it has not been measured for analyser publication.
 
 \paragraph{Interface.} The reviewer surface's navigation and verdict
 presentation were restructured on 5~December (\texttt{abaf1d3}).
@@ -283,10 +283,10 @@ demonstrated. The following are not met.
 \begin{itemize}
   \item The evaluation set is not frozen and the supervisor audit is pending.
   \item The scenarios have run only against stand-in vendors (TC-30), and T10
-    with a stub model; T6 and T11 cannot run.
+    with a stub model; T6 and T11 ran on 6~December, after the evaluated build, on stand-ins.
   \item Hard gate~2, run-to-run agreement, has not been measured, nor have
     latency or GPU memory use.
-  \item Rule~3 is defined and seeded but has no evaluator. Rule~1, the scheduled
+  \item Rule~3 has an evaluator since 6~December (after the evaluated build), tested only on stand-ins. Rule~1, the scheduled
     re-check and the workflow state map have not been verified live.
   \item No recorded run takes a live provider event through to a verdict on a
     real criterion.
