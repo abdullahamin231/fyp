@@ -1,0 +1,18 @@
+### test-contracts: npm run test:contracts
+
+> test:contracts
+> npm run test --workspace @unify/contracts
+
+
+> @unify/contracts@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/hp/AppData/Local/Temp/claude/s/066616958108/scratchpad/fresh/packages/contracts
+
+
+ Test Files  12 passed (12)
+      Tests  123 passed (123)
+   Start at  18:34:53
+   Duration  1.43s (import 58%, transform 37%, tests 3%, worker 2%)
+

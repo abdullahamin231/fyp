@@ -1,0 +1,17 @@
+### test-web: npm test --workspace @unify/web
+
+> @unify/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/hp/AppData/Local/Temp/claude/s/066616958108/scratchpad/fresh/apps/web
+
+
+ Test Files  42 passed (42)
+      Tests  310 passed (310)
+   Start at  18:36:05
+   Duration  3.92s (transform 47%, import 43%, tests 8%, worker 2%)
+
+    Isolate  42 workers spawned · ~423ms startup each (spawn + environment, per file)
+             at least ~1.19s faster with isolate: false — reuses workers across files instead of one per file
+
