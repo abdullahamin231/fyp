@@ -90,22 +90,33 @@ The table lists only what is unbuilt or unmeasured at the end of Iteration~2.
 \hline\endfirsthead
 \hline\textbf{Package} & \textbf{Remaining contents} & \textbf{Owner} \\
 \hline\endhead
-Slice A --- ingestion reliability & Replay harness against the application
-  (duplicate, out-of-order, delayed, missing webhook, outage); downgrading
+Slice A --- ingestion reliability & Replay of the scenarios against live providers (the
+  scenario harness against stand-in vendors exists); downgrading
   already published findings when a source goes stale; token encryption; redacted
   raw payloads; scheduled operation of the poll loop & Haaniah \\
-Slice B --- evidence graph and rules & Rule~3; indexed rule dispatch and
-  incremental-versus-full comparison; whole-repository indexing; a screen for the
+Slice B --- evidence graph and rules & Rule~3 on live data (the evaluator and the
+  incremental-versus-full comparison were built on 6~December, after the evaluated build); indexed rule
+  dispatch; whole-repository indexing; a screen for the
   workflow proposal; requirement anchors with re-anchoring and policy P4; comment
   checks and documentation score & Mishal \\
 Slice C --- verification and reviewer surface & Packaged local model service;
   latency, memory and repeat-agreement measurements; automatic confirmation above
   the link threshold; benchmark export; Slack delivery & Abdullah \\
-Deployment & Single-host Docker Compose composition and a cold-start check &
+Deployment & Cold start of the Compose file (added 6~December) on a clean host, and wiring
+  the model container to the worker &
   All three \\
-End-to-end scenarios & T1--T5 and T7--T9 repeated against live sources; T6
-  and T11 once Rule~3 and a full-rescan mode exist; T10 against the real model & All three \\
+End-to-end scenarios & T1--T9 and T11 repeated against live sources (T6 and T11 passed on
+  stand-ins on 6~December); T10 against the real model & All three \\
 \hline\end{longtable}
+
+\paragraph{Milestone of each carry-forward.} These are the team's plan, not an approved
+schedule: no approval is recorded in the repository. Owed before the FYP-1 final evaluation: token
+encryption (Slice~A), live checks of Rules~1 to~3 and the live scenarios (all three), the
+repeat-agreement run for hard gate~2 and the local-model measurements (Abdullah). Iteration~3:
+requirement anchors and policy P4, comment checks, the workflow-proposal screen, Slack delivery,
+indexed dispatch and the clean-host cold start. Iteration~4: the benchmark, ablations, the
+adaptation experiment and the crossover study. Each row's owner is the slice owner named in the
+table.
 
 Three research deliverables from the panel feedback also remain and are
 deliverables in their own right: the model-selection study with its resource
@@ -223,6 +234,22 @@ removed; structural chunking replaced by fixed windows; the verifier removed so
 only the threshold remains; and base versus adapted model under identical
 retrieval. Each answers a question the panel asked, and each is reported even if
 the answer is that the feature does not help.
+
+\paragraph{Crossover task study (proposed design, for supervisor approval).}
+\emph{Task:} given a merged or open change with a linked ticket, its acceptance criteria and a linked
+design version, decide for each criterion whether the change satisfies it, and record the reasons.
+\emph{Participants and roles:} people who hold or have held the reviewer, developer or product-manager
+role, each recorded under that role, with consent; the number is fixed before the study and reported
+with its limits. \emph{Conditions:} manual (the three tools open, no UNIFY) and UNIFY (evidence cases
+shown). \emph{Counterbalancing:} each participant does both conditions on two different case sets of
+equal size, with the order of conditions and the assignment of case sets to conditions alternated across
+participants, so that neither order nor case set is confounded with the condition. \emph{Paired
+outcomes per participant:} time to a decision, agreement of each decision with the adjudicated reference
+for that case, and the number of times the participant had to ask for help or open another tool. The
+comparison is within participant (paired), and the cases come only from the frozen evaluation set.
+\emph{Go/no-go:} the study runs only after the dataset freeze and the model comparison have passed
+their gates (Table~\ref{tab:remaining-iterations}); if the second hard gate has failed, the study uses
+the deterministic-rules-only configuration and says so.
 
 \paragraph{Dataset phases still to run.}
 The pilot annotation round and its adjudication are complete. The internal

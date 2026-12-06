@@ -1,6 +1,6 @@
 % =============================================================================
 % UNIFY -- the FYP-1 build as it runs, 5 December 2026. Solid boxes exist in the
-% repository; nothing here is a design target.
+% repository; nothing here is a design target. Dashed boxes are managed services.
 % =============================================================================
 \begin{tikzpicture}[x=1cm,y=1cm]
   \tikzset{b/.style={draw=uLine, line width=0.6pt, rounded corners=2pt, align=center,
@@ -13,36 +13,44 @@
   \node[b=3.2cm, fill=gray!12] (fg) at (0,-1.2) {\textbf{Figma}\\REST, polled};
 
   \node[b=6.0cm, fill=uIngest] (web) at (8.2,3.4)
-    {\textbf{Next.js web application} (Vercel)\\webhook and OAuth routes\\adapters, linking calls, Rules 1 and 2\\routing, in-application delivery\\reviewer screens and server actions};
+    {\textbf{Next.js web application}\\runs on Vercel\\webhook and OAuth routes\\adapters, linking calls, Rules 1 and 2\\routing, in-application delivery\\reviewer screens and server actions};
   \node[b=6.0cm, fill=uIngest] (poll) at (8.2,-1.2)
-    {\textbf{Poll loop} (\texttt{npm run poll})\\Figma polling; GitHub and Jira reconciliation\\delayed rule re-checks};
+    {\textbf{Poll loop} (\texttt{npm run poll})\\team-operated host; placement not evidenced\\Figma polling; GitHub and Jira reconciliation\\delayed rule re-checks};
 
   \node[b=5.0cm, fill=uGraph] (db) at (17.2,1.6)
-    {\textbf{Supabase} (managed)\\PostgreSQL: events, graph, findings,\\verification queue, audit\\SQL functions, row-level security\\Auth};
+    {\textbf{Supabase} (managed service)\\PostgreSQL: events, graph, findings,\\verification queue, audit\\SQL functions, row-level security\\Auth};
 
   \node[b=5.6cm, fill=uVerify] (wk) at (26.2,1.6)
-    {\textbf{Worker} (Node process)\\claims queued criteria\\analyser, packet builder\\bounded verifier loop, gate};
+    {\textbf{Worker} (Node process)\\team-operated host; placement not evidenced\\claims queued criteria\\analyser, packet builder\\bounded verifier loop, gate};
   \node[b=4.6cm, fill=uVerify] (ol) at (26.2,-3.0)
-    {\textbf{Ollama} on a GPU server\\\texttt{inkling-2-mini:26b-a5b}};
-  \node[b=4.0cm, fill=gray!12] (git) at (26.2,5.6)
-    {\textbf{Git repository}\\cloned for analysis};
-  \node[b=3.6cm] (rev) at (8.2,7.6) {\textbf{Reviewer's browser}};
+    {\textbf{Ollama} on a team GPU server\\\texttt{inkling-2-mini:26b-a5b}};
+  \node[b=4.0cm, fill=gray!12] (git) at (26.2,5.8)
+    {\textbf{Git source (GitHub)}\\cloned for analysis};
+  \node[b=3.6cm] (rev) at (8.2,7.8) {\textbf{Reviewer's browser}\\(HTTPS client)};
 
-  \draw[f] ([yshift=0.15cm]gh.east) -- node[lbl, above]{webhook} ([yshift=0.15cm]web.west |- gh.east);
-  \draw[f] ([yshift=0.15cm]jr.east) -- node[lbl, above]{webhook} ([yshift=0.15cm]web.west |- jr.east);
+  % managed-service boundaries, drawn behind the nodes
+  \begin{scope}[on background layer]
+    \node[draw=uLine, dashed, rounded corners=4pt, fit=(web), inner sep=9pt, fill=gray!6,
+          label={[font=\scriptsize, anchor=south west]north west:Vercel (managed)}] {};
+    \node[draw=uLine, dashed, rounded corners=4pt, fit=(db), inner sep=9pt, fill=gray!6,
+          label={[font=\scriptsize, anchor=south west]north west:Supabase (managed)}] {};
+  \end{scope}
+
+  \draw[f] ([yshift=0.15cm]gh.east) -- node[lbl, above]{webhook, sent by GitHub} ([yshift=0.15cm]web.west |- gh.east);
+  \draw[f] ([yshift=0.15cm]jr.east) -- node[lbl, above]{webhook, sent by Jira} ([yshift=0.15cm]web.west |- jr.east);
   % one read path from the poll loop to all three sources
   \coordinate (bus) at (3.1,-1.2);
-  \draw[uline] (poll.west) -- (bus |- poll.west) node[lbl, above, pos=0.5]{read};
+  \draw[uline] (poll.west) -- (bus |- poll.west) node[lbl, above, pos=0.5, align=center]{HTTPS read,\\poll loop initiates};
   \draw[uline] (bus |- poll.west) -- (bus |- {0,4.25});
   \foreach \s in {gh,jr} \draw[f] ([yshift=-0.25cm]bus |- \s.east) -- ([yshift=-0.25cm]\s.east);
   \draw[f] (bus |- fg.east) -- (fg.east);
-  \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (rev) -- node[lbl, right]{HTTPS} (web);
+  \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (rev) -- node[lbl, right]{HTTPS, browser initiates} (web);
   \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (web.east) -- (db.north west);
   \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (poll.east) -- (db.south west);
-  \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (db) -- node[lbl, above]{claim, publish} (wk);
-  \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (wk) -- node[lbl, right, align=left]{loopback or\\SSH tunnel} (ol);
-  \draw[f] (git) -- node[lbl, right]{clone, diff} (wk);
+  \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (db) -- node[lbl, above, align=center]{worker claims\\and publishes\\(HTTPS API)} (wk);
+  \draw[f, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (wk) -- node[lbl, right, align=left]{model requests, worker\\initiates; loopback\\or SSH tunnel} (ol);
+  \draw[f] (git) -- node[lbl, right, align=left]{git clone over HTTPS,\\worker initiates} (wk);
 
-  \node[note=11cm, anchor=north west] at (-1.8,-4.4)
-    {\textbf{Not built:} Slack delivery, Redis, containers, a single-host composition, the model as a packaged service. \textbf{Boundary:} model requests stay on team machines; storage and the web application are on managed services (NFR-11). Provider secrets are stored in plain text.};
+  \node[note=11cm, anchor=north west] at (-1.8,-4.6)
+    {\textbf{Not built at this build:} Slack delivery, Redis, containers, the model as a packaged service. A single-host Compose file was added on 6~December, after this build. \textbf{Boundaries:} model requests stay on team machines; source metadata, snapshots and evidence packets are stored in managed Supabase, and the web application on Vercel handles provider payloads (NFR-11). Provider secrets are stored in plain text. Host placement of the poll loop and worker is not yet evidenced.};
 \end{tikzpicture}

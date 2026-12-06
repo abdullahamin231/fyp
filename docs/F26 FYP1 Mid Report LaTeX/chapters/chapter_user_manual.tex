@@ -119,11 +119,30 @@ Two routes are supported, and they differ in what provides the \texttt{auth}
 schema:
 
 \begin{itemize}
-\item \textbf{Local Supabase (recommended for a demonstration).} With the
-  Supabase CLI installed, \texttt{supabase start} brings up the database, Auth,
-  Storage and the API locally and prints the URL and keys to put in the two
-  \texttt{.env} files. \texttt{supabase db reset} then applies every migration in
-  order, including the \texttt{auth} objects they reference.
+\item \textbf{Local Supabase (recommended for a demonstration).} The repository
+  holds migrations only, with no Supabase project configuration, so the CLI needs
+  a project directory of its own. The steps below were run on 6~December with CLI
+  3.5.0 and Docker, and applied all 40 migration files:
+\begin{verbatim}
+mkdir unify-db && cd unify-db
+npx supabase init
+mkdir -p supabase/migrations    # init does not create it
+cp ../fyp/supabase/migrations/*.sql supabase/migrations/
+npx supabase start -x studio,imgproxy,mailpit,storage-api,realtime,\
+  edge-runtime,logflare,vector,supavisor,postgres-meta
+npx supabase status -o env      # API_URL, ANON_KEY, SERVICE_ROLE_KEY
+\end{verbatim}
+  (Write the \texttt{start} command on one line outside a POSIX shell. Without the
+  \texttt{mkdir}, the \texttt{cp} fails with ``target is not a directory'' on CLI~3.5.0;
+  this was found in a dry run of the steps on 6~December from a fresh clone.)
+  \texttt{supabase start} applies the migrations in order, including the
+  \texttt{auth} objects they reference, and prints the URL and keys for the two
+  \texttt{.env} files. The excluded services are not used by UNIFY. A second
+  route, a Docker Compose file at the repository root, was added after the
+  evaluation build (6~December) and brings up the database, Auth, REST, a gateway,
+  the migrations, the web application and the worker with
+  \texttt{docker compose up --build}; it is described in
+  \texttt{docs/evidence/2026-12-06-compose-nfr08/}.
 \item \textbf{Hosted Supabase project.} Create the project, copy its URL, anon
   key and service-role key into the \texttt{.env} files, and apply the same
   files with \texttt{psql "\$DATABASE\_URL" -f} (below) or
@@ -212,6 +231,18 @@ End-to-end scenarios on an empty local Supabase with all migrations applied &
   advisories \\
 \bottomrule
 \end{longtable}
+
+\paragraph{Re-run on the current \texttt{main}, 6~December.} The same commands were run on a fresh
+clone at \texttt{87d1675} (the merge of pull request~85, after the evaluation build), on the same
+machine. Contracts 123, worker 136 and web 310, 569 of 569 passing; typechecks, web lint and the web
+build without configuration pass; the 28 end-to-end scenarios pass on a local Supabase (the 16 of the
+table above plus Rule~3, the lost-push recovery, the intervention count and three real-pull-request
+benchmark files); the analyser gives files 29/29, changed spans 16/17, unchanged 30/30 and tests
+14/14, with a median of 1.4\,s and a maximum of 15.6\,s. The logs are in
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-06-current-main-verification/}. A dry run of the
+local Supabase route above from that clone started the web application and the worker, and found that
+the \texttt{mkdir} step was missing; it is now in the text. This run is also AI-assisted and not
+independent.
 
 \subsection{What this procedure does not yet establish}
 
@@ -310,6 +341,7 @@ Link Management & Create a link manually, inspect a link's provenance, and confi
 Rules & Read each rule's trigger and guards; changing the grace period, severity or template saves a new rule version.\\
 Activity and Audit & Review what happened; filter the append-only audit log and export it as CSV or JSONL.\\
 Settings & Manage members and roles, assign unresolved provider accounts to members, and set routing roles.\\
+Not available in this build & Approving the proposed workflow state map from a screen (the server actions exist and are tested, but no screen calls them), requirement-to-code anchoring and its divergence review, the repository eligibility score, and Slack delivery. Findings are delivered in the application only.\\
 \bottomrule
 \end{longtable}
 
@@ -331,6 +363,8 @@ Verdict & Meaning\\
 changes anything in GitHub, Jira or Figma.
 
 \subsection{Troubleshooting}
+
+A worked case. A pull request is merged and its ticket is still "In Progress", but no Rule~2 finding appears. Check the source's status: if the Jira project is shown as stale (for example after a failed search), the rule holds the finding back by design and raises it on the first sweep after the source is current, so the correct outcome is "stale", not "no finding". If the source is current, check that a workspace state map has been approved, because until then any ticket outside the done category counts as inconsistent. A criterion that shows \texttt{INSUFFICIENT\_EVIDENCE} with reason \texttt{MODEL\_UNAVAILABLE} means the worker could not reach the model server; start Ollama and the criterion is verified on the next claim.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}}
 \toprule
