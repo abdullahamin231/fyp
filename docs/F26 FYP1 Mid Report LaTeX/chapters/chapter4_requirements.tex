@@ -139,7 +139,14 @@ finding.
   \caption{Use-case diagram for UNIFY's four stakeholder roles and the three
            source tools. Link confirmation is routed to the code owner or
            assignee rather than the PM, and configuration is system-proposed
-           and PM-approved.}
+           and PM-approved. This is the target use-case view. Status at
+           the evaluated build: UC-01 (pipeline built, run once on a real model), UC-02
+           (manual confirmation built, thresholds partly) and UC-03 (built in part)
+           are current; UC-05's server actions are tested but no screen calls them;
+           UC-06's repository connection is built and its eligibility score is
+           designed; UC-04 (requirement anchoring and P4) and Slack delivery are
+           not built. The extension behaviours (inspect passes, dispute) apply
+           only after a finding exists.}
   \label{fig:usecase}
 \end{figure}
 
@@ -265,6 +272,10 @@ Requirements & #8 \\
 One system sequence diagram is given for each detailed use case. UNIFY is shown
 as a single system, with the messages that cross its boundary. The diagrams show
 the use cases as specified; each caption states how much of the flow is built.
+UC-01's diagram draws the local model as a participant, so it is a design-level
+interaction rather than a black-box one; in the build a criterion is verified when
+a provider event queues it, and selecting an existing criterion record only opens
+its stored result (pending until the worker publishes, then stored).
 
 \input{diagrams/ssd}
 \clearpage

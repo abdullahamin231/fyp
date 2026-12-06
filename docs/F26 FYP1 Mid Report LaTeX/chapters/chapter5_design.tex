@@ -43,7 +43,8 @@ Vercel (NFR-11, Chapter~4).
            the vendor adapter at the bottom to the reviewer surface at the
            top, only the adapter and the outbound notification channel cross
            the boundary, and no hosted model API is used — the model server
-           is local and team-owned.}
+           is local and team-owned. Target view: the build of Figure~\ref{fig:as-built}
+           differs (managed web application and database, no Slack, no Redis).}
   {fig:layered-arch}
 
 A deliberate choice in this architecture is that the source systems are
@@ -87,7 +88,9 @@ choice, not a benchmark; the choice and its order of events are recorded in
            adapter, Slack leaves through notification routing. Dashed boxes
            are development-only artefacts (the planned
            \texttt{tools/mock-vendor}, and \texttt{packages/contracts}) for
-           testing and contract discipline, not for runtime.}
+           testing and contract discipline, not for runtime. Target view; Slack
+           delivery, Redis and the packaged model server are not built, and the
+           queue of the build is a PostgreSQL table (Figure~\ref{fig:as-built}).}
   {fig:components}
 
 The figure and this section describe the target deployment;
@@ -106,7 +109,13 @@ not been built.
            database, Auth and the PostgreSQL verification queue are managed
            Supabase, and the poll loop and the verification worker run as
            long-lived Node processes on a team-operated host, with Ollama on a
-           GPU server.}
+           GPU server. This is the current deployment view; Figure~\ref{fig:deployment}
+           is the target. Evidence: application commit
+           \texttt{3da387c0aa0a5f531e0e89e0d925def2149d0fd8}, the four GitHub
+           Actions jobs of pull request~83 (run 47556012978) and the Vercel deployment
+           of that commit. The revisions actually running the poll loop and the
+           worker, and the host each runs on, are not yet recorded; a rehearsal of one
+           provider event through to the reviewer screen is still to be captured.}
   {fig:as-built}
 
 The model server is a separate container for two reasons that are worth stating
@@ -285,7 +294,11 @@ project rather than left unimplemented.
            the deterministic fallback each stage keeps, and L4 autonomous
            write prohibited. The invariant holds across every register row —
            no LLM output writes to the graph of truth, and no LLM output
-           fires a policy on its own.}
+           fires a policy on its own. L1 retrieval and L2 adaptation are planned;
+           the built decisions are the verifier (L2 plus gate) and the deterministic
+           fallbacks (Table~\ref{tab:llm-register}). This ladder describes the
+           system's use of a model and is distinct from the assistance
+           classification of Form~13.}
   {fig:autonomy-ladder}
 
 Every row of the register carries a deterministic fallback, which is what gives
@@ -452,7 +465,10 @@ edges may produce a decisive finding.
 \lsfigure{\input{diagrams/domain-model}}
   {Conceptual domain model of the evidence graph. Every association is persisted
            as a typed, provenance-carrying edge; \texttt{CodeAnchor} is the
-           association class on \texttt{SATISFIES}.}
+           association class on \texttt{SATISFIES}. Conceptual, not a schema: the
+           associations in the build are rows of \texttt{edges}; \texttt{SATISFIES}
+           with a \texttt{CodeAnchor} and the anchor lifecycle are future work
+           (FR-22 to FR-24).}
   {fig:domain-model}
 
 The anchor between a requirement and the code satisfying it is modelled as an
@@ -544,7 +560,12 @@ pipeline as an ordinary event.
            queue → context packet → bounded local verification → verdict
            gate → evidence case → notification routing → reviewer UI/audit,
            with the four data stores (D1–D4), the no-op duplicate path
-           (§8.4) and the reconciliation re-entry shown.}
+           (§8.4) and the reconciliation re-entry shown. Target view. In the
+           build a deterministic rule finding goes to persistence and routing
+           without a model packet; the poll loop initiates reconciliation;
+           delivery is in-application only (Slack and indexed rule dispatch are
+           not built); and a late older delivery is stored but does not change
+           current state.}
   {fig:dfd}
 
 Figure~\ref{fig:verifier-loop} shows verification and gating as an activity
@@ -571,7 +592,10 @@ as an abstention rather than as an answer, is enforced at this point.
            results route straight to the gate; any failed check downgrades
            to review or \texttt{INSUFFICIENT\_EVIDENCE} with a logged reason.
            Hard gate 1 (a verdict citing no evidence span is rejected as an
-           abstention) sits inside check 4.}
+           abstention) sits inside check 4. The checks shown are those the gate
+           implements; a citation that resolves to stored evidence is not thereby
+           shown to support the verdict. Repeat agreement is an evaluation
+           measure, not a property of temperature zero.}
   {fig:verifier-loop}
 
 Figure~\ref{fig:anchor} shows the third behaviour, which is specific to the
@@ -590,7 +614,9 @@ reported metric of the system rather than an internal detail.
   {Commit-pinned requirement-to-code anchoring (illustrative example).
            Re-anchoring tries the fully-qualified symbol, then the content hash,
            then diff-hunk mapping; if all fail, the anchor is marked broken
-           rather than left silently wrong.}
+           rather than left silently wrong. Illustrative and future work: the build
+           publishes content-hashed snapshots (migration \texttt{00046}), not the
+           \texttt{SATISFIES} anchor lifecycle shown here.}
   {fig:anchor}
 
 \subsection*{Rule 1: design-version drift}

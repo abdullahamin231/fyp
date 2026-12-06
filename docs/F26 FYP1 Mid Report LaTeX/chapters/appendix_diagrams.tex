@@ -45,7 +45,11 @@ above.
   {fig:state-machines}
 
 \lsfigure{\includegraphics{diagrams/rendered/11_deployment.pdf}}
-  {Target deployment view, not built: the single-host Docker Compose footprint, including the
+  {Target deployment view, not built as drawn: the single-host Docker Compose footprint, including the
    local model server, named volumes and the inbound/outbound boundary
-   (proposal \S14).}
+   (proposal \S14). Webhook delivery into the API is separate from polling,
+   which the worker owns. A smaller Compose file (database, auth, REST,
+   gateway, web, worker, optional model profile) was added on 6~December, after
+   the evaluated build; it has no Redis, separate API or index store. The
+   current deployment is Figure~\ref{fig:as-built}.}
   {fig:deployment}
