@@ -1,0 +1,5 @@
+### typecheck-worker: npm run typecheck --workspace @unify/worker
+
+> @unify/worker@0.1.0 typecheck
+> tsc -p tsconfig.test.json
+

@@ -1,0 +1,71 @@
+
+> @unify/web@0.1.0 prebuild
+> npm run build --workspace @unify/contracts
+
+
+> @unify/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @unify/web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 1687ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 8.9s
+  Running TypeScript ...
+  Finished TypeScript in 10.8s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/28) ...
+  Generating static pages using 11 workers (7/28) 
+  Generating static pages using 11 workers (14/28) 
+  Generating static pages using 11 workers (21/28) 
+✓ Generating static pages using 11 workers (28/28) in 531ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /activity
+├ ƒ /alerts
+├ ƒ /api/chat
+├ ƒ /api/cron/figma-poll
+├ ƒ /api/integrations/[provider]/authorize
+├ ƒ /api/integrations/[provider]/callback
+├ ƒ /api/integrations/figma/files
+├ ƒ /api/integrations/figma/poll
+├ ƒ /api/integrations/github/reconcile
+├ ƒ /api/integrations/jira/reconcile
+├ ƒ /api/webhooks/[provider]/[workspaceId]
+├ ƒ /audit
+├ ƒ /auth/callback
+├ ƒ /auth/signout
+├ ○ /chat
+├ ƒ /conflicts
+├ ƒ /conflicts/[id]
+├ ƒ /evaluation
+├ ƒ /graph
+├ ƒ /graph/artifacts
+├ ƒ /ingest
+├ ƒ /links
+├ ○ /login
+├ ƒ /onboarding
+├ ƒ /policies
+├ ƒ /profile
+├ ƒ /search
+├ ƒ /settings/integrations
+├ ○ /settings/slack
+├ ƒ /settings/workspace
+├ ○ /signup
+├ ƒ /workspaces
+├ ƒ /workspaces/[slug]/integrations
+└ ○ /workspaces/new
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

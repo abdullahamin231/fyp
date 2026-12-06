@@ -1,0 +1,5 @@
+### typecheck-web: npm run typecheck --workspace @unify/web
+
+> @unify/web@0.1.0 typecheck
+> tsc --noEmit
+

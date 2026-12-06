@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 C:/Users/hp/AppData/Local/Temp/claude/s/066616958108/scratchpad/fresh/apps/web
+
+ ✓ src/scenarios/matrix.scenario.ts > T1: explicit-reference chain > links ticket, pull request and criteria, and queues one job per criterion 736ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: a merged change on an unfinished ticket raises one finding after the grace period 916ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: nothing is raised inside the grace period 745ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T5: a state the workspace accepts after merge raises nothing 691ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding
+{"message":"rule 1 skipped drifted pairs","nodeId":"ba86d1fe-7dba-4d67-8d2f-70e08308d3ea","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding 1321ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing
+{"message":"rule 1 skipped drifted pairs","nodeId":"99bb96ab-c75c-4156-a16b-3f222a2606ab","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing 831ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > every delivery twice ends in the same state 1659ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older ticket delivery arriving late ends in the same state 1728ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > the pull request arriving before its ticket ends in the same state 1645ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older pull-request delivery arriving late ends in the same state 1948ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > a failed search of the whole Jira site marks the source stale (FR-16) 467ms
+stderr | src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once
+{"message":"rule 2 skipped due links","nodeId":"2123367f-a27e-471d-b4be-5367f5d8c38c","sourceNotCurrent":1}
+
+stderr | src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once
+{"message":"rule 2 skipped due links","nodeId":"f4637392-a776-4a49-96cb-b69cf8ba6ca0","sourceNotCurrent":1}
+
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once 1060ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > two edits lost in one outage are both on record after recovery 370ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: a merge lost with its webhook > is recovered by GitHub reconciliation, once, and Rule 2 then fires once 879ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: pushes lost between two passes (NFR-02) > records every intermediate head, once, and the latest as the current one 1079ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > notifies the member the ticket is assigned to 877ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > records an unroutable outcome when the assignee is not a member 890ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: two open changes on the same files with no shared ticket raise one finding, once 907ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: disjoint files raise nothing 610ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: changes that track the same ticket are meant to overlap and raise nothing 949ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: overlap only in lock files and generated output raises nothing 533ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: once one change is merged the overlap is no longer a live conflict 510ms
+ ✓ src/scenarios/matrix.scenario.ts > T11: incremental against full rescan (NFR-03) > both ways of finding overlapping pairs agree, and raise the same findings 2148ms
+stdout | src/scenarios/matrix.scenario.ts > T11 benchmark: agreement over a seeded batch (NFR-03) > 30 pull requests over 40 files: incremental and full rescan agree on every pair
+NFR-03 benchmark {"full":30,"incremental":30,"agree":30,"union":30,"agreement":1}
+
+ ✓ src/scenarios/matrix.scenario.ts > T11 benchmark: agreement over a seeded batch (NFR-03) > 30 pull requests over 40 files: incremental and full rescan agree on every pair 9114ms
+stdout | src/scenarios/matrix.scenario.ts > NFR-06: intervention and prompt metrics > counts events, findings and prompts by recipient role from the rows that exist
+NFR-06 metrics {"events":3,"findings":1,"prompts":{"developer":2},"promptsTotal":2,"unroutable":0,"interventions":0,"interventionsPer100Events":0,"promptsPerFinding":{"developer":2},"manualBaselinePer100Events":100}
+
+ ✓ src/scenarios/matrix.scenario.ts > NFR-06: intervention and prompt metrics > counts events, findings and prompts by recipient role from the rows that exist 764ms
+stdout | src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > react-hook-form: incremental and full rescan agree
+NFR-03 real react-hook-form {"pullRequests":5,"full":6,"incremental":6,"agree":6,"union":6,"agreement":1,"largest":10}
+
+ ✓ src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > react-hook-form: incremental and full rescan agree 4538ms
+stdout | src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > excalidraw: incremental and full rescan agree
+NFR-03 real excalidraw {"pullRequests":60,"full":53,"incremental":53,"agree":53,"union":53,"agreement":1,"largest":5}
+
+ ✓ src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > excalidraw: incremental and full rescan agree 20691ms
+stdout | src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > mantine: incremental and full rescan agree
+NFR-03 real mantine {"pullRequests":60,"full":23,"incremental":23,"agree":23,"union":23,"agreement":1,"largest":5}
+
+ ✓ src/scenarios/real-prs.scenario.ts > NFR-03 on real open pull requests > mantine: incremental and full rescan agree 17336ms
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  18:37:12
+   Duration  77.63s (tests 98%, import 1%, transform 1%)
+
