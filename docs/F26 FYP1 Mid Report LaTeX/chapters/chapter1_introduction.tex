@@ -339,6 +339,15 @@ or product owner, since unstructured visual similarity is explicitly not treated
 as sufficient evidence. And that a reviewer will act on a finding that cites its
 evidence, which is the premise the entire output format rests on.
 
+\paragraph{Consequences of the FYP-1 deployment.} The target is a locally deployable system;
+the FYP-1 build is not that. Source metadata, artifact snapshots and evidence packets are stored in
+managed Supabase and provider payloads pass through the Vercel-hosted web application, and provider
+tokens are stored as plain text by decision, to keep testing simple, until encryption is added.
+Until encryption is in place and storage is local, only data the team owns or that is public
+should be connected: the team's own test workspaces, repositories and accounts, or public
+repositories, with tokens revoked after a demonstration. The limits named for each vendor are
+those of the configuration inspected at the time and are dated where they are stated.
+
 \section{Ethical, Legal and DEI Considerations}
 
 \textbf{Privacy and data minimisation.} The system processes workflow metadata

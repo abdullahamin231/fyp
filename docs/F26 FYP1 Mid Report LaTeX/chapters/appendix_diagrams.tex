@@ -36,12 +36,19 @@ above.
 \lsfigure{\includegraphics{diagrams/rendered/05_ingestion_sequence.pdf}}
   {Sequence diagram of source ingestion: one \textsf{alt} fragment covering
    first delivery, duplicate delivery, out-of-order delivery and missed-event
-   reconciliation (proposal \S8.3--\S8.4).}
+   reconciliation (proposal \S8.3--\S8.4). As built at \texttt{3da387c}: the poll
+   loop initiates reconciliation (GitHub, Jira) and the Figma poll; a late older delivery is stored as an
+   event but does not change current state (D-16, migration \texttt{00048}); GitHub reconciliation looks
+   back seven days for closed pull requests, so an older loss is not recovered; and the stored event
+   keeps its delivery identifier, raw hash and version.}
   {fig:ingestion-sequence}
 
 \lsfigure{\includegraphics{diagrams/rendered/06_state_machines.pdf}}
   {State machines for (a) event processing, (b) source freshness (FR-16) and
-   (c) the finding lifecycle (FR-18).}
+   (c) the finding lifecycle (FR-18). Build \texttt{3da387c}. Panel (a) reads partly as a flowchart of
+   processing steps rather than a pure state machine. In (c), supersession can follow several states and is
+   set in the database when a criterion is revised (migration \texttt{00039}); it is not a reviewer action,
+   whereas acknowledge, resolve, dispute, suppress and reopen are.}
   {fig:state-machines}
 
 \lsfigure{\includegraphics{diagrams/rendered/11_deployment.pdf}}
