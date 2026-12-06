@@ -286,10 +286,12 @@ demonstrated. The following are not met.
     with a stub model; T6 and T11 ran on 6~December, after the evaluated build, on stand-ins.
   \item Hard gate~2, run-to-run agreement, has not been measured, nor have
     latency or GPU memory use.
-  \item Rule~3 has an evaluator since 6~December (after the evaluated build), tested only on stand-ins. Rule~1, the scheduled
-    re-check and the workflow state map have not been verified live.
-  \item No recorded run takes a live provider event through to a verdict on a
-    real criterion.
+  \item Rule~3 has an evaluator since 6~December (after the evaluated build), tested only on stand-ins. Rule~2 and the scheduled
+    re-check were observed live once, with a shortened grace period (Section~\ref{sec:live-integration});
+    Rule~1, Rule~3 and the workflow state map have not been verified live.
+  \item One live run took a provider event through to completed verification jobs and a
+    reviewer action (Section~\ref{sec:live-integration}); its raw records are outside the repository,
+    and its verdicts and model identity are not recorded in the report.
   \item The commit-pinned \texttt{SATISFIES} anchor, policy P4, the
     link-suggestion producer, Slack delivery and single-host deployment do not
     exist.
