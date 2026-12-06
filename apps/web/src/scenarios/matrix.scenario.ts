@@ -201,6 +201,33 @@ describe("T8: a merge lost with its webhook", () => {
   });
 });
 
+describe("T8: pushes lost between two passes (NFR-02)", () => {
+  it("records every intermediate head, once, and the latest as the current one", async () => {
+    const ws = await workspace();
+    expect((await db.from("analysis_targets").insert({ workspace_id: ws.id, repo_full_name: "acme/shop" })).error).toBeNull();
+    await send(ws.id, [inProgress(), opened()]); // head bbbb... is the one the graph knows
+    const [b, c, d, e] = ["b", "c", "d", "e"].map((x) => x.repeat(40));
+    vendor.githubCommits.set(7, [
+      { sha: b!, message: "UNI-42 start", date: ago(14) },
+      { sha: c!, message: "UNI-42 fix", date: ago(10) },
+      { sha: d!, message: "UNI-42 more", date: ago(6) },
+      { sha: e!, message: "UNI-42 done", date: ago(2) },
+    ]);
+    vendor.githubPulls = [{ number: 7, title: "UNI-42 apply discount codes", state: "open", merged_at: null, updated_at: ago(2),
+      user: { id: 99, login: "dev" }, base: { sha: "a".repeat(40) }, head: { sha: e!, ref: "feat/discounts" } }];
+    await reconcileGithubWorkspace(ws.id);
+    const versions = async () => ((await rows<{ entity_id: string; version: string | null }>("events", ws.id)).filter((x) => x.entity_id === "acme/shop#7").map((x) => x.version));
+    const seen = await versions();
+    for (const sha of [c!, d!, e!]) expect(seen).toContain(sha);
+    expect((await finalState(ws.id)).artefacts).toContain("PullRequest acme/shop#7 status=open");
+    const node = (await rows<{ type: string; external_id: string; version: string | null }>("nodes", ws.id)).find((n) => n.type === "PullRequest");
+    expect(node?.version).toBe(e);
+    const count = seen.length;
+    expect((await reconcileGithubWorkspace(ws.id))[0]!.replayed).toEqual([]);
+    expect((await versions()).length).toBe(count);
+  });
+});
+
 describe("T9: role routing", () => {
   it("notifies the member the ticket is assigned to", async () => {
     const ws = await workspace();

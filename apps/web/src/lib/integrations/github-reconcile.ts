@@ -3,7 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { tryClearSourceStale, tryMarkSourceStale } from "./checkpoints";
 import { asRecord, text } from "./common";
 import { githubDeliveryEventId } from "./events";
-import { openPullRequests, recentlyClosedPullRequests } from "./github";
+import { openPullRequests, pullRequestCommits, recentlyClosedPullRequests, type GithubCommit } from "./github";
 import { processPullRequestDelivery, type PullRequestOutcome } from "./pipeline";
 import { persistDelivery } from "./server";
 import { getProviderToken } from "./tokens";
@@ -31,6 +31,7 @@ export async function reconcileGithubWorkspace(
   deps: {
     openPullRequests?: (repo: string) => Promise<Record<string, unknown>[]>;
     closedPullRequests?: (repo: string, since: Date) => Promise<Record<string, unknown>[]>;
+    commits?: (repo: string, number: number) => Promise<GithubCommit[]>;
     now?: () => Date;
   } = {},
 ): Promise<ReconcileResult[]> {
@@ -44,6 +45,10 @@ export async function reconcileGithubWorkspace(
   const listClosed =
     deps.closedPullRequests ??
     (async (repo: string, since: Date) => recentlyClosedPullRequests((await getProviderToken(workspaceId, "github")).accessToken, repo, since));
+
+  const listCommits =
+    deps.commits ??
+    (async (repo: string, number: number) => pullRequestCommits((await getProviderToken(workspaceId, "github")).accessToken, repo, number));
 
   const results: ReconcileResult[] = [];
   for (const { repo_full_name: repo } of (targets.data ?? []) as { repo_full_name: string }[]) {
@@ -71,6 +76,16 @@ export async function reconcileGithubWorkspace(
         const knownState = known?.status ?? "open";
         if (known && known.version === head && knownState === state) continue;
         const action = state !== "open" ? "closed" : knownState !== "open" ? "reopened" : "synchronize";
+        // NFR-02: pushes made between two passes are only visible as commits. Replay each head the
+        // graph never saw, oldest first, so every one is on record before the latest.
+        if (known?.version && known.version !== head) {
+          for (const sha of await intermediateHeads(listCommits, repo, number, known.version, head)) {
+            const replay = { action: "synchronize", number, pull_request: { ...pr, state: "open", merged: false, merged_at: null, head: { ...asRecord(pr.head), sha: sha.sha }, updated_at: sha.date ?? pr.updated_at }, repository: { full_name: repo }, sender: { login: "unify-reconcile" } };
+            const id = `reconcile:${repo}#${number}@${sha.sha}`;
+            await persistDelivery({ workspaceId, provider: "github", deliveryId: id, eventId: await githubDeliveryEventId(db, workspaceId, id), payload: replay });
+            await processPullRequestDelivery(db, { workspaceId, deliveryId: id, payload: replay, rawHash: createHash("sha256").update(JSON.stringify(replay)).digest("hex"), receivedAt: deps.now?.() ?? new Date() });
+          }
+        }
         const payload = { action, number, pull_request: pr, repository: { full_name: repo }, sender: { login: "unify-reconcile" } };
         // A head is named once. A change of state also carries its time, so that
         // closing the same head a second time is not mistaken for a redelivery.
@@ -95,6 +110,31 @@ export async function reconcileGithubWorkspace(
     }
   }
   return results;
+}
+
+/** Most intermediate heads replayed for one pull request in one pass. */
+const MAX_INTERMEDIATE = 20;
+
+/**
+ * The commits pushed after `known` and before `head`, oldest first. Empty when the
+ * commit list is unavailable or does not contain `known` (a force-push rewrote it):
+ * the latest head is still replayed by the caller.
+ */
+async function intermediateHeads(
+  list: (repo: string, number: number) => Promise<GithubCommit[]>,
+  repo: string,
+  number: number,
+  known: string,
+  head: string,
+): Promise<GithubCommit[]> {
+  try {
+    const commits = await list(repo, number);
+    const from = commits.findIndex((c) => c.sha === known);
+    if (from < 0) return [];
+    return commits.slice(from + 1).filter((c) => c.sha !== head).slice(-MAX_INTERMEDIATE);
+  } catch {
+    return [];
+  }
 }
 
 /** Workspaces with a GitHub connection, for the scheduled pass. */

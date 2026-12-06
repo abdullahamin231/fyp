@@ -6,6 +6,8 @@
 export interface GithubCommit {
   sha: string;
   message: string;
+  /** When the commit was made (committer date); absent from older callers. */
+  date?: string;
 }
 
 const PER_PAGE = 100;
@@ -37,8 +39,8 @@ export async function pullRequestCommits(
   number: number,
   fetchImpl: typeof fetch = fetch,
 ): Promise<GithubCommit[]> {
-  const rows = await paged<{ sha: string; commit: { message: string } }>(token, `/repos/${repo}/pulls/${number}/commits`, fetchImpl);
-  return rows.map((row) => ({ sha: row.sha, message: row.commit.message }));
+  const rows = await paged<{ sha: string; commit: { message: string; committer?: { date?: string } } }>(token, `/repos/${repo}/pulls/${number}/commits`, fetchImpl);
+  return rows.map((row) => ({ sha: row.sha, message: row.commit.message, date: row.commit.committer?.date }));
 }
 
 /** Open pull requests, in the same shape a `pull_request` webhook carries. */
