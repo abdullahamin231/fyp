@@ -12,7 +12,8 @@
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
 \ProcessOptions\relax
-\LoadClass[12pt, a4paper]{book}
+% FYP Handbook 2026, section 8: A4, 11 pt body text.
+\LoadClass[11pt, a4paper]{book}
 
 
 \RequirePackage{amssymb, amsmath, amsthm, amstext}
@@ -34,8 +35,9 @@
 \RequirePackage[utf8]{inputenc}
 \RequirePackage{epsfig}
 \RequirePackage{setspace} 
-\RequirePackage[lmargin=3cm,rmargin=3cm,
-				tmargin=2.5cm,bmargin=2.5cm,
+% FYP Handbook 2026, section 8: top 1.5", bottom 1.0", left 2.0", right 1.0".
+% `asymmetric` keeps left and right fixed on every page of a two-sided document.
+\RequirePackage[asymmetric, tmargin=1.5in, bmargin=1.0in, lmargin=2.0in, rmargin=1.0in,
 				includefoot]{geometry}
 \RequirePackage[bookmarks,
                 bookmarksopen = true,
@@ -97,12 +99,16 @@
 \pagestyle{fancy}
 \renewcommand{\chaptermark}[1]{\markboth{\thechapter. #1 }{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+% FYP Handbook 2026, section 8: the page number is at the top right; odd pages carry
+% the report title, even pages the chapter title; the first page of a chapter carries
+% neither the header nor the page number (it is still counted).
 \fancyhf{}
-\fancyhead[RO]{\footnotesize\rightmark}
-\fancyhead[LE]{\footnotesize\leftmark}
-\fancyfoot[C]{\thepage}
+\fancyhead[LO]{\footnotesize\nouppercase{\@title}}
+\fancyhead[LE]{\footnotesize\nouppercase{\leftmark}}
+\fancyhead[RO,RE]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
 \fancypagestyle{plain}{
-  \fancyhead{}
+  \fancyhf{}
   \renewcommand{\headrulewidth}{0pt}
 }
 
@@ -195,8 +201,15 @@
 	% Title Page
 	\begin{center}
 		{ \setstretch{1}
-		\par{\fontsize{24}{24}\selectfont \textbf{\@title}}\par
-		\vspace{1.5cm}
+		% Handbook: title 26 bold, sub-title 20 bold (Times New Roman).
+		\ifdefined\titlemain
+			\par{\fontsize{26}{31}\selectfont \textbf{\titlemain}}\par
+			\vspace{0.4cm}
+			\par{\fontsize{20}{24}\selectfont \textbf{\titlesub}}\par
+		\else
+			\par{\fontsize{26}{31}\selectfont \textbf{\@title}}\par
+		\fi
+		\vspace{0.8cm}
 		\par{\fontsize{14}{14}\selectfont Project Team}\\~\\
 		{\fontsize{19}{19}\selectfont
 		\begin{tabular}{lr}
@@ -213,9 +226,9 @@
 		\vspace{0.25cm}
 		\par{\fontsize{16}{16}\selectfont Session
 		}{\fontsize{16}{16}\selectfont\@sessionduration}\par
-		\vspace{0.75cm}
+		\vspace{0.3cm}
 		\ifx\@cosupervisor\undefined
-			\vspace{2.5cm}
+			\vspace{0.9cm}
 			\par{\fontsize{14}{14}\selectfont Supervised by}\\~\\
 			{\fontsize{19}{19}\selectfont \@supervisor}\par
 		\else
@@ -235,15 +248,15 @@
 		%	Sciences}}\par
 		%\vspace{1cm}
 		\begin{figure}[h]\centering
-			\includegraphics[width=.30\columnwidth]{ThesisFigs/FASTLogo}
+			\includegraphics[width=.20\columnwidth]{ThesisFigs/FASTLogo}
 		\end{figure}		
-		\vspace{0.5cm}
-		\par{\fontsize{17}{17}\selectfont \textbf{\@department}}\par
-		\vspace{0.5cm}
-		\par{\fontsize{17}{17}\selectfont \textbf{National University of
+		\vspace{0.2cm}
+		\par{\fontsize{16}{16}\selectfont \textbf{\@department}}\par
+		\vspace{0.3cm}
+		\par{\fontsize{16}{16}\selectfont \textbf{National University of
 		Computer and Emerging Sciences\\\@campuscity, Pakistan}}\par
-		\vspace{0.5cm}
-		\par{\fontsize{17}{17}\selectfont \textbf{\@degreemonth, \@degreeyear}}\par
+		\vspace{0.3cm}
+		\par{\fontsize{16}{16}\selectfont \textbf{\@degreemonth, \@degreeyear}}\par
 	}
 	\end{center}
   	\null\vfill

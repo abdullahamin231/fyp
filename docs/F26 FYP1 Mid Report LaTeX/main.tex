@@ -1,10 +1,13 @@
-% oneside + openany: every chapter starts on the next page rather than the next
-% right-hand page, so the PDF carries no blank verso pages.
-\documentclass[oneside,openany]{fast-nuces-bs}
+% twoside, because the FYP Handbook (section 8) wants the report title on odd pages and the
+% chapter title on even pages. openany: a chapter starts on the next page, not the next
+% right-hand page, so no blank verso pages are inserted. The class fixes the left and
+% right margins (asymmetric), so the text block does not move between pages.
+\documentclass[twoside,openany]{fast-nuces-bs}
 %\documentclass{article}
 
 \usepackage{blindtext}
 \usepackage{mathptmx}% Times Roman font
+\usepackage{helvet}% Helvetica (Arial-metric) for headings, as the Handbook asks for Arial
 \usepackage[T1]{fontenc}
 \usepackage{lipsum} 
 \usepackage{sectsty}
@@ -21,16 +24,32 @@
 \usepackage{caption}
 
 % ---------------------------------------------------------------------------
-% Layout and typography
+% Layout and typography (FYP Handbook 2026, section 8)
 % ---------------------------------------------------------------------------
+% Body 11 pt Times (class option), line spacing 1.5, paragraph spacing 6 pt (class).
+\onehalfspacing
+% Heading 1 (chapter) 16 pt bold, Heading 2 (section) 14 pt bold, Heading 3 (subsection)
+% 13 pt bold italic, all in a sans-serif (Helvetica, an Arial clone).
+\titleformat{\chapter}[display]{\normalfont\sffamily\fontsize{16}{20}\bfseries}{\chaptertitlename\ \thechapter}{6pt}{\fontsize{16}{20}\selectfont}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\sffamily\fontsize{14}{17}\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}{\normalfont\sffamily\fontsize{13}{16}\bfseries\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titleformat{\subsubsection}{\normalfont\sffamily\fontsize{11.5}{14}\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+% Tables, code, captions and diagram labels stay single-spaced: 1.5 spacing is for running text.
+\AtBeginEnvironment{verbatim}{\singlespacing}
+\AtBeginEnvironment{figure}{\singlespacing}
+\captionsetup{font={small,singlespacing}}
 % Captions: bold label, small text, hanging indent -- consistent for figures
 % and (long)tables alike.
 \captionsetup{font=small, labelfont=bf, format=hang, skip=6pt}
 \captionsetup[longtable]{font=small, labelfont=bf}
 % Tables: one size smaller than body text, a little more row height and
 % tighter column padding so narrow p-columns stop breaking every other word.
-\AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{4pt}}
-\AtBeginEnvironment{table}{\small\setlength{\tabcolsep}{4pt}}
+\AtBeginEnvironment{longtable}{\small\singlespacing\setlength{\tabcolsep}{4pt}}
+\AtBeginEnvironment{table}{\small\singlespacing\setlength{\tabcolsep}{4pt}}
 \renewcommand{\arraystretch}{1.15}
 % Long monospace paths and identifiers cannot hyphenate; let TeX stretch the
 % inter-word space instead of pushing them into the margin.
@@ -58,12 +77,8 @@
 % list is set one size down, as is usual for reference lists.
 \addto\captionsenglish{\renewcommand{\bibname}{References}}
 \renewcommand{\bibfont}{\small}
-% Single-sided running heads: chapter on the left, section on the right.
-\fancyhf{}
-\fancyhead[L]{\footnotesize\nouppercase{\leftmark}}
-\fancyhead[R]{\footnotesize\nouppercase{\rightmark}}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+% Running heads and page numbers are set in the class (Handbook: page number top right;
+% report title on odd pages, chapter title on even pages; none on a chapter's first page).
 \setlength{\headheight}{15pt}
 % Quieter link colours (on screen only; ocgcolorlinks prints them black).
 \hypersetup{linkcolor=blue!60!black, citecolor=green!40!black,
@@ -85,6 +100,7 @@
 \newcommand{\lsfigure}[3]{%
   \afterpage{%
     \newgeometry{margin=1.8cm, includefoot}%
+    \singlespacing%
     \setlength{\lsfigmax}{0.80\textwidth}%
     \begin{landscape}
       \centering
@@ -139,7 +155,7 @@
 % two-sided book class \chapter* starts on an odd page and may skip a blank
 % verso, so a plain \clearpage records the page before the heading.
 \newcommand{\listintoc}[1]{%
-	\cleardoublepage
+	\clearpage
 	\phantomsection
 	\addcontentsline{toc}{chapter}{#1}%
 }
@@ -154,6 +170,8 @@
 % and the Students' Submission signature page (\studentone...) both read from
 % these, so the two can never drift apart.
 \newcommand{\projecttitle}{UNIFY: Cross-Tool Change Assurance for Product Teams}
+\newcommand{\titlemain}{UNIFY}
+\newcommand{\titlesub}{Cross-Tool Change Assurance for Product Teams}
 \newcommand{\memberI}{Abdullah Amin}
 \newcommand{\rollI}{23i-0691}
 \newcommand{\memberII}{Haaniah Ismail}
@@ -211,13 +229,15 @@
 % writes each entry only once the page break has happened, so the page
 % numbers recorded in the .toc match the page the heading lands on.
 \clearpage
+\begin{singlespace}
 \tableofcontents
 \listintoc{\listfigurename}
 \listoffigures
 \listintoc{\listtablename}
 \listoftables
+\end{singlespace}
 
-\cleardoublepage
+\clearpage
 \pagenumbering{arabic}
 \input{chapters/chapter1_introduction}
 \input{chapters/chapter2_research}
@@ -240,7 +260,10 @@
 % IEEEtranN is IEEEtran's natbib-compatible variant and emits the author-year
 % entries natbib expects, which is also the style the submitted build used.
 \listintoc{\bibname}
-\bibliographystyle{IEEEtranN}
+% FYP Handbook 2026, section 8: alphabetical by author surname, surname first. apalike does
+% that with surname first and the year after the authors; IEEEtranN listed the entries in citation
+% order with initials first.
+\bibliographystyle{apalike}
 \bibliography{references/references}
 
 \appendix
