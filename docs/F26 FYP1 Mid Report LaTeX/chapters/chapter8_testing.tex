@@ -463,6 +463,44 @@ matching \texttt{events} and \texttt{integration\_deliveries} rows (this Jira
 delivery and the Figma polls of 13~November) are committed under
 \texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-11-27-jira-figma-graph/}.
 
+\paragraph{End-to-end run, GitHub pull request to reviewer.} After the 6~December changes the team ran one
+change through the deployed application with real GitHub, Jira and Figma connections: a pull request
+naming \texttt{SCRUM-5} was opened, the verification worker processed the two criteria, and a reviewer
+acted on the result. The raw records of this run were kept by the team outside this repository and are not
+committed with the report, so Table~\ref{tab:live-e2e} is the team's account of the run, not a re-checkable
+log; the build identifiers are not given here. Each row is a check written down before the run
+(\texttt{docs/\allowbreak{}evidence/\allowbreak{}RUNBOOK-live-e2e.md}) against what was observed.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
+\caption{End-to-end run: expected and observed.}\label{tab:live-e2e}\\
+\toprule
+\textbf{Check} & \textbf{Expected} & \textbf{Observed} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Check} & \textbf{Expected} & \textbf{Observed} \\
+\midrule
+\endhead
+GitHub delivery & \texttt{pull\_request}, \texttt{opened}, HTTP 200 & As expected (09:14:22 UTC) \\
+\texttt{events} & One \texttt{github} row, \texttt{action = opened}, version the head commit & One row; version the head commit \\
+Redelivery & No second \texttt{events} row & No second row; \texttt{integration\_deliveries} gained one row with the same vendor delivery identifier \\
+\texttt{nodes} & \texttt{PullRequest} node, status open & The pull request, open \\
+Link & \texttt{TRACKS} from the pull request to \texttt{SCRUM-5}, derived, active & Created; resolver \texttt{github:branch-name}, confidence 1.0 \\
+\texttt{verification\_jobs} & Two, one per criterion, base and head matching the pull request & Two rows, with the pull request's base and head commits \\
+Job states & queued, then running, then succeeded & Both reached succeeded, one attempt each \\
+Rules at open & Rules 1, 2 and 3 raise nothing & None raised \\
+Poll loop & \texttt{last\_polled\_at} moves each pass & Advanced on all 12 passes in the window \\
+Audit & One \texttt{audit\_log} row with a reason and the finding & One row, action \texttt{finding\_acknowledged} \\
+\bottomrule
+\end{longtable}
+
+What this run establishes is the plumbing from a provider event to a reviewed finding: ingestion, the
+link, one job per criterion, completion of both jobs and a reviewer action recorded in the audit log, on
+live accounts. What this account does not contain: the verdicts themselves and their citations, the
+packet hashes, the model identity and runtime placement, a live Figma change, a live Rule~1 or Rule~2
+finding, and a migration readback. Verdict quality, latency and repeat agreement remain unmeasured, and a
+single run shows that the path works once, not how well it works.
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{ThesisFigs/live-graph-scrum-5.png}

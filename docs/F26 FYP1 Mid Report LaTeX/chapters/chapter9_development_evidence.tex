@@ -653,8 +653,10 @@ Stated as limitations of the project at the end of FYP-1, not as future work.
   \item \textbf{Live provider behavior remains an integration-test
         dependency.} The adapter and webhook paths are implemented and
         documented, and Jira and Figma outcomes were captured in manual runs on
-        27~November, but the repository does not yet contain a reproducible run
-        against all three external provider accounts.
+        27~November. One end-to-end run across the three providers was later done
+        (Section~\ref{sec:live-integration}), but its raw records are not in the repository, so
+        the repository still contains no reproducible run against all three external
+        provider accounts.
   \item \textbf{Provider tokens are not yet encrypted.} They are stored in plain
         text during testing; encryption has not yet been reinstated.
   \item \textbf{Local inference is not measured.} The model and hardware are

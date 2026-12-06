@@ -288,8 +288,9 @@ demonstrated. The following are not met.
     latency or GPU memory use.
   \item Rule~3 has an evaluator since 6~December (after the evaluated build), tested only on stand-ins. Rule~1, the scheduled
     re-check and the workflow state map have not been verified live.
-  \item No recorded run takes a live provider event through to a verdict on a
-    real criterion.
+  \item One live run took a provider event through to completed verification jobs and a
+    reviewer action (Section~\ref{sec:live-integration}); its raw records are outside the repository,
+    and its verdicts and model identity are not recorded in the report.
   \item The commit-pinned \texttt{SATISFIES} anchor, policy P4, the
     link-suggestion producer, Slack delivery and single-host deployment do not
     exist.

@@ -67,8 +67,10 @@ worker and inference; it does not support a claim that the system is locally dep
 Three risks dominate. The model is unmeasured: Inkling~2 Mini and its hardware
 are recorded (Section~\ref{sec:ch6-model-runtime}), but its latency, memory use,
 repeat agreement and verdict quality are not, so the ceiling on verifier quality
-is unknown. The system is not proven end to end: the scenarios T1--T5 and T7--T9 pass only
-on a local database with stand-in vendors, with T6 and T11 added on 6~December on the same stand-ins. And
+is unknown. The system is proven end to end once, not repeatedly: one live run reached completed verification jobs and a
+reviewer action (Section~\ref{sec:live-integration}) with its raw records outside the repository, and the
+scenarios T1--T5 and T7--T9 pass only on a local database with stand-in vendors, with T6 and T11 added on
+6~December on the same stand-ins. And
 the comparable products have been read but not trialled, so the gap in
 Chapter~2 is documented rather than demonstrated under controlled conditions.
 
