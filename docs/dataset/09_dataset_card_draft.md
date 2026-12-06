@@ -18,4 +18,4 @@
 - Test runs were executed in a sandbox (Node 22) on 8–9 Oct 2026. Some older commits needed their own dependency install.
 - Same-module hard negatives were chosen by the constructor, not mined automatically.
 
-**Integrity.** `08_integrity_report.md`: 138 automated checks, 0 failures (SHAs resolve, patches apply with recorded hashes, every span in bounds with unchanged content hash, logs present, no label leakage, secret scan).
+**Integrity.** `08_integrity_report.md`: 138 automated checks; 127 pass. The 11 failures are all the "test log present" check, because the referenced logs live in the constructor-only package and are not committed. Every other check passes (SHAs resolve, patches apply with recorded hashes, every span in bounds with unchanged content hash, no label leakage, secret scan).

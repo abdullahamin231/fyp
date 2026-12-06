@@ -224,10 +224,10 @@ overwrites the 14 derived non-functional owners.
 - **D12 — NFR owners are derived.** ch4's owner column exists only for FRs. NFR owners
   come from proposal §16 (technical ownership), TODO §1.1 and TODO §4; each is flagged in
   `notes`. **[decide]**: have Mishal (ch4 owner) confirm or overwrite them.
-- **D13 — unwired diagrams have no figure label.** Haaniah's three diagrams
-  (`05_ingestion_sequence.tex`, `06_state_machines.tex`, `11_deployment.tex`) are not yet
-  `\input` into any chapter (TODO §5), so those rows cite the file path with "(unwired)"
-  instead of a `fig:` label.
+- **D13 — unwired diagrams have no figure label.** *Resolved (6 December).* Haaniah's
+  three diagrams (`05_ingestion_sequence.tex`, `06_state_machines.tex`,
+  `11_deployment.tex`) are now `\input` in Appendix F as Figures F.1–F.3, and the rows
+  that used to cite the file path with "(unwired)" now cite `F.1`, `F.2` and `F.3`.
 - **D14 — statuses vs ch4's acceptance table.** `implemented` here means the check passes in
   the test suite on the working tree. ch4 accepts a requirement only on the evaluation
   commit, which is not yet frozen, so FR-08 and FR-10 must be re-run at that commit.
@@ -241,7 +241,7 @@ on each run. Current counts out of 43 rows:
 |---|---|---|
 | `design_figure` | 4 | FR-26 (comment–code contradiction), NFR-03 (dispatch equivalence), NFR-06 (metrics), NFR-07 (latency) — no diagram covers them. |
 | `module` | 3 | NFR-06, NFR-07 (not a single module); NFR-08 (deployment/infrastructure, not code). |
-| `code_artifact` | 10 | The `designed` rows. |
+| `code_artifact` | 9 | The `designed` rows. |
 | `test_case` | 26 | No T1..T11 scenario applies (17 rows have a scenario). |
 | `demo_step` | 36 | Not in the normal/failure demo path described by TODO §7. |
 | `evidence_link` | 0 | Every row points at a real design artefact, code path or dataset file. |

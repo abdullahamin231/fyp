@@ -7,10 +7,10 @@ application, for product managers, designers, developers and reviewers.
 \section{Installation and Setup}
 \label{sec:ch6-repro}
 
-The system can be brought up and re-run from a clean machine. Commands,
-configuration and migrations below are those of the evaluation build
-\texttt{3da387c} (5~December 2026); where a step could not be executed it is
-marked as such rather than described as done.
+Commands, configuration and migrations below are those of the evaluation build
+\texttt{3da387c} (5~December 2026). The fresh-clone logs verify installation and
+checks, but a second operator has not yet completed a full live setup; steps
+that were not executed are marked as such.
 
 \subsection{Prerequisites}
 
@@ -21,29 +21,47 @@ marked as such rather than described as done.
   \texttt{apps/web} are the three workspaces listed in the root
   \texttt{package.json}.
 \item \textbf{Git}, to check out the evaluation commit.
-\item \textbf{PostgreSQL 15 or later}, or a hosted Supabase project. The
-  committed database layer is plain SQL and does not depend on a Supabase-only
-  feature for the linking, analyser or verifier paths; a local PostgreSQL
-  instance is sufficient for the worker and contracts suites.
+\item \textbf{A Supabase database} for the running application: either a hosted
+  Supabase project or a local stack started with the Supabase CLI
+  (\texttt{supabase start}). The migrations reference Supabase Auth objects
+  (\texttt{auth.users}, \texttt{auth.uid()}) in 14 files, so a plain PostgreSQL
+  server is not a drop-in replacement for the application. The worker and
+  contracts suites do run against plain PostgreSQL 15+, because
+  \texttt{apps/worker/test/migrations.test.ts} and its siblings create small
+  \texttt{auth} shims before applying the chain; that path exercises the schema,
+  not the application's authentication.
+\item \textbf{Ollama}, needed only to run the verification worker. The checked-in
+  worker settings use model \texttt{inkling-2-mini:26b-a5b} at
+  \texttt{http://127.0.0.1:11434}.
 \item \textbf{Python 3.10 or later}, needed only by the dataset scripts. The
   application and worker, including the analyser's Python parser, are
   TypeScript.
 \end{itemize}
 
-No global tooling is required beyond these. A CI workflow added on 13~October
-runs the typechecks, web lint, tests and, since 5~December, the web build on
-pull requests.
+For local Supabase, install the Supabase CLI and Docker. A hosted project can be
+used instead; applying migrations manually also requires \texttt{psql}. A CI
+workflow added on 13~October runs the typechecks, web lint, tests and, since
+5~December, the web build on pull requests.
 
 \subsection{Install}
 
 \begin{verbatim}
 git clone https://github.com/abdullahamin231/fyp.git
 cd fyp
-npm install
+git checkout 3da387c0aa0a5f531e0e89e0d925def2149d0fd8
+npm ci
 \end{verbatim}
 
-\texttt{npm install} at the root installs all three workspaces and then runs
+\texttt{git checkout} pins the evaluation build named throughout this report.
+\texttt{npm ci} installs exactly the versions in \texttt{package-lock.json};
+\texttt{npm install} would be acceptable for development but can resolve
+different versions, so it is not the reproducible command.
+
+\texttt{npm ci} at the root installs all three workspaces and then runs
 the root \texttt{postinstall} hook, which builds \texttt{@unify/contracts}.
+(The 5~December fresh-clone log below used \texttt{npm install} before
+\texttt{npm ci} was made the documented command; both install from
+\texttt{package-lock.json} on a pinned checkout.)
 That build must succeed before the worker or web app can be compiled, because
 both import the generated contract types; the \texttt{prebuild} and
 \texttt{pretest} hooks in each workspace rebuild it automatically, so a
@@ -51,45 +69,76 @@ contract change never needs a manual rebuild step.
 
 \subsection{Configuration}
 
-The worker and the web app read their configuration from \texttt{.env} files in
-\texttt{apps/worker} and \texttt{apps/web}. The main variable names, and what
-each one is for:
+The web app and poll loop read \texttt{apps/web/.env.local} (or
+\texttt{apps/web/.env}); the worker reads \texttt{apps/worker/.env}. Keep these
+files out of Git. The variables used by each process are:
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
 \toprule
 \textbf{Variable} & \textbf{Used by / purpose} \\
 \midrule
 \endhead
-\texttt{SUPABASE\_URL} & Worker: REST endpoint of the evidence store \\
-\texttt{SUPABASE\_SERVICE\_ROLE\_KEY} & Worker: the only key permitted to
-  write to the graph, per NFR-09 \\
-\texttt{SUPABASE\_SECRET\_KEY} & Web app and poll loop: server-side key \\
-\texttt{NEXT\_PUBLIC\_SUPABASE\_URL} & Web app: browser-side client endpoint \\
-\texttt{NEXT\_PUBLIC\_SUPABASE\_ANON\_KEY} & Web app: browser-side key; RLS,
+\texttt{NEXT\_PUBLIC\_SUPABASE\_URL} & Web app: Supabase endpoint for browser
+  and server clients \\
+\texttt{NEXT\_PUBLIC\_SUPABASE\_ANON\_KEY} & Web app: browser client key; RLS,
   not the key itself, is the boundary \\
+\texttt{SUPABASE\_SECRET\_KEY} or
+  \texttt{SUPABASE\_SERVICE\_ROLE\_KEY} & Web server and poll loop: privileged
+  server-side key \\
+\texttt{OAUTH\_STATE\_SECRET} & Web app: signs and verifies OAuth state \\
+\texttt{INTEGRATION\_ENCRYPTION\_KEY} & Web app/poll-loop installer: required
+  by the systemd installer; it does not encrypt secrets in this build \\
+\texttt{SUPABASE\_URL} and
+  \texttt{SUPABASE\_SERVICE\_ROLE\_KEY} & Worker: endpoint and privileged key
+  for the evidence store \\
+\texttt{ANALYSIS\_GIT\_TOKEN} & Worker, optional fallback for private
+  repositories without a workspace GitHub connection \\
 \bottomrule
 \end{longtable}
 
 \noindent The \texttt{NEXT\_PUBLIC\_}-prefixed variables are compiled into the
-browser bundle by Next.js and are therefore not secrets. The two worker keys
-are secrets and must never be committed; the repository carries no
-\texttt{.env} file, and the integration credentials for GitHub, Jira and
-Figma are stored in the database rather than in configuration, in plain text for
-now (\S\ref{sec:ch9-security}).
+browser bundle by Next.js and are therefore not secrets. Server-side keys,
+\texttt{OAUTH\_STATE\_SECRET} and \texttt{INTEGRATION\_ENCRYPTION\_KEY} must not
+be committed. Despite its name, \texttt{INTEGRATION\_ENCRYPTION\_KEY} does not
+provide at-rest encryption in this build: the secret-box helpers are
+pass-throughs. Integration app credentials and provider tokens are stored in
+the database in plain text for now; use test accounts only
+(\S\ref{sec:ch9-security}).
 
 \noindent The web production build does not need these settings; the running
 application does.
 
 \subsection{Database}
 
-The schema is \texttt{supabase/migrations/} and is the source of truth: apply
-the files in numeric order, \texttt{00001} through \texttt{00048}, to an empty
-database; a worker test applies the whole chain.
+The schema is \texttt{supabase/migrations/} and is the source of truth. There
+are 40 migration files numbered \texttt{00001}--\texttt{00048}; numbers
+\texttt{00027}--\texttt{00034} were never used, so apply the files that exist,
+in numeric order, to an empty database. A worker test applies the whole chain.
+
+Two routes are supported, and they differ in what provides the \texttt{auth}
+schema:
+
+\begin{itemize}
+\item \textbf{Local Supabase (recommended for a demonstration).} With the
+  Supabase CLI installed, \texttt{supabase start} brings up the database, Auth,
+  Storage and the API locally and prints the URL and keys to put in the two
+  \texttt{.env} files. \texttt{supabase db reset} then applies every migration in
+  order, including the \texttt{auth} objects they reference.
+\item \textbf{Hosted Supabase project.} Create the project, copy its URL, anon
+  key and service-role key into the \texttt{.env} files, and apply the same
+  files with \texttt{psql "\$DATABASE\_URL" -f} (below) or
+  \texttt{supabase db push}.
+\end{itemize}
+
+Applying the files with \texttt{psql} to a plain PostgreSQL server needs the
+\texttt{auth} schema created first; that is the shim the test suite adds, and it
+is not a complete Auth implementation, so it is not a supported route for the
+running application.
 
 \begin{verbatim}
 psql "$DATABASE_URL" -f supabase/migrations/00001_enums.sql
 psql "$DATABASE_URL" -f supabase/migrations/00002_tenancy.sql
-# ... through 00048_pull_request_version_order.sql
+# ... the remaining files, in numeric order, through 00048
 \end{verbatim}
 
 \noindent The ordering matters in three places: \texttt{00003} needs the enum
@@ -130,7 +179,12 @@ All commands run from the repository root.
 On 5~December the repository was cloned afresh from GitHub at the evaluation
 build \texttt{3da387c} and the commands were run on Windows~11 with Node v24.21.0
 and npm 11.19.0. The logs are in
-\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-fresh-clone/}.
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-fresh-clone/}, and
+they were committed at \texttt{35f0fa5}, after the evaluated application commit
+\texttt{3da387c}; cite the log revision, not the application revision, when
+linking them. They were produced by AI-assisted tooling on a team member's
+machine with the npm cache and container images already present, so they are not
+an independent reproduction.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
 \toprule
@@ -191,6 +245,15 @@ analyser evaluation.
     \texttt{npm run dev --workspace @unify/worker}. Without a model server the
     worker records \texttt{INSUFFICIENT\_EVIDENCE} with the reason.
 \end{enumerate}
+
+\noindent The deployed web application (including webhook routes) runs on
+Vercel, with the database and Auth on managed Supabase. The poll loop and
+verification worker are separate long-lived Node processes; the repository
+provides systemd units for them, but the host and revisions used for the live
+deployment have not been recorded here. Vercel schedules nothing, so the poll
+loop must be running for Figma polling, reconciliation and grace-period
+re-checks. The fresh-clone checks in \S\ref{sec:ch6-repro} cover installation;
+\texttt{docs/INTEGRATIONS.md} documents the systemd setup.
 
 \section{Using the Application}
 

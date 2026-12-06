@@ -207,9 +207,16 @@ manual baseline.
 
 \paragraph{Two hard gates.}
 A verdict citing no evidence span is rejected automatically and counted as an
-abstention, enforced every time. And the same packet run three times at
-temperature 0 must agree at 95\% or the configuration is declared unfit to be
-measured, before any other number from it is reported.
+abstention, enforced every time. The second gate is measurement fitness. The
+unit is one packet: run it three times at temperature 0, and the verdict must be
+the same in all three runs. At $n=3$ a 95\% threshold is unanimity under a
+majority-frequency definition, because two of three is 67\%. An output that does
+not parse counts as a disagreement, not as a missing observation. Across a set
+of packets the reported figure is the proportion of packets that pass; the
+denominator is the number of packets attempted, and packets with fewer than three
+parsed outputs are reported separately rather than dropped. A configuration that
+fails the gate is declared unfit to be measured, before any other number from it
+is reported.
 
 \paragraph{Ablations committed in advance.}
 Comments and docstrings stripped from symbol cards; path and file-name tokens

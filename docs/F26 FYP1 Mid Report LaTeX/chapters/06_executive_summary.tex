@@ -63,12 +63,14 @@ Design baseline & Complete as a target design & Layered architecture,
 Reviewer surface & Built, bound to the database & 24 page routes; typecheck,
   lint and production build pass (Ch.~\ref{ch:testing}) \\
 Ingestion and evidence graph & Built, partly validated & Three providers,
-  graph, linker and analyser; live runs are manual (Ch.~6, Ch.~\ref{ch:testing}) \\
+  graph, linker and analyser; live runs are manual, including the 27~November
+  Jira/Figma graph capture (Ch.~6, Ch.~\ref{ch:testing}) \\
 Rules and routing & Partial & Rules~1 and~2 have evaluators; in-application
   delivery, no Slack; state-map proposal built (Ch.~\ref{ch:iter2}) \\
 Verifier, gate, local model & Pipeline built, model unmeasured & Gate rejects
-  fabricated citations (T10); one real-model smoke run and one degraded-mode run;
-  no latency or quality measurement (Ch.~\ref{ch:iter2}) \\
+  fabricated citations (T10); one real-model smoke run on a fixture
+  (28~November) and one degraded-mode run; no latency or quality measurement
+  (Ch.~\ref{ch:iter2}) \\
 Evaluation-data pilot & Pilot complete, not frozen & 15 cases from 3
   TypeScript/React repositories; 127 of 138 integrity checks pass, 11 failing on missing test logs;
   $\kappa = 0.90$, adjudicated; supervisor audit pending (Ch.~\ref{ch:testing}) \\
@@ -82,8 +84,10 @@ Process evidence & Maintained & 380 commits and 77 merged pull requests on
 
 Three risks carry into the second year. Local inference has not been measured on
 the team's hardware, so the ceiling on verification quality is unknown. The
-system is not proven end to end: the scenarios have run only against stand-in
-vendors and, for T10, a stub model; T6 and T11 cannot run. And the comparable products have been read but not trialled, so that
+system is not proven end to end: no recorded run yet takes a live provider event
+through to a verdict on a real criterion (UC-01); the scenarios have run only
+against stand-in vendors and, for T10, a stub model; and T6 and T11 cannot run.
+And the comparable products have been read but not trialled, so that
 comparison rests on documentation until the dated trials are recorded.
 
 The rest of FYP-1 builds the Rule~3 evaluator, verifies Rules~1 and~2 against

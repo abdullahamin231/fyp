@@ -116,7 +116,7 @@ System / end-to-end & Scenario matrix T1--T11 from Chapter~4 &
   T10 in \texttt{apps/\allowbreak{}worker} & Partly: T1--T5 and T7--T9 pass on a local
   database with stand-in vendors; T10 with a stub model; T6 and T11 cannot run \\
 Performance & Latency and memory measurement & -- & Analyser time only
-  (median 0.3\,s per case); model not measured \\
+  (median 0.3\,s per case, 11 October); model not measured \\
 \hline\end{longtable}
 
 A CI workflow added on 13 October runs the typechecks, the web lint and the
@@ -330,7 +330,8 @@ the linker (D-09).
 \paragraph{Change analyser.} On the 15 pilot cases the analyser reported every
 changed file (29/29) and every changed test (14/14), found every changed named
 symbol (11/11) and flagged none of the unchanged ones (21/21, hard negatives
-included), in a median of 0.3\,s per case (TC-17). The one miss is a key inside
+included), in a median of 0.3\,s per case (11 October run, TC-17); the
+5 December fresh clone took 1.0\,s median (\S\ref{sec:ch6-repro}). The one miss is a key inside
 \texttt{package.json}, which is listed as a changed file but not parsed into
 symbols. Running react-hook-form's own regression test for P01 with coverage
 showed that both changed lines are executed by that test (TC-19). Its output
@@ -803,7 +804,7 @@ Functional correctness & Typechecks, web lint and web build pass; contracts 123,
   & Component tests (D-04); real pull requests (D-09); scenario matrix
     T1--T11 against live sources \\
 Performance / resource use & Analyser: median 0.3\,s, max 4\,s per pilot
-  case, against a 60\,s target (NFR-07).
+  case on 11 October, against a 60\,s target (NFR-07).
   & Model inference is not measured yet.
   & Measure latency, memory and quantisation on the recorded hardware
     (Section~\ref{sec:ch6-model-runtime}) \\

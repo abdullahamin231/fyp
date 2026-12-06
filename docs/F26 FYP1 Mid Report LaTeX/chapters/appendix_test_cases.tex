@@ -22,7 +22,7 @@ TC-12 & Pull request with no ticket key & Event and node stored, no edge & \text
 TC-13 & Pull request naming an unknown ticket & No invented node or edge & \texttt{unknown\_key} & Missing target & None recorded\\
 TC-14 & Duplicate delivery and repeated reference & No duplicate; reviewer decisions respected & As expected & Dismissed and revoked links & Partial index conflict condition corrected during development\\
 TC-15 & Injected database failure; unauthorised roles & Atomic rollback; writes refused & Both observed & Failure after the event row & None recorded\\
-TC-17 & Analyser on 15 pilot cases & Changes found; unchanged symbols not flagged & 29/29 files, 14/14 tests, 11/11 symbols, 21/21 unchanged & Hard negatives; configuration change & One changed span missed (P06-S3, key in \texttt{package.json}), open\\
+TC-17 & Analyser on 15 pilot cases & Changes found; unchanged symbols not flagged & Fresh clone, 5 December 2026 at \texttt{3da387c}: 29/29 files; spans 16/17 changed, 30/30 unchanged; 14/14 tests & Hard negatives; configuration change & One changed span missed (P06-S3, key in \texttt{package.json}), open\\
 TC-18 & Analyser on throwaway repositories & Nested, deleted, dynamic, caller, coverage and publish behaviour & 18 of 18 pass & Dynamic calls listed as unresolved & None recorded\\
 TC-20 & Fabricated citations through verifier and gate & Removed; verdict downgraded & As expected (stub model) & All citations fabricated & None recorded\\
 TC-21 & Mock redelivery, reordering, missed delivery, outage & Final state converges; staleness visible & 4 of 4 pass & Outage and recovery & D-12: application never marked a source stale, closed\\
@@ -34,13 +34,20 @@ TC-26 & Webhook from each source; replayed trigger & One event each; no second f
 TC-27 & Every state against every action & Accepted or refused as specified & 30 of 30 & Empty reason; terminal state & None recorded\\
 TC-28 & Three-criterion ticket; reopened verdict finding & Three units; cited packet kept & As expected & Newer version; attempted packet update & Rule findings store no snapshot, open\\
 TC-29 & Five model behaviours; injected instruction & Passes logged; nothing decisive from an obeying model & As expected & Malformed, unavailable, fabricated & No stop reason on last pass row of a verified run, open\\
-TC-30 & Scenarios T1--T5, T7--T9 on a local database & Chain, findings, convergence, recovery, routing & 16 of 16 after fixes & Late, duplicate, lost and failed deliveries; outage & D-16 to D-19 found and closed\\
+TC-30 & Scenarios T1--T5, T7--T9 on a local database & Chain, findings, convergence, recovery, routing & 16/16; 5 December 2026 at \texttt{3da387c} & Late, duplicate, lost and failed deliveries; outage & D-16 to D-19 found and closed\\
 INT-01 & Adapter and webhook path review & Supported payloads normalise & Recorded; provider rehearsal separate & Numeric pull-request identifiers & U-005: numeric numbers read as unknown, fixed; Figma webhook identity open\\
 INT-02 & Bad authenticity, duplicate, ignored event, missing changelog, oversized body & Reject, deduplicate, ignore or keep safely & Guards implemented; fixture execution pending & All inputs are failure inputs & U-006: passcode kept in raw payload, open\\
 \bottomrule
 \end{longtable}
 \end{landscape}
 
-\noindent Full test descriptions and commands are in Chapter~\ref{ch:testing}
-and \texttt{docs/TESTING\_GUIDE.md}. D-numbers refer to
+\noindent TC-17's fresh-clone results are recorded in
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-fresh-clone/\allowbreak{}analyse.txt};
+the environment and the distinction from the 11~October run are described in
+that directory's \texttt{README.md}. The symbol subset was 11/11 changed and
+21/21 unchanged. TC-30's 16 scenario executions are in
+\texttt{docs/\allowbreak{}evidence/\allowbreak{}2026-12-05-fresh-clone/\allowbreak{}scenarios.txt};
+they used a reset local Supabase database and stand-in providers, not live
+integrations. Full test descriptions and commands are in
+Chapter~\ref{ch:testing} and \texttt{docs/TESTING\_GUIDE.md}. D-numbers refer to
 Table~\ref{tab:defects} and U-numbers to Appendix~\ref{tab:appendix-actions}.

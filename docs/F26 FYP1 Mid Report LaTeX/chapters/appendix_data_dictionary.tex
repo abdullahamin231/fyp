@@ -2,10 +2,21 @@
 \label{ch:appendix-dictionary}
 
 This dictionary was generated from the database that results from applying
-migrations \texttt{00001}--\texttt{00047} in order. It lists the 26 tables of the
-\texttt{public} schema. \emph{Req.} marks a column that may not be null;
-\emph{PK} a primary-key column; \emph{FK} the referenced table
+migrations \texttt{00001}--\texttt{00048} in order (cutoff: migration
+\texttt{00048}, 5~December 2026). It lists the
+26 tables of the \texttt{public} schema. \emph{Req.} marks a column that may not
+be null; \emph{PK} a primary-key column; \emph{FK} the referenced table
 (\texttt{users} is the authentication provider's table).
+
+\paragraph{Reading the \texttt{*\_ciphertext} columns.} The columns named
+\texttt{*\_ciphertext} (\texttt{client\_secret\_ciphertext},
+\texttt{webhook\_secret\_ciphertext}, \texttt{access\_token\_ciphertext},
+\texttt{refresh\_token\_ciphertext}) hold provider secrets in \emph{plain text} in
+the current build. At-rest encryption was descoped for the mid evaluation;
+\texttt{packages/\allowbreak{}contracts/\allowbreak{}src/\allowbreak{}secret-box.ts} keeps the encrypt/decrypt call
+sites and the column names so encryption can be reinstated without a schema
+change, but both functions currently return their argument unchanged. Treat the
+name as an intention, not a guarantee (\S\ref{sec:ch9-security}).
 
 \newcommand{\ddhead}{\toprule
 \textbf{Column} & \textbf{Type} & \textbf{Req.} & \textbf{Key}\\

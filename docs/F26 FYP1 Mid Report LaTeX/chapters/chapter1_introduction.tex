@@ -335,9 +335,12 @@ stores data on managed services.
 
 \textbf{Access and credentials.} The system never writes to the connected tools,
 and access is intended to be read-only and least-privilege. At present the
-default GitHub scope also grants write access, and credentials are stored in
-plain text while integrations are being tested; encryption at rest is owed
-before the FYP-1 final demonstration. A revocation path is documented.
+default GitHub scope also grants write access, and provider credentials are
+stored in plain text despite the \texttt{*\_ciphertext} column names; at-rest
+encryption was descoped for the mid evaluation and is carried into FYP-2. Until
+it is added, only demonstration workspaces and test accounts should be
+connected, and the accounts used for the demo should be ones whose loss would
+not matter. A revocation path is documented.
 
 \textbf{Treatment of untrusted content.} Issue text, commit messages and design
 metadata are treated as untrusted input. The verifier does not act on

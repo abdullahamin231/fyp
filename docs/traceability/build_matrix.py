@@ -145,6 +145,23 @@ def cell(value: str) -> str:
     return value.replace("|", "\\|").replace("\n", " ").strip()
 
 
+def _figure_parts(figure: str) -> list[str]:
+    """Split a `design_figure` cell into its individual figure numbers."""
+    return [p.strip() for p in figure.split(";") if p.strip() and p.strip() != "--"]
+
+
+def fig_md(figure: str) -> str:
+    """Render a figure cell for markdown: `5.9` -> `Fig. 5.9`."""
+    parts = _figure_parts(figure)
+    return "Fig. " + ", ".join(parts) if parts else "--"
+
+
+def fig_tex(figure: str) -> str:
+    """Render a figure cell for LaTeX: `5.9; F.1` -> `Fig.~5.9, F.1`."""
+    parts = _figure_parts(figure)
+    return "Fig.~" + ", ".join(parts).replace("–", "--") if parts else ""
+
+
 def phase_counts(rows: list[dict[str, str]]) -> list[str]:
     """One line per phase: its row count and the status of those rows."""
     out = []
@@ -226,9 +243,11 @@ def markdown(rows: list[dict[str, str]], digest: str) -> str:
         ("Evidence", ["evidence_link"]),
         ("Owner", ["owner"]),
     ]
-    body += md_table(fr, main_cols)
+    fr_disp = [{**r, "design_figure": fig_md(r["design_figure"])} for r in fr]
+    nfr_disp = [{**r, "design_figure": fig_md(r["design_figure"])} for r in nfr]
+    body += md_table(fr_disp, main_cols)
     body += ["", "## Non-functional requirements (NFR-01..NFR-14)", ""]
-    body += md_table(nfr, main_cols)
+    body += md_table(nfr_disp, main_cols)
     body += ["", "## Proposal reference", ""]
     body += md_table(rows, [
         ("ID", ["requirement_id"]),
@@ -239,7 +258,8 @@ def markdown(rows: list[dict[str, str]], digest: str) -> str:
     body += ["", "## Worksheet §5 view", "",
              "The six columns of `FYP1 Mid Pre-Evaluation Student Worksheet.docx` §5",
              "(\"Requirement traceability\"), rendered from the same rows:", ""]
-    body += md_table(rows, WORKSHEET_VIEW)
+    rows_disp = [{**r, "design_figure": fig_md(r["design_figure"])} for r in rows]
+    body += md_table(rows_disp, WORKSHEET_VIEW)
 
     body += ["", "## Notes and gaps", ""]
     for row in rows:
@@ -324,19 +344,18 @@ def latex(rows: list[dict[str, str]], digest: str) -> str:
 
     def emit(row: dict[str, str]) -> None:
         figure = row["design_figure"]
-        design = row["design_element"]
-        design_cell = design if figure == "--" else f"{design} [{figure}]"
-        values = [
-            row["requirement_id"],
-            row["requirement_title"],
+        design = tex_escape(row["design_element"])
+        design_cell = design if figure == "--" else f"{design} ({fig_tex(figure)})"
+        cells = [
+            tex_escape(row["requirement_id"]),
+            tex_escape(row["requirement_title"]),
             design_cell,
-            row["module"],
-            row["test_case"],
-            row["phase"],
-            row["status"],
-            row["demo_step"],
+            tex_escape(row["module"]),
+            tex_escape(row["test_case"]),
+            tex_escape(row["phase"]),
+            tex_escape(row["status"]),
+            tex_escape(row["demo_step"]),
         ]
-        cells = [tex_escape(v) for v in values]
         cells[6] = tex_status(row["status"])
         line.append(" & ".join(cells) + " \\\\")
 

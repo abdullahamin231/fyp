@@ -12,7 +12,7 @@ Pilot for the mid-evaluation (Action Plan, Phase 3): **15 cases from 3 TypeScrip
 | `05_raw_annotations/` | One blank sheet per annotator. **Fill in your own only.** |
 | `06_adjudication_log.csv` | Empty template for disagreements |
 | `07_split_manifest.csv` | Proposed repository-level split (not frozen) |
-| `08_integrity_report.md` | Automated check output (138 checks, 0 failures) |
+| `08_integrity_report.md` | Integrity result (138 checks; 127 pass, 11 fail on test logs not committed) |
 | `09_dataset_card_draft.md` | Provenance, construction, limitations |
 | `tools/` | `build_cases.py`, `check_integrity.py`, `agreement.py` |
 | `_constructor_only/` | **Not in git** (see `.gitignore`). The constructor's key and case specs stay with the constructor and supervisor until annotation is finished. |

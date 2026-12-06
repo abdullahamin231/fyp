@@ -239,7 +239,8 @@ span that overlaps one of the case's changed hunks must be reported as
 changed; one that does not overlap must not be.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.50\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth}}
-\caption{Analyser results on the 15 pilot cases.}\label{tab:analyser-pilot}\\
+\caption{Analyser results on the 15 pilot cases (11 October 2026; the same counts
+were reproduced on 5 December 2026).}\label{tab:analyser-pilot}\\
 \hline\textbf{Check} & \textbf{Result} \\
 \hline\endfirsthead
 \hline\textbf{Check} & \textbf{Result} \\
@@ -250,7 +251,7 @@ Changed named symbols found & 11 / 11 \\
 Unchanged named symbols not flagged (incl.\ hard negatives) & 21 / 21 \\
 Changed regions inside a symbol found & 2 / 3 \\
 Changed non-symbol spans (config, re-exports, JSX) found & 3 / 3 \\
-Analysis time per case & median 0.3\,s, max 4\,s \\
+Analysis time per case & median 0.3\,s, max 4\,s (11 October); 1.0\,s, max 10.8\,s on the 5 December fresh clone (\S\ref{sec:ch6-repro}) \\
 \hline\end{longtable}
 
 \noindent The one miss is P06-S3, a key inside \texttt{package.json}: the
@@ -258,6 +259,12 @@ analyser lists the file as changed but does not parse JSON into symbols. With
 the repository's own regression test run for P01, both changed lines (one in
 \texttt{clearErrors}, one in \texttt{setError}) were executed by the test,
 which is the coverage line on the card above.
+
+\noindent The span counts in this table and the ``16/17 changed, 30/30
+unchanged'' totals in Chapter~\ref{ch:testing} are the same run counted two
+ways: 11 of 11 symbol + 2 of 3 region + 3 of 3 descriptive = 16 of 17 changed,
+and 21 of 21 + 7 of 7 + 2 of 2 = 30 of 30 unchanged. Only the timing rows differ
+by date.
 
 \paragraph{Tests.} On 11 October, 16 tests covered the linker against an in-process Postgres
 loaded with the real migrations, including a failure injected after the event

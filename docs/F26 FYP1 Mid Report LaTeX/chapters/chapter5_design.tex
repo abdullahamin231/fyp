@@ -99,8 +99,14 @@ hosted on Vercel, and the \texttt{tools/mock-vendor} tool shown in the figure ha
 not been built.
 
 \lsfigure{\input{diagrams/as-built}}
-  {The FYP-1 build as it runs on 5~December 2026: only components that exist
-           in the repository.}
+  {The FYP-1 build as it runs on 5~December 2026: build \texttt{3da387c},
+           migrations through \texttt{00048}, and only components that exist in
+           the repository. Placement is part of the evidence: the Next.js
+           application (including the webhook routes) runs on Vercel, the
+           database, Auth and the PostgreSQL verification queue are managed
+           Supabase, and the poll loop and the verification worker run as
+           long-lived Node processes on a team-operated host, with Ollama on a
+           GPU server.}
   {fig:as-built}
 
 The model server is a separate container for two reasons that are worth stating

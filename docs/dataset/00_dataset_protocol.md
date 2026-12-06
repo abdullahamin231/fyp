@@ -304,7 +304,7 @@ version, with hardware and configuration recorded.
 | Checksum manifest (`10_checksums.txt`) | **Not produced** — cannot be produced before the splits and the gold set are fixed | — |
 | Gold oracle and event suite (Phases 5–7) | **Not built** | — |
 | Dataset card | **Draft** | `09_dataset_card_draft.md` |
-| Integrity report | **Pilot only** (138 checks, 0 failures) | `08_integrity_report.md` |
+| Integrity report | **Pilot only** (138 checks; 127 pass, 11 fail on uncommitted test logs) | `08_integrity_report.md` |
 
 The honest summary for the mid-evaluation: the protocol, the taxonomy, the schema,
 the eligibility gate, the roles and the pilot are complete and frozen; the split

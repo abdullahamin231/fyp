@@ -60,8 +60,9 @@ decisions.
     state map is derived from history and stored only after approval.
 \end{itemize}
 
-\paragraph{Schema changes.} The migration chain now runs from \texttt{00001}
-through \texttt{00048}. Those added in the second half of the iteration cover
+\paragraph{Schema changes.} The migration chain now ends at \texttt{00048};
+it holds 40 files, because numbers \texttt{00027}--\texttt{00034} were never
+used. Those added in the second half of the iteration cover
 routing outcomes (\texttt{00040}), person identities (\texttt{00041}), audit
 actions for watching and person changes (\texttt{00042}, \texttt{00043}), the
 reason a checkpoint is stale (\texttt{00044}), notification identity
