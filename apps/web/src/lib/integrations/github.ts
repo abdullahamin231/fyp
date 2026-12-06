@@ -6,6 +6,8 @@
 export interface GithubCommit {
   sha: string;
   message: string;
+  /** When the commit was made (committer date); absent from older callers. */
+  date?: string;
 }
 
 const PER_PAGE = 100;
@@ -37,8 +39,8 @@ export async function pullRequestCommits(
   number: number,
   fetchImpl: typeof fetch = fetch,
 ): Promise<GithubCommit[]> {
-  const rows = await paged<{ sha: string; commit: { message: string } }>(token, `/repos/${repo}/pulls/${number}/commits`, fetchImpl);
-  return rows.map((row) => ({ sha: row.sha, message: row.commit.message }));
+  const rows = await paged<{ sha: string; commit: { message: string; committer?: { date?: string } } }>(token, `/repos/${repo}/pulls/${number}/commits`, fetchImpl);
+  return rows.map((row) => ({ sha: row.sha, message: row.commit.message, date: row.commit.committer?.date }));
 }
 
 /** Open pull requests, in the same shape a `pull_request` webhook carries. */
@@ -68,4 +70,14 @@ export async function recentlyClosedPullRequests(
     if (batch.length < PER_PAGE) break;
   }
   return out;
+}
+
+/**
+ * File paths a pull request changes (Rule 3). Capped at `MAX_PAGES` pages of 100,
+ * so a larger change is judged on its first 300 files.
+ * https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files
+ */
+export async function pullRequestFiles(token: string, repo: string, number: number, fetchImpl: typeof fetch = fetch): Promise<string[]> {
+  const rows = await paged<{ filename: string }>(token, `/repos/${repo}/pulls/${number}/files`, fetchImpl);
+  return rows.map((row) => row.filename);
 }

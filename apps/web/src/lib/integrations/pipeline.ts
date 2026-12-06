@@ -28,7 +28,8 @@ import { extractJiraKeys } from "@unify/contracts";
 import { asRecord, text } from "./common";
 import { projectKeyOf } from "./checkpoints";
 import { guessCategory, jiraIssueSync } from "./jira-issue";
-import { pullRequestCommits, type GithubCommit } from "./github";
+import { pullRequestCommits, pullRequestFiles, type GithubCommit } from "./github";
+import { evaluateOverlapRule, recordPullRequestFiles } from "./rule3-overlap";
 import type { FigmaRef } from "./figma-design";
 import { insertEdge, linkFigmaRefs, watchReferencedFiles } from "./figma-sync";
 import { getProviderToken } from "./tokens";
@@ -278,7 +279,7 @@ export interface PullRequestOutcome {
 export async function processPullRequestDelivery(
   db: SupabaseClient,
   input: { workspaceId: string; deliveryId: string; payload: Record<string, unknown>; rawHash: string; receivedAt: Date },
-  deps: { commits?: (repo: string, number: number) => Promise<GithubCommit[]> } = {},
+  deps: { commits?: (repo: string, number: number) => Promise<GithubCommit[]>; files?: (repo: string, number: number) => Promise<string[]> } = {},
 ): Promise<PullRequestOutcome> {
   const { workspaceId, deliveryId, payload } = input;
   const pr = asRecord(payload.pull_request);
@@ -310,8 +311,21 @@ export async function processPullRequestDelivery(
     const sync = await syncRoleEdges(db, workspaceId, linking.prNodeId, actors, assigneesKnown, "github:pr-assignee");
     if (sync.created > 0) await rerouteUnroutableAround(db, linking.prNodeId);
   }
+  // Rule 3 (FR-12): the files this pull request changes. Not read for a stale delivery, which
+  // describes an older head. Without a token or with the API down the scope is left as it was.
+   if (linking.prNodeId && !linking.stale && repo && number) {
+    try {
+      const readFiles =
+        deps.files ?? (async (r: string, n: number) => pullRequestFiles((await getProviderToken(workspaceId, "github")).accessToken, r, n));
+      await recordPullRequestFiles(db, workspaceId, linking.prNodeId, repo, await readFiles(repo, number));
+    } catch {
+      // The delivery is still linked and the other rules still run.
+    }
+  }
   if (linking.prNodeId) {
     outcome.findingsCreated = await evaluateWorkflowRule(db, linking.prNodeId);
+    // On every delivery: a reopened pull request can bring an old overlap back, and the key makes a repeat harmless.
+    outcome.findingsCreated += await evaluateOverlapRule(db, workspaceId, linking.prNodeId);
     if (mergedAt) outcome.findingsCreated += await evaluateDesignDriftRule(db, linking.prNodeId);
   }
   const action = text(payload.action) ?? "unknown";

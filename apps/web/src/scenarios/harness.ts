@@ -30,6 +30,10 @@ export const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOS
 export const vendor = {
   jiraDown: false,
   githubPulls: [] as Record<string, unknown>[],
+  /** Files each pull request changes, by number (Rule 3). */
+  githubFiles: new Map<number, string[]>(),
+  /** Commits of each pull request, oldest first, by number. */
+  githubCommits: new Map<number, { sha: string; message: string; date: string }[]>(),
   jiraIssues: [] as Record<string, unknown>[],
   figmaVersions: [] as { id: string; created_at: string }[],
   figmaText: new Map<string, string>(),
@@ -41,6 +45,8 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 export function standInVendors() {
   vendor.jiraDown = false;
   vendor.githubPulls = [];
+  vendor.githubFiles = new Map();
+  vendor.githubCommits = new Map();
   vendor.jiraIssues = [];
   vendor.figmaVersions = [];
   vendor.figmaText = new Map();
@@ -48,6 +54,10 @@ export function standInVendors() {
     const target = new URL(input instanceof Request ? input.url : String(input));
     if (target.origin === new URL(url).origin) return realFetch(input, init);
     if (target.host === "api.github.com") {
+      const commits = /\/pulls\/(\d+)\/commits$/.exec(target.pathname);
+      if (commits) return json((vendor.githubCommits.get(Number(commits[1])) ?? []).map((c) => ({ sha: c.sha, commit: { message: c.message, committer: { date: c.date } } })));
+      const files = /\/pulls\/(\d+)\/files$/.exec(target.pathname);
+      if (files) return json((vendor.githubFiles.get(Number(files[1])) ?? []).map((filename) => ({ filename })));
       if (!target.pathname.endsWith("/pulls")) return json([]);
       return json(vendor.githubPulls.filter((pr) => pr.state === target.searchParams.get("state")));
     }

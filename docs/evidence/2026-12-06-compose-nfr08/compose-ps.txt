@@ -1,0 +1,8 @@
+NAME              STATUS
+unify-auth-1      Up About a minute (healthy)
+unify-db-1        Up About a minute (healthy)
+unify-gateway-1   Up About a minute (healthy)
+unify-migrate-1   Exited (0) About a minute ago
+unify-rest-1      Up About a minute
+unify-web-1       Up 55 seconds
+unify-worker-1    Up 55 seconds

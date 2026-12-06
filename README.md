@@ -227,3 +227,14 @@ Each team member needs their own Stitch API key:
 Stitch MCP is free of charge. See the
 [Stitch MCP setup docs](https://stitch.withgoogle.com/docs/mcp/setup/) for
 details.
+
+### Running the whole stack on one host
+
+```sh
+cp deploy/compose/env.example .env      # demo secrets only
+docker compose up --build -d            # web on :3000, API on :54321
+```
+
+Postgres, auth, REST, a gateway, the migrations, the web app and the worker. The local model
+server is a separate profile (`--profile model`, needs an NVIDIA GPU). Measurements and limits:
+`docs/evidence/2026-12-06-compose-nfr08/`.

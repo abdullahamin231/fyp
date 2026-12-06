@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 C:/Users/hp/Desktop/fyp shit/fyp/apps/web
+
+ ✓ src/scenarios/matrix.scenario.ts > T1: explicit-reference chain > links ticket, pull request and criteria, and queues one job per criterion 772ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: a merged change on an unfinished ticket raises one finding after the grace period 911ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T4: nothing is raised inside the grace period 856ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 2: T4 positive, T5 negative > T5: a state the workspace accepts after merge raises nothing 751ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding
+{"message":"rule 1 skipped drifted pairs","nodeId":"1de86101-f806-4e45-ac2d-81840769f2a5","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T2: a changed frame after the merge raises exactly one finding 1519ms
+stderr | src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing
+{"message":"rule 1 skipped drifted pairs","nodeId":"817cadf2-9dc0-48ed-b2ce-6e36ac69d57b","noRecordedVersion":0,"sourceNotCurrent":1,"wholeFileLink":0,"missingSnapshot":0}
+
+ ✓ src/scenarios/matrix.scenario.ts > Rule 1: T2 positive, T3 negative > T3: a new version with an unchanged frame raises nothing 1133ms
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > every delivery twice ends in the same state 2088ms
+ × src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older ticket delivery arriving late ends in the same state 1713ms
+   → expected { artefacts: [ …(5) ], …(2) } to deeply equal { artefacts: [ …(5) ], …(2) }
+ ✓ src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > the pull request arriving before its ticket ends in the same state 1636ms
+ × src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older pull-request delivery arriving late ends in the same state 1658ms
+   → expected { artefacts: [ …(5) ], …(2) } to deeply equal { artefacts: [ …(5) ], …(2) }
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > a failed search of the whole Jira site marks the source stale (FR-16) 504ms
+stderr | src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once
+{"message":"rule 2 skipped due links","nodeId":"f8b45c0b-5451-45a9-b387-b34713cf2f7e","sourceNotCurrent":1}
+
+stderr | src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once
+{"message":"rule 2 skipped due links","nodeId":"651ec76e-a24f-4023-babe-fd7e09a93b4d","sourceNotCurrent":1}
+
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > recovers an edit lost in an outage, once, and raises the finding once 946ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: outage, staleness and recovery (NFR-02, FR-02) > two edits lost in one outage are both on record after recovery 424ms
+ ✓ src/scenarios/matrix.scenario.ts > T8: a merge lost with its webhook > is recovered by GitHub reconciliation, once, and Rule 2 then fires once 792ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > notifies the member the ticket is assigned to 785ms
+ ✓ src/scenarios/matrix.scenario.ts > T9: role routing > records an unroutable outcome when the assignee is not a member 777ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: two open changes on the same files with no shared ticket raise one finding, once 742ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: disjoint files raise nothing 596ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: changes that track the same ticket are meant to overlap and raise nothing 768ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: overlap only in lock files and generated output raises nothing 503ms
+ ✓ src/scenarios/matrix.scenario.ts > Rule 3: T6 positive, T6 negative > T6: once one change is merged the overlap is no longer a live conflict 490ms
+ ✓ src/scenarios/matrix.scenario.ts > T11: incremental against full rescan (NFR-03) > both ways of finding overlapping pairs agree, and raise the same findings 1791ms
+stdout | src/scenarios/matrix.scenario.ts > T11 benchmark: agreement over a seeded batch (NFR-03) > 30 pull requests over 40 files: incremental and full rescan agree on every pair
+NFR-03 benchmark {"full":30,"incremental":30,"agree":30,"union":30,"agreement":1}
+
+ ✓ src/scenarios/matrix.scenario.ts > T11 benchmark: agreement over a seeded batch (NFR-03) > 30 pull requests over 40 files: incremental and full rescan agree on every pair 9821ms
+stdout | src/scenarios/matrix.scenario.ts > NFR-06: intervention and prompt metrics > counts events, findings and prompts by recipient role from the rows that exist
+NFR-06 metrics {"events":3,"findings":3,"prompts":{"developer":2},"promptsTotal":2,"unroutable":0,"interventions":0,"interventionsPer100Events":0,"promptsPerFinding":{"developer":0.67},"manualBaselinePer100Events":100}
+
+ ✓ src/scenarios/matrix.scenario.ts > NFR-06: intervention and prompt metrics > counts events, findings and prompts by recipient role from the rows that exist 928ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older ticket delivery arriving late ends in the same state
+AssertionError: expected { artefacts: [ …(5) ], …(2) } to deeply equal { artefacts: [ …(5) ], …(2) }
+
+- Expected
++ Received
+
+@@ -6,13 +6,10 @@
+      "PullRequest acme/shop#7 status=merged",
+      "Ticket UNI-42 status=In Review",
+    ],
+    "findings": [
+      "RULE_2 open Ticket:UNI-42",
+-     "null open Criterion:UNI-42/AC-1",
+-     "null open Criterion:UNI-42/AC-2",
+-     "null open Criterion:UNI-42/AC-3",
+    ],
+    "tracks": [
+      "PullRequest:acme/shop#7 -> Ticket:UNI-42",
+    ],
+  }
+
+ ❯ src/scenarios/matrix.scenario.ts:120:49
+    118|
+    119|   it("an older ticket delivery arriving late ends in the same state", …
+    120|     expect(await run(["t2", "p1", "t1", "p2"])).toEqual(await run([...…
+       |                                                 ^
+    121|   });
+    122|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/scenarios/matrix.scenario.ts > T7: duplicate and out-of-order delivery (NFR-01, FR-02) > an older pull-request delivery arriving late ends in the same state
+AssertionError: expected { artefacts: [ …(5) ], …(2) } to deeply equal { artefacts: [ …(5) ], …(2) }
+
+- Expected
++ Received
+
+@@ -6,11 +6,10 @@
+      "PullRequest acme/shop#7 status=merged",
+      "Ticket UNI-42 status=In Review",
+    ],
+    "findings": [
+      "RULE_2 open Ticket:UNI-42",
+-     "null open Criterion:UNI-42/AC-1",
+    ],
+    "tracks": [
+      "PullRequest:acme/shop#7 -> Ticket:UNI-42",
+    ],
+  }
+
+ ❯ src/scenarios/matrix.scenario.ts:128:49
+    126|
+    127|   it("an older pull-request delivery arriving late ends in the same st…
+    128|     expect(await run(["t1", "t2", "p2", "p1"])).toEqual(await run([...…
+       |                                                 ^
+    129|   });
+    130| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 22 passed (24)
+   Start at  16:27:41
+   Duration  33.72s (tests 98%, import 1%)
+
