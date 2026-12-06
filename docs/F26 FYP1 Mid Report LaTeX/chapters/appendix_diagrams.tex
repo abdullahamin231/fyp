@@ -17,15 +17,14 @@
 \texttt{autonomy-ladder.tex} & Human involvement by decision level & Reviewer findings, abstention and verdict gate.\\
 \texttt{06\_state\_machines.tex} & Event, freshness and finding lifecycle & Duplicate handling, stale sources and review state transitions.\\
 \texttt{05\_ingestion\_sequence.tex} & Source delivery sequence & Authentication, normalization, idempotency and reconciliation boundary.\\
-\texttt{11\_deployment.tex} & Target single-host deployment & Not built; compare the as-built view in Chapter~5.\\
+\texttt{11\_deployment.tex} & Target single-host deployment & Proposal design; compare the hosted evaluation baseline in Chapter~5.\\
+\texttt{compose-prototype.tex} & Single-host Compose prototype of 6~December & \texttt{docker-compose.yml}, \texttt{docker-compose.model.yml}, \texttt{docker-compose.gpu.yml}.\\
 \texttt{erd.tex}, \texttt{erd-verification.tex}, \texttt{erd-tenancy.tex} & Relational schema in three parts & All 26 tables, generated from the migrations.\\
-\texttt{as-built.tex} & The FYP-1 build as it runs & Web application, poll loop, Supabase, worker and model server.\\
+\texttt{as-built.tex} & Hosted evaluation baseline, 5~December & Web application, poll loop, Supabase, worker and model server.\\
 \texttt{anchor-reanchoring.tex} & Requirement-to-code anchoring & FR-22--FR-24 design and future commit-pinned anchors; the example shown is invented.\\
 \bottomrule
 \end{longtable}
 
-\noindent Sources are in \texttt{docs/F26 FYP1 Mid Report LaTeX/diagrams/};
-Figures~\ref{fig:ingestion-sequence}, \ref{fig:state-machines} and~\ref{fig:deployment} follow.
 
 \lsfigure{\includegraphics{diagrams/rendered/05_ingestion_sequence.pdf}}
   {Sequence diagram of source ingestion: one \textsf{alt} fragment covering
@@ -46,11 +45,20 @@ Figures~\ref{fig:ingestion-sequence}, \ref{fig:state-machines} and~\ref{fig:depl
   {fig:state-machines}
 
 \lsfigure{\includegraphics{diagrams/rendered/11_deployment.pdf}}
-  {Target deployment view, not built as drawn: the single-host Docker Compose footprint, including the
-   local model server, named volumes and the inbound/outbound boundary
-   (proposal \S14). Webhook delivery into the API is separate from polling,
-   which the worker owns. A smaller Compose file (database, auth, REST,
-   gateway, web, worker, optional model profile) was added on 6~December, after
-   the evaluated build; it has no Redis, separate API or index store. The
-   current deployment is Figure~\ref{fig:as-built}.}
+  {Target deployment view: the single-host Docker Compose footprint, including the
+   local model server, named volumes, the reviewer's browser and TLS entry point, and the
+   inbound/outbound boundary (proposal \S14). Webhook delivery into the API is separate from
+   polling, which the worker owns. The Compose prototype of 6~December
+   (Figure~\ref{fig:compose-prototype}) is the first step toward it. The current deployment is
+   Figure~\ref{fig:as-built}.}
   {fig:deployment}
+
+\lsfigure{\input{diagrams/compose-prototype}}
+  {Single-host Compose prototype, 6~December 2026, added after the evaluation build: database,
+   Auth, REST, an nginx gateway, a one-shot migration service, the web application and the
+   worker, with the model server as an optional profile. The web application shares the
+   gateway's network namespace so that the browser and the server reach the API at one address,
+   and the model override puts the worker in the model container's namespace so that its
+   Ollama address resolves. It is a development-machine prototype of the target in
+   Figure~\ref{fig:deployment}.}
+  {fig:compose-prototype}

@@ -102,21 +102,20 @@ hosted on Vercel, and the \texttt{tools/mock-vendor} tool shown in the figure ha
 not been built.
 
 \lsfigure{\input{diagrams/as-built}}
-  {The FYP-1 build as it runs on 5~December 2026: build \texttt{3da387c},
+  {Hosted evaluation baseline, 5~December 2026: build \texttt{3da387c},
            migrations through \texttt{00048}, and only components that exist in
-           the repository. Placement is part of the evidence: the Next.js
-           application (including the webhook routes) runs on Vercel, the
-           database, Auth and the PostgreSQL verification queue are managed
-           Supabase, and the poll loop and the verification worker run as
-           long-lived Node processes on a team-operated host, with Ollama on a
-           GPU server. This is the current deployment view; Figure~\ref{fig:deployment}
+           the repository. The Next.js application (including the webhook routes) runs
+           on Vercel, the database, Auth and the PostgreSQL verification queue are
+           managed Supabase, and the poll loop and the verification worker run as
+           long-lived Node processes on a team-operated host, with Ollama on a team
+           GPU server. Each arrow names the process that initiates it. GitHub appears
+           twice: as the webhook and API provider, and as the Git source the worker
+           clones. This is the current deployment view; Figure~\ref{fig:deployment}
            is the target. Evidence: application commit
            \texttt{3da387c0aa0a5f531e0e89e0d925def2149d0fd8}, the four GitHub
            Actions jobs of pull request~83 (run 47556012978) and the Vercel deployment
-           of that commit. The revisions actually running the poll loop and the
-           worker, and the host each runs on, are recorded when the live checks are repeated in Iteration~3. One provider event was later taken
-           through to a reviewer action (Section~\ref{sec:live-integration}) with its raw records kept outside
-           the repository.}
+           of that commit. One provider event was later taken through to a reviewer
+           action (Section~\ref{sec:live-integration}).}
   {fig:as-built}
 
 The model server is a separate container for two reasons that are worth stating
@@ -561,12 +560,11 @@ pipeline as an ordinary event.
            queue → context packet → bounded local verification → verdict
            gate → evidence case → notification routing → reviewer UI/audit,
            with the four data stores (D1–D4), the no-op duplicate path
-           (§8.4) and the reconciliation re-entry shown. Target view. In the
-           build a deterministic rule finding goes to persistence and routing
-           without a model packet; the poll loop initiates reconciliation;
-           delivery is in-application only (Slack and indexed rule dispatch are
-           not built); and a late older delivery is stored but does not change
-           current state.}
+           (§8.4) and the reconciliation re-entry shown. A deterministic rule
+           finding goes to persistence and routing without a model packet, as in the
+           build; the poll loop initiates reconciliation; a late older delivery is stored
+           but does not change current state. Slack delivery and indexed rule dispatch
+           are target design.}
   {fig:dfd}
 
 Figure~\ref{fig:verifier-loop} shows verification and gating as an activity

@@ -181,7 +181,7 @@ its output through the real gate and compare repeated runs
 
 \paragraph{Incremental publication.} The analyser stores a content hash and does
 not rewrite unchanged evidence (\texttt{47f9975}, migration \texttt{00046}).
-Equivalence with a full rescan was measured on 6~December for Rule~3 pairs only (30 of 30 on synthetic file sets, \texttt{docs/evidence/2026-12-06-rule3-nfr03}); it has not been measured for analyser publication.
+Equivalence with a full rescan was measured on 6~December for Rule~3 pair discovery: 30 of 30 pairs on synthetic file sets (\texttt{docs/evidence/2026-12-06-rule3-nfr03}) and the same 82 pairs, found by incremental and full discovery alike, over 125 recorded open pull requests of the three pilot repositories (\texttt{docs/evidence/2026-12-06-rule3-real-prs}). The result is agreement of pair discovery; it says nothing about the usefulness or precision of the findings.
 
 \paragraph{Interface.} The reviewer surface's navigation and verdict
 presentation were restructured on 5~December (\texttt{abaf1d3}).

@@ -23,7 +23,8 @@ over it, and passes the result through a deterministic gate that resolves every
 citation against the stored packet; a verdict whose citations do not resolve is
 downgraded. The outcomes are supported, contradicted, partial or insufficient
 evidence. Inference runs on infrastructure the team operates, while storage and
-the web application are hosted services in the current build (NFR-11).
+the web application are hosted services in the evaluation build (NFR-11); a single-host Docker
+Compose prototype, added on 6~December, runs the same services on one machine.
 
 Comparable products already check pull requests against Jira acceptance criteria
 (Chapter~2), so that overlap is conceded. The claimed differentiators are
@@ -31,6 +32,8 @@ versioned provenance across tools, deterministic gating, reconciliation of late,
 duplicated and out-of-order events, and local execution.
 
 \section*{Status at the end of FYP-1}
+
+Figures are for the evaluation build \texttt{3da387c} (5~December 2026) unless a later date is given.
 
 The requirements baseline has 29 functional and 14 non-functional requirements,
 each with an acceptance check, and the design baseline is complete as a target

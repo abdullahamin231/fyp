@@ -183,9 +183,10 @@ tests green, an evidence row on the board, the diagram updated if structure
 changed, a report note drafted, and any GenAI assistance logged at its level.
 
 \begin{enumerate}
-  \item \textbf{Finish the foundation} --- add \texttt{docker-compose.yml}, extend
-        CI to the build and dataset checks, and require one other member's
-        review.
+  \item \textbf{Finish the foundation} --- extend CI to the build and dataset checks and
+        require one other member's review. The Compose prototype of 6~December (database,
+        Auth, REST, gateway, web, worker and an optional model profile) is the starting point
+        for the single-host deployment.
   \item \textbf{Slice A} --- the replay harness, and the staleness and outage
         scenarios run end to end against the application.
   \item \textbf{Slice B} --- the Rule~3 evaluator and incremental dispatch before
@@ -279,13 +280,14 @@ of that target deployment rather than aspirations: artifact content does not
 leave the deployment boundary, and the deployment must be reproducible by a
 person who did not write it. Neither holds of the development deployment used
 during FYP-1, which hosts the web application on Vercel and the database on
-managed Supabase; bringing the single-host composition up is Slice A work and is
-what makes both criteria testable.
+managed Supabase; the single-host composition makes both criteria testable. A prototype of it was built on
+6~December and tested on a development machine (Appendix~\ref{app:diagrams}).
 
 The web application renders most pages on the server and needs its database, so
 the demonstration depends on that back end being available. The migrations
-exist, numbered through \texttt{00048}. The composition file and the container
-definitions are part of the remaining foundation work and do not exist yet.
+are numbered through \texttt{00048}. The composition file and container definitions of the prototype are
+in the repository; the Redis, separate API and index-store services of the target are added in
+Iteration~3.
 
 % ---------------------------------------------------------------------------
 \section{Tentative Timeline}

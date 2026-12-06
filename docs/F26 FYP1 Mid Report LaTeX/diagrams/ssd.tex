@@ -28,19 +28,19 @@
   \end{figure}}
 
 \ssdfigure{
-  \ssdlife{0}{Code reviewer}{-8.7}\ssdlife{6}{:UNIFY}{-8.7}\ssdlife{12}{Local model}{-8.7}
-  \ssdmsg{0}{6}{-1.1}{selectPullRequest(pr, base, head)}
-  \ssdret{6}{0}{-2.0}{linked criteria and design constraints}
-  \ssdframe{4.4}{13.7}{-2.4}{-4.9}{loop [each criterion]}
-  \ssdmsg{6}{12}{-3.4}{verify(evidence packet)}
-  \ssdret{12}{6}{-4.4}{verdict with citations}
-  \ssdframe{-1.7}{9.8}{-5.2}{-6.9}{alt}
-  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (0.3,-5.75) {[source stale] SOURCE\_STALE shown};
-  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (0.3,-6.15) {[model unavailable] verification shown as unavailable};
-  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (0.3,-6.55) {[citations unresolved] INSUFFICIENT\_EVIDENCE};
-  \ssdret{6}{0}{-7.4}{evidence case per criterion}
-  \ssdmsg{0}{6}{-8.3}{openCitation(span)}
-}{System sequence diagram for UC-01, verifying a change. Pipeline built; run once on a real model. Design-level: the local model is drawn as a participant. In the build a provider event queues each criterion, and the reviewer sees a pending result until the worker publishes a stored one.}{fig:ssd-uc01}
+  \ssdlife{0}{Provider}{-10.3}\ssdlife{4.5}{:UNIFY}{-10.3}\ssdlife{9}{Local model}{-10.3}\ssdlife{13.5}{Code reviewer}{-10.3}
+  \ssdmsg{0}{4.5}{-1.1}{pull request event\\(webhook or poll)}
+  \ssdframe{2.9}{10.6}{-2.0}{-4.5}{loop [each criterion]}
+  \ssdmsg{4.5}{9}{-3.0}{verify(evidence packet)}
+  \ssdret{9}{4.5}{-3.9}{verdict with citations}
+  \ssdmsg{13.5}{4.5}{-5.3}{openFindings(pr)}
+  \ssdframe{2.9}{12.3}{-5.7}{-7.6}{alt}
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (3.2,-6.25) {[source stale] SOURCE\_STALE shown};
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (3.2,-6.65) {[model unavailable] verification shown as unavailable};
+  \node[anchor=west, fill=white, inner sep=1.5pt, font=\footnotesize, align=left] at (3.2,-7.05) {[citations unresolved] INSUFFICIENT\_EVIDENCE};
+  \ssdret{4.5}{13.5}{-8.9}{evidence case per criterion\\(pending, then stored)}
+  \ssdmsg{13.5}{4.5}{-9.9}{openCitation(span)}
+}{System sequence diagram for UC-01, verifying a change. Pipeline built; run once on a real model. A provider event queues each criterion; the reviewer opens the findings afterwards and sees a pending result until the worker publishes a stored one. The local model is drawn as a participant, so this is a design-level interaction.}{fig:ssd-uc01}
 
 \ssdfigure{
   \ssdlife{0}{Code owner}{-6.5}\ssdlife{8}{:UNIFY}{-6.5}

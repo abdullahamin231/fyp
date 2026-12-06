@@ -109,9 +109,10 @@
 \draw[flow] (17.6,6.4) -- (p4b.east);
 \node[lbl, anchor=east] at (17.45,9.0) {(b)};
 
-\draw[flow] (p4a.west) -- (11.6,9.4) -- (11.6,8.0) -- (p5.east);
-\node[anchor=south, text width=2.2cm, align=center, font=\scriptsize,
-      text=uMuted] at (11.6,9.45) {findings + rule context};
+% a rule finding is persisted and routed directly; it does not enter the packet path
+\draw[flow] (p4a.east) -- (18.4,9.4) -- (18.4,2.9) -- (14.5,2.9);
+\node[anchor=west, text width=1.5cm, align=left, font=\scriptsize,
+      text=uMuted] at (18.5,6.2) {rule findings: persisted and routed, no model packet};
 \draw[flow] (p4b.west) -- (8.6,6.4) -- (p5.south);
 \node[anchor=north, text width=3.0cm, align=center, font=\scriptsize,
       text=uMuted] at (9.5,6.25) {criteria to (re)verify};

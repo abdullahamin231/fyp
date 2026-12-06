@@ -1,0 +1,41 @@
+% =============================================================================
+% UNIFY -- single-host Docker Compose prototype, added 6 December 2026 (after the
+% evaluation build). Services of docker-compose.yml; the model profile is added by
+% docker-compose.model.yml. Solid boxes exist in the repository.
+% =============================================================================
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{b/.style={draw=uLine, line width=0.6pt, rounded corners=2pt, align=center,
+             inner sep=5pt, font=\small, text width=#1, fill=white},
+           b/.default=3.6cm,
+           f/.style={-{Stealth[length=2.6mm]}, draw=uLine, line width=0.6pt}}
+
+  \node[font=\bfseries, anchor=west] at (-1.6,8.6) {Single-host Compose prototype, 6 December 2026};
+
+  \node[b=3.2cm, fill=gray!12] (rev) at (0,6.0) {\textbf{Reviewer's browser}\\HTTPS client};
+
+  \node[b=4.2cm, fill=uIngest] (gw) at (6.4,6.0)
+    {\textbf{gateway} (nginx)\\\texttt{:3000} to the web application\\\texttt{:54321} to REST and Auth};
+  \node[b=4.2cm, fill=uIngest] (web) at (6.4,3.0)
+    {\textbf{web}\\Next.js; shares the gateway's\\network namespace};
+  \node[b=3.8cm, fill=uGraph] (rest) at (12.6,7.4) {\textbf{rest}\\PostgREST, \texttt{/rest/v1}};
+  \node[b=3.8cm, fill=uGraph] (auth) at (12.6,4.8) {\textbf{auth}\\GoTrue, \texttt{/auth/v1}};
+  \node[b=3.8cm, fill=uGraph] (db) at (19.0,6.1) {\textbf{db}\\PostgreSQL (Supabase image)\\volume \texttt{db-data}};
+  \node[b=3.8cm, fill=uGraph] (mig) at (19.0,2.6) {\textbf{migrate}\\one-shot: applies the 40\\migration files in order};
+  \node[b=3.8cm, fill=uVerify] (wk) at (6.4,0.0)
+    {\textbf{worker}\\Node; claims queued criteria\\reaches the API as \texttt{gateway:54321}};
+  \node[b=3.8cm, fill=uVerify, dashed] (ol) at (12.6,-2.2)
+    {\textbf{ollama} (model profile)\\\texttt{127.0.0.1:11434}\\volume \texttt{ollama-models}};
+
+  \draw[f] (rev) -- node[lbl, above]{HTTPS} (gw);
+  \draw[f] (gw) -- node[lbl, right]{web} (web);
+  \draw[f] (gw.east) -- (9.6,6.0) -- (9.6,7.4) -- (rest.west);
+  \draw[f] (gw.east) -- (9.6,6.0) -- (9.6,4.8) -- (auth.west);
+  \draw[f] (rest.east) -- (db.north west);
+  \draw[f] (auth.east) -- (db.south west);
+  \draw[f] (mig) -- node[lbl, right]{psql} (db);
+  \draw[f] (wk.north) -- node[lbl, right, align=left]{HTTP API\\\texttt{gateway:54321}} (web.south);
+  \draw[f, dashed, {Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}] (wk.south) -- node[lbl, left, align=left]{model override:\\worker shares\\ollama's namespace} (6.4,-2.2) -- (ol.west);
+
+  \node[note=9cm, anchor=north west] at (-1.6,-4.2)
+    {The stack came up in 25~s from built images and the scenario suite passed 28 of 28 (at \texttt{87d1675}) against it. The model profile is started with \texttt{docker-compose.model.yml} (and \texttt{docker-compose.gpu.yml} for an NVIDIA GPU). The wiring was tested with a small stand-in model; the pinned model is \texttt{inkling-2-mini:26b-a5b}.};
+\end{tikzpicture}

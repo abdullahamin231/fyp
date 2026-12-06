@@ -34,9 +34,9 @@
 \draw[line width=0.7pt] (\hostR,\hostT) -- (\hostR+\hostD,\hostT+\hostD);
 \draw[line width=0.7pt, fill=white] (\hostL,\hostB) rectangle (\hostR,\hostT);
 \node[anchor=north west, font=\scriptsize, align=left] at ({\hostL+0.1},{\hostT-0.05})
-  {\guillemotleft device\guillemotright\ \textbf{Target: self-hosted machine or VM (not built)}\ \ \textperiodcentered\ \
+  {\guillemotleft device\guillemotright\ \textbf{Target: self-hosted machine or VM}\ \ \textperiodcentered\ \
    \guillemotleft execution environment\guillemotright\ \textbf{Docker Compose}\\
-   \textit{Deployment boundary: artifact content is read in only from the three sources it came from, and only a finding summary leaves it (Slack); no model or other service receives it.}};
+   \textit{Deployment boundary: reads from the three sources; reviewers over TLS; only a finding summary leaves (Slack); no artifact content to any model or other service.}};
 
 % ===================== containers =======================================
 % row 1: request path, left to right
@@ -45,7 +45,7 @@
 \node[ctr=relblue]   (wrk)  at (11.8,-0.3) {\textbf{Background worker}\\ingest; owns polling and\\reconciliation; rule + criterion queue};
 \node[ctr=verorange] (mdl)  at (17.4,-0.3) {\textbf{Model server}\\local open-weight\\verifier, \texttt{:8080}};
 % row 2: reviewer surface and stores
-\node[ctr=relblue]   (web)  at ( 2.0,-3.3) {\textbf{Web frontend}\\reviewer surface\\\texttt{:3000}};
+\node[ctr=relblue]   (web)  at ( 2.0,-3.3) {\textbf{Web frontend}\\reviewer surface; TLS entry\\\texttt{:3000}};
 \node[ctr=graphgreen](pg)   at ( 9.3,-3.3) {\textbf{PostgreSQL}\\events, snapshots,\\graph, findings, audit};
 \node[ctr=verorange] (idx)  at (14.2,-3.3) {\textbf{Index store}\\symbol cards + embeddings\\(worker-owned)};
 % row 3: volumes
@@ -53,7 +53,7 @@
 \node[vol] (vrepo)at (14.2,-5.75) {\texttt{index}\\volume};
 \node[vol] (vwt)  at (18.4,-5.75) {\texttt{models}\\weights + adapter};
 
-\draw[flow] (web) -- node[lbl,right=1pt]{HTTPS} (api);
+\draw[flow] (web) -- node[lbl,right=1pt]{HTTPS API} (api);
 \draw[flow] (api) -- node[lbl,above=1pt]{enqueue} (redis);
 \draw[flow] (wrk) -- node[lbl,above=1pt]{dequeue} (redis);
 \draw[flow] (api.south east) -- node[lbl,pos=.55,sloped,above=1pt]{reads / writes} (pg.north west);
@@ -71,12 +71,19 @@
 \node[ext] (fg)  at (-5.6,-1.5) {\guillemotleft system\guillemotright\\\textbf{Design source}: Figma};
 \node[ext] (sl)  at (24.0,-0.3) {\guillemotleft system\guillemotright\\\textbf{Delivery channel}\\Slack};
 
-% inbound: three sources share one corridor into the API
+% inbound: webhook delivery, sent by the providers to the API (one corridor)
 \draw[line width=0.5pt] (gh.east) -- (-3.4,0.9);
 \draw[line width=0.5pt] (fg.east) -- (-3.4,-1.5);
 \draw[line width=0.5pt] (-3.4,0.9) -- (-3.4,-1.5);
-\draw[{Stealth[length=4pt]}-{Stealth[length=4pt]},line width=0.5pt] (jr.east) -- (api.west);
-\node[lbl, align=center, anchor=south] at (-1.9,-0.25) {webhooks: sent by\\the providers to the API;\\polling: outbound,\\owned by the worker};
+\draw[-{Stealth[length=4pt]},line width=0.5pt] (jr.east) -- (api.west);
+\node[lbl, align=center, anchor=south] at (-1.9,-0.25) {webhook delivery:\\sent by the providers\\to the API};
+% outbound: polling and reconciliation, initiated by the worker over read-only OAuth
+\draw[flow, dashed] ([xshift=-1.0cm]wrk.north) -- ([xshift=-1.0cm]wrk.north |- 0,2.9) -- (-7.7,2.9) -- (-7.7,-1.5);
+\foreach \yy in {0.9,-0.3,-1.5} \draw[flow, dashed] (-7.7,\yy) -- (-7.05,\yy);
+\node[lbl, anchor=south, align=center] at (4.0,2.92) {polling and reconciliation: the worker initiates, read-only OAuth};
+% the reviewer's browser reaches the web frontend over TLS
+\node[ext] (brw) at (-5.6,-3.3) {\guillemotleft actor\guillemotright\\\textbf{Reviewer's browser}};
+\draw[flow] (brw.east) -- node[lbl,above=1pt]{HTTPS, TLS} (web.west);
 
 % outbound: Slack delivery only, leaves from the worker over the top
 \draw[flow] (wrk.north) -- (11.8,1.25) -- (22.4,1.25) -- (22.4,-0.3) -- (sl.west);
@@ -106,8 +113,8 @@
   {\textbf{Direction matters.} Inbound is webhooks plus read-only polling;
    outbound is Slack delivery only, carrying a finding's title, severity and a
    link to the evidence case, never artifact content. Slack never feeds
-   reasoning (sec.~8.1). Reads from the sources and that summary are the only
-   crossings.};
+   reasoning (sec.~8.1). Reads from the sources, the reviewers' HTTPS sessions and that summary are
+   the only crossings.};
 
 \node[note=11.5cm,anchor=north west] at (-0.4,-10.0)
   {\textbf{Intended degraded modes.}

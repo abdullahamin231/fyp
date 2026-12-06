@@ -627,8 +627,9 @@ repository.
 \hline
 \endhead
 FR-01 & A test webhook from each source produces one normalised record in the
-        event log. Figma may also arrive by polling, which the demo uses; the
-        webhook route is exercised with a signed fixture. \\
+        event log. On the hosted configuration GitHub and Jira deliver by webhook and
+        Figma by polling, which the demo uses; the webhook route for each of the three is
+        exercised with a signed fixture. \\
 FR-02 & Duplicate-delivery and simulated-outage tests each end in one correct
         final state. \\
 FR-03 & A finding reopened after a newer version arrives still resolves to the
@@ -745,7 +746,7 @@ NFR-07 & p95 analysis time for one pull request & Timed over the pilot cases
   (5~December); model inference time not measured \\
 NFR-08 & The whole system, including the local model server, comes up on one
   host under Docker Compose & Cold start on a clean host, then the smoke suite
-  & Single host, one Compose file & Compose file written on 6~December: up in 25~s from built images, 28 of 28 scenarios pass against it; not run on a clean host, and the model container is not wired to the worker (\texttt{docs/evidence/2026-12-06-compose-nfr08}) \\
+  & Single host, one Compose file & Compose file written on 6~December: up in 25~s from built images, 28 of 28 scenarios (at \texttt{87d1675}) pass against it; the model container is wired to the worker by \texttt{docker-compose.model.yml} (\texttt{docs/evidence/2026-12-06-compose-nfr08}) \\
 NFR-09 & Each integration requests only read scopes; tokens are encrypted at
   rest and readable only by the API service & Scope inspection per provider,
   plus a role check against the database & Read-only, least privilege &
@@ -811,7 +812,7 @@ NFR-03 & Done on 30 synthetic and 125 real pull requests (100\% agreement, 6~Dec
 NFR-05 & One PM-role participant completes the acceptance task unaided & Moderated session, scripted task, observer notes & Ab & Iteration~4 \\
 NFR-06 & Run on a workload where people act on findings (the counting is built, \texttt{npm run metrics}, and was run on 6~December on scenario data with no human action) & Metrics script over a real workspace & Mi, Ha & Iteration~3 \\
 NFR-07 & Model inference time added to the analyser timings; p95 on the declared hardware & Timed run over the pilot cases & Ab & FYP-1 final (analyser), Iteration~3 (model) \\
-NFR-08 & Cold start on a truly clean host and the model container. The Compose file is written; on 6~December the stack came up in 25~s from built images and the scenario suite passed 28 of 28 against it (\texttt{docs/evidence/2026-12-06-compose-nfr08}) & Clean host, one Compose file, recorded transcript & Ab & Iteration~3 \\
+NFR-08 & Cold start on a clean host with the pinned model. The Compose file is written; on 6~December the stack came up in 25~s from built images and the scenario suite passed 28 of 28 (at \texttt{87d1675}) against it (\texttt{docs/evidence/2026-12-06-compose-nfr08}) & Clean host, one Compose file, recorded transcript & Ab & Iteration~3 \\
 NFR-09 & Encryption of stored tokens reinstated; read-only scopes per provider & Scope inspection per provider; role check on the database & Ha & FYP-1 final \\
 NFR-11 & Egress capture with the model server running (done without it, 6~December); storage locality decision & Network capture with the model client on a local address & Ab & Iteration~3 \\
 NFR-12 & Rate of unsupported confident assertions over the gold set & Gate check on each decisive verdict with a real model & Ab & Iteration~4 \\
@@ -900,9 +901,9 @@ reviewer interface exposes to a user is narrower (acknowledge, resolve, dispute,
 suppress with a reason and reopen are exposed; supersede is set in the database when
 a criterion is revised, migration \texttt{00039}, and is not a reviewer action). \textbf{FR-29:} three levels are separate --- the server actions
 and proposal generation (tested against an in-memory database), a PM-accessible
-approval screen (not built) and a live approval on a real project (not run).
+approval screen (scheduled for Iteration~3) and a live approval on a real project (scheduled after it).
 \textbf{FR-14:} controlled recipient and delivery records exist for in-application
-delivery; a live receipt, and Slack, are not shown.
+delivery; a live receipt is scheduled for Iteration~3 and Slack delivery for FYP-2.
 
 \begin{landscape}
 \input{../traceability/chapter4_table}
