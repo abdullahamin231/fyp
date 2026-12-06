@@ -69,3 +69,13 @@ export async function recentlyClosedPullRequests(
   }
   return out;
 }
+
+/**
+ * File paths a pull request changes (Rule 3). Capped at `MAX_PAGES` pages of 100,
+ * so a larger change is judged on its first 300 files.
+ * https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files
+ */
+export async function pullRequestFiles(token: string, repo: string, number: number, fetchImpl: typeof fetch = fetch): Promise<string[]> {
+  const rows = await paged<{ filename: string }>(token, `/repos/${repo}/pulls/${number}/files`, fetchImpl);
+  return rows.map((row) => row.filename);
+}

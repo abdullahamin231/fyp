@@ -1,7 +1,6 @@
 /**
  * The Chapter 4 scenario matrix, without the model, on a real local database.
- * T6 (Rule 3) and T11 (incremental against full rescan) are absent: neither the
- * Rule 3 evaluator nor a full-rescan mode exists. T10 needs a model.
+ * T10 needs a model, so it is absent.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ago, db, finalState, findings, jira, pullRequest, rows, standInVendors, vendor, workspace, type Delivery } from "./harness";
@@ -11,6 +10,8 @@ const { reconcileJiraWorkspace } = await import("@/lib/integrations/jira-reconci
 const { pollFigmaWorkspace } = await import("@/lib/integrations/figma-poll");
 const { reconcileGithubWorkspace } = await import("@/lib/integrations/github-reconcile");
 const { sweepDesignDriftRule, sweepWorkflowRule } = await import("@/lib/integrations/pipeline");
+const { workspaceInterventionMetrics } = await import("@/lib/data/intervention-metrics");
+const { sweepOverlapRule, compareOverlapModes } = await import("@/lib/integrations/rule3-overlap");
 
 beforeEach(standInVendors);
 afterEach(() => vi.unstubAllGlobals());
@@ -225,5 +226,103 @@ describe("T9: role routing", () => {
     expect((await db.from("routing_outcomes").select("outcome, reason").eq("finding_id", finding!.id)).data).toEqual([
       expect.objectContaining({ outcome: "unroutable" }),
     ]);
+  });
+});
+
+const change = (name: string, number: number, files: string[], title = "refactor the cart", action = "opened") => {
+  vendor.githubFiles.set(number, files);
+  return pullRequest(name, { action, at: ago(2), number, title });
+};
+const CART = ["src/cart/cart.ts", "src/cart/totals.ts"];
+
+describe("Rule 3: T6 positive, T6 negative", () => {
+  it("T6: two open changes on the same files with no shared ticket raise one finding, once", async () => {
+    const ws = await workspace();
+    await send(ws.id, [change("gh-a", 7, CART), change("gh-b", 8, [...CART, "src/cart/tax.ts"])]);
+    expect(await rule(ws.id, "RULE_3")).toHaveLength(1);
+    await sweepOverlapRule(db, ws.id);
+    await sweepOverlapRule(db, ws.id);
+    expect(await rule(ws.id, "RULE_3")).toHaveLength(1);
+  });
+
+  it("T6: disjoint files raise nothing", async () => {
+    const ws = await workspace();
+    await send(ws.id, [change("gh-a", 7, CART), change("gh-b", 8, ["src/search/index.ts"])]);
+    await sweepOverlapRule(db, ws.id);
+    expect(await rule(ws.id, "RULE_3")).toHaveLength(0);
+  });
+
+  it("T6: changes that track the same ticket are meant to overlap and raise nothing", async () => {
+    const ws = await workspace();
+    await send(ws.id, [inProgress(), change("gh-a", 7, CART, "UNI-42 cart part one"), change("gh-b", 8, CART, "UNI-42 cart part two")]);
+    await sweepOverlapRule(db, ws.id);
+    expect(await rule(ws.id, "RULE_3")).toHaveLength(0);
+  });
+
+  it("T6: overlap only in lock files and generated output raises nothing", async () => {
+    const ws = await workspace();
+    await send(ws.id, [change("gh-a", 7, ["package-lock.json", "dist/app.js", "src/a.ts"]), change("gh-b", 8, ["package-lock.json", "dist/app.js", "src/b.ts"])]);
+    await sweepOverlapRule(db, ws.id);
+    expect(await rule(ws.id, "RULE_3")).toHaveLength(0);
+  });
+
+  it("T6: once one change is merged the overlap is no longer a live conflict", async () => {
+    const ws = await workspace();
+    await send(ws.id, [change("gh-a", 7, CART, "refactor the cart", "closed"), change("gh-b", 8, CART)]);
+    await sweepOverlapRule(db, ws.id);
+    expect(await rule(ws.id, "RULE_3")).toHaveLength(0);
+  });
+});
+
+describe("T11: incremental against full rescan (NFR-03)", () => {
+  it("both ways of finding overlapping pairs agree, and raise the same findings", async () => {
+    const ws = await workspace();
+    const shapes: [number, string[]][] = [
+      [7, CART], [8, [...CART, "src/cart/tax.ts"]], [9, ["src/cart/tax.ts", "src/pay/pay.ts"]], [10, ["src/pay/pay.ts"]],
+      [11, ["src/search/index.ts"]], [12, ["src/a.ts", "src/b.ts", "src/c.ts", "src/d.ts", "src/cart/cart.ts"]],
+    ];
+    await send(ws.id, shapes.map(([n, files]) => change(`gh-${n}`, n, files)));
+    const agreement = await compareOverlapModes(db, ws.id);
+    expect(agreement.union).toBeGreaterThan(0);
+    expect(agreement.agreement).toBe(1);
+    const before = (await rule(ws.id, "RULE_3")).length;
+    expect(before).toBe(agreement.full);
+    await sweepOverlapRule(db, ws.id);
+    expect((await rule(ws.id, "RULE_3")).length).toBe(before);
+  });
+});
+
+describe("T11 benchmark: agreement over a seeded batch (NFR-03)", () => {
+  it("30 pull requests over 40 files: incremental and full rescan agree on every pair", async () => {
+    const ws = await workspace();
+    let seed = 20261206; // fixed, so the batch is the same on every run
+    const next = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const files = Array.from({ length: 40 }, (_, i) => `src/m${Math.floor(i / 4)}/f${i}.ts`);
+    const deliveries = Array.from({ length: 30 }, (_, i) => {
+      const size = 1 + Math.floor(next() * 6);
+      const own = new Set<string>();
+      while (own.size < size) own.add(files[Math.floor(next() * files.length)]!);
+      return change(`gh-b${i}`, 100 + i, [...own]);
+    });
+    await send(ws.id, deliveries);
+    const result = await compareOverlapModes(db, ws.id);
+    console.log("NFR-03 benchmark", JSON.stringify(result));
+    expect(result.union).toBeGreaterThan(0);
+    expect(result.agreement).toBeGreaterThanOrEqual(0.99);
+  });
+});
+
+describe("NFR-06: intervention and prompt metrics", () => {
+  it("counts events, findings and prompts by recipient role from the rows that exist", async () => {
+    const ws = await workspace();
+    await send(ws.id, [inProgress(), opened(), merged(6)]);
+    await sweepWorkflowRule(db, ws.id);
+    const m = await workspaceInterventionMetrics(db, ws.id);
+    console.log("NFR-06 metrics", JSON.stringify(m));
+    expect(m.events).toBeGreaterThanOrEqual(3);
+    expect(m.findings).toBeGreaterThanOrEqual(1);
+    expect(m.promptsTotal + m.unroutable).toBeGreaterThanOrEqual(1);
+    expect(m.interventions).toBe(0); // nobody has acted yet
+    expect(m.manualBaselinePer100Events).toBe(100);
   });
 });
