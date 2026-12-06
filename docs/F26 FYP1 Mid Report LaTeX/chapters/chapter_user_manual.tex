@@ -126,11 +126,15 @@ schema:
 \begin{verbatim}
 mkdir unify-db && cd unify-db
 npx supabase init
+mkdir -p supabase/migrations    # init does not create it
 cp ../fyp/supabase/migrations/*.sql supabase/migrations/
 npx supabase start -x studio,imgproxy,mailpit,storage-api,realtime,\
   edge-runtime,logflare,vector,supavisor,postgres-meta
 npx supabase status -o env      # API_URL, ANON_KEY, SERVICE_ROLE_KEY
 \end{verbatim}
+  (Write the \texttt{start} command on one line outside a POSIX shell. Without the
+  \texttt{mkdir}, the \texttt{cp} fails with ``target is not a directory'' on CLI~3.5.0;
+  this was found in a dry run of the steps on 6~December from a fresh clone.)
   \texttt{supabase start} applies the migrations in order, including the
   \texttt{auth} objects they reference, and prints the URL and keys for the two
   \texttt{.env} files. The excluded services are not used by UNIFY. A second
