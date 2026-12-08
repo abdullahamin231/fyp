@@ -55,6 +55,25 @@ describe("figma links", () => {
       { fileKey: "AbCdEf1234567890", nodeId: null },
     ]);
   });
+
+  it("reads a frame out of a Jira wiki link with display text, not the pipe", () => {
+    const url = "https://www.figma.com/design/AbCdEf1234567890/Checkout?node-id=12-34";
+    expect(figmaRefsIn(`Design: [${url}|${url}]`)).toEqual([
+      { fileKey: "AbCdEf1234567890", nodeId: "12:34" },
+    ]);
+  });
+
+  it("reads a frame out of a bracketed Jira wiki URL", () => {
+    expect(
+      figmaRefsIn("Design: [https://www.figma.com/design/AbCdEf1234567890/Checkout?node-id=12-34]"),
+    ).toEqual([{ fileKey: "AbCdEf1234567890", nodeId: "12:34" }]);
+  });
+
+  it("keeps a file URL without a node id as a whole-file link", () => {
+    expect(figmaRefsIn("Design: [https://www.figma.com/design/AbCdEf1234567890/Checkout|Checkout]")).toEqual([
+      { fileKey: "AbCdEf1234567890", nodeId: null },
+    ]);
+  });
 });
 
 describe("projectFigmaFile", () => {
