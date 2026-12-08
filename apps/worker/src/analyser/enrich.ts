@@ -142,22 +142,34 @@ function repoOf(pullRequest: NodeRow): string | null {
   return typeof repo === "string" && REPO_FULL_NAME.test(repo) ? repo : null;
 }
 
-async function commitNodeExists(
+async function commitEvidenceMatches(
   client: SupabaseClient,
   workspaceId: string,
+  repo: string,
   headCommit: string,
+  testCommand: string | null,
 ): Promise<boolean> {
-  // The analyser's commit node id is `commit:<head 12>` (payloads.ts), so this
-  // is exactly "evidence for this head is already in the graph".
-  const { data, error } = await client
+  const { data: commit, error: commitError } = await client
     .from("nodes")
     .select("id")
     .eq("workspace_id", workspaceId)
     .eq("type", "Commit")
     .eq("external_id", `commit:${headCommit.slice(0, 12)}`)
     .maybeSingle();
-  if (error) throw new Error(`enrich: commit lookup: ${error.message}`);
-  return data !== null;
+  if (commitError) throw new Error(`enrich: commit lookup: ${commitError.message}`);
+  if (!commit) return false;
+  if (!testCommand) return true;
+
+  const { data: testRun, error: testRunError } = await client
+    .from("nodes")
+    .select("payload")
+    .eq("workspace_id", workspaceId)
+    .eq("type", "TestCase")
+    .eq("external_id", `${repo}:test-run:${headCommit.slice(0, 12)}`)
+    .maybeSingle();
+  if (testRunError) throw new Error(`enrich: test-run lookup: ${testRunError.message}`);
+  const payload = testRun?.payload as { command?: string } | null;
+  return payload?.command === testCommand;
 }
 
 async function analysisTarget(
@@ -289,10 +301,6 @@ export async function ensureEvidence(
   const { client, config } = deps;
   const log = deps.logger ?? (() => {});
 
-  if (await commitNodeExists(client, job.workspace_id, job.head_commit)) {
-    return { status: "already-present" };
-  }
-
   const found = await findPullRequest(client, criterion, job.head_commit);
   if (!found) return { status: "no-pull-request", ticketExternalId: "" };
   if (!found.pullRequest) {
@@ -306,6 +314,10 @@ export async function ensureEvidence(
 
   const target = await analysisTarget(client, job.workspace_id, repo);
   if (!target) return { status: "no-target", repo };
+
+  if (await commitEvidenceMatches(client, job.workspace_id, repo, job.head_commit, target.testCommand)) {
+    return { status: "already-present" };
+  }
 
   const token = await workspaceGitToken(client, job.workspace_id, config);
   const resolve = deps.resolveRepoDir ?? ensureRepoDir;
