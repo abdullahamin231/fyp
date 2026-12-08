@@ -45,6 +45,19 @@ const FILE = {
 };
 
 describe("figma links", () => {
+  it("reads a bare frame URL, a pipe-separated Jira wiki link, and a bracketed Jira wiki URL to the same node id", () => {
+    const bare = "https://www.figma.com/design/AbCdEf1234567890/Checkout?node-id=12-34";
+    expect(figmaRefsIn(bare)).toEqual([{ fileKey: "AbCdEf1234567890", nodeId: "12:34" }]);
+    expect(figmaRefsIn(`Design: [${bare}|Checkout]`)).toEqual([{ fileKey: "AbCdEf1234567890", nodeId: "12:34" }]);
+    expect(figmaRefsIn(`Design: [${bare}]`)).toEqual([{ fileKey: "AbCdEf1234567890", nodeId: "12:34" }]);
+  });
+
+  it("links a file URL without a node id as a whole file", () => {
+    expect(figmaRefsIn("Design: [https://www.figma.com/design/AbCdEf1234567890/Checkout|Checkout]")).toEqual([
+      { fileKey: "AbCdEf1234567890", nodeId: null },
+    ]);
+  });
+
   it("are found in any Figma URL form, with node ids in API form", () => {
     expect(
       figmaRefsIn(

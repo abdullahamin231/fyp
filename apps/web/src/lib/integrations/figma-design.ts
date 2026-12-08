@@ -21,9 +21,8 @@ export interface FigmaRef {
 
 /**
  * Jira stores a pasted URL as a wiki link, often with display text:
- * `[https://…?node-id=12-34|https://…?node-id=12-34]`. The pipe is the link's
- * separator, not part of the URL, so both classes stop at it. Otherwise the
- * captured query runs into the display text and the node id is malformed.
+ * `[https://…?node-id=12-34|Checkout]`. The pipe is the link's separator,
+ * not part of the URL, so the captured query stops before the display text.
  */
 const FIGMA_URL = /https?:\/\/(?:www\.)?figma\.com\/(?:file|design|proto|board)\/([A-Za-z0-9]{10,})(?:\/[^\s?#)|\]]*)?(?:\?([^\s#)|\]]*))?/g;
 
