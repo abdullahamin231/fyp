@@ -160,7 +160,10 @@ function AlertCard({ finding }: { finding: Finding }) {
             Review Change
           </Link>
           {result?.ok ? (
-            <span className="w-full py-2 border border-secondary/40 bg-secondary/10 text-secondary font-bold rounded-lg text-center">Resolved ✓</span>
+            <span className="w-full py-2 border border-secondary/40 bg-secondary/10 text-secondary font-bold rounded-lg inline-flex items-center justify-center gap-1">
+              <span>Resolved</span>
+              <Icon name="check" className="text-[16px]" />
+            </span>
           ) : resolving ? (
             <form
               className="w-full flex flex-col gap-1.5"

@@ -33,8 +33,8 @@ type ChatMessage = {
 
 const STARTERS = [
   "What can you help me with?",
-  "Explain how a verification worker evaluates evidence.",
-  "Give me a concise summary of the Inkling model.",
+  "How does UNIFY verify a pull request?",
+  "How are stale requirements flagged?",
 ];
 const MAX_CONTEXT_MESSAGES = 20;
 

@@ -83,14 +83,14 @@ export default async function ProviderIntegrationsPage({
   return (
     <AppShell>
       <div className="flex flex-col gap-2 pt-2">
-        <span className="font-mono-code text-eyebrow text-muted uppercase tracking-wider">
+        <nav aria-label="Breadcrumb" className="font-body-sm text-body-sm text-muted">
           Settings / Integrations
-        </span>
+        </nav>
         <h1 className="font-headline-md text-headline-md font-semibold text-on-surface">
           Provider App Registrations
         </h1>
         <p className="text-body-md text-on-surface-variant">
-          Register OAuth apps here before connecting them. Secrets are encrypted server-side and never shown again.
+          Register OAuth apps here before connecting them. Secrets are stored server-side and never shown again.
         </p>
       </div>
       <div className="mt-6 grid gap-4">

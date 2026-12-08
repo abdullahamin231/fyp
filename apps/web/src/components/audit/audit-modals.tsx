@@ -79,9 +79,16 @@ export function InspectModal({ event, onClose }: { event: AuditEvent | null; onC
           <button
             type="button"
             onClick={copyPayload}
-            className="px-3 py-1.5 rounded bg-surface-container-highest hover:bg-surface-bright text-on-surface font-mono-code text-[12px] transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container-highest hover:bg-surface-bright text-on-surface font-mono-code text-[12px] transition-colors"
           >
-            {copied ? "Copied ✓" : "Copy Payload"}
+            {copied ? (
+              <>
+                <span>Copied</span>
+                <Icon name="check" className="text-[14px]" />
+              </>
+            ) : (
+              "Copy Payload"
+            )}
           </button>
         </div>
       </div>

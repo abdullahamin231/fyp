@@ -17,23 +17,21 @@ export default async function PoliciesPage() {
   const rules = await listRules();
   return (
     <AppShell>
-      {/* Top ambient glow & title section */}
-      <div className="relative overflow-hidden pt-2">
-        <div className="absolute -top-12 -left-12 w-96 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -top-10 right-20 w-80 h-36 bg-secondary/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+      {/* Title section */}
+      <div className="pt-2">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-col gap-2 max-w-3xl">
             <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              Policy Management &amp; Governance
+              Policies
             </h1>
           </div>
           <div className="flex items-center gap-3">
             <Link
               href="/audit"
-              className="flex items-center gap-2 px-3.5 py-2 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-body-sm text-body-sm transition-colors shadow-sm"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-md border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm transition-colors"
             >
               <Icon name="history_edu" className="text-[18px]" />
-              <span>Global Audit</span>
+              <span>Audit Log</span>
             </Link>
           </div>
         </div>

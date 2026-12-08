@@ -51,7 +51,7 @@ type Preset = "divergences" | "neighbourhood";
 function eligibilityCaption(edge: ExplorerEdge): string {
   const pct = Math.round(edge.confidence * 100);
   if (edge.eligibility === "confirmed") {
-    return edge.provenance === "manual" ? "Manual link" : "100% Deterministic";
+    return edge.provenance === "manual" ? "Manual link" : "Linked by reference";
   }
   if (edge.eligibility === "system-confirmed") return `${pct}% System-confirmed`;
   if (edge.eligibility === "inferred") return `${pct}% Inferred`;

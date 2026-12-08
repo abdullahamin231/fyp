@@ -87,24 +87,19 @@ export function LinkWizard({
   return (
     <section
       id="link-wizard"
-      className="rounded-xl bg-surface-container-low p-4 shadow-xl relative overflow-hidden scroll-mt-24"
+      className="rounded-lg border border-outline-variant bg-surface-container-low p-4 scroll-mt-24"
     >
-      <div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-primary-container/10 blur-3xl pointer-events-none" />
-
       <div className="flex items-center justify-between pb-4 gap-4 flex-wrap">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary-container/30 flex items-center justify-center text-primary">
+          <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
             <Icon name="timeline" className="text-[20px]" />
           </div>
           <div>
             <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-              Create / Connect New Relationship
+              Create relationship
             </h2>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded bg-surface-container font-mono-code text-label-caps text-muted uppercase tracking-wider">
-          SYNAPSE-BUILDER
-        </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mt-2">

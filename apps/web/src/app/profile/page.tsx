@@ -16,13 +16,11 @@ export default async function ProfilePage() {
 
   return (
     <AppShell>
-      {/* Identity & role banner (asymmetric bento header) */}
-      <section className="relative overflow-hidden rounded-xl bg-surface-container shadow-xl">
-        <div className="absolute left-1/3 bottom-0 w-80 h-32 bg-secondary/5 blur-2xl pointer-events-none" />
-        <div className="relative p-4 sm:p-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0">
-            <div className="relative flex-shrink-0">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shadow-md bg-primary-container ring-2 ring-outline-variant grid place-items-center">
+      {/* Identity & role header */}
+      <section className="rounded-lg border border-outline-variant bg-surface-container-low p-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0">
+          <div className="flex-shrink-0">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg overflow-hidden bg-primary-container border border-outline-variant grid place-items-center">
                 <span className="font-headline-lg text-headline-lg text-on-primary-container font-bold tracking-tight">
                   {identity?.initials ?? ""}
                 </span>
@@ -62,21 +60,15 @@ export default async function ProfilePage() {
                 </h1>
               </div>
             )}
-          </div>
         </div>
       </section>
 
-      {/* Connected tool accounts (identity federation & OAuth mappings) */}
+      {/* Connected tool accounts */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="font-label-caps text-label-caps text-secondary uppercase font-bold tracking-widest">
-              Federated Identity
-            </span>
-            <h2 className="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight mt-1">
-              Connected Developer Tool Accounts
-            </h2>
-          </div>
+          <h2 className="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">
+            Connected tool accounts
+          </h2>
         </div>
         <ConnectedTools connections={identity?.connections ?? []} />
       </section>

@@ -120,7 +120,7 @@ export default async function ConflictInboxPage({
             className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant px-2.5 py-1.5 font-body-sm text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
           >
             <Icon name="notifications_active" className="text-[16px]" />
-            Live alerts
+            Open alerts
           </Link>
         }
         meta={

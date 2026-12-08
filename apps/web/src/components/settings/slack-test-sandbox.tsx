@@ -141,11 +141,12 @@ export function SlackTestSandbox() {
           </span>
         </button>
         <div
-          className={`text-center font-mono-code text-[12px] text-secondary py-1 ${
-            sendState === "sent" ? "animate-pulse" : "hidden"
+          className={`flex items-center justify-center gap-1 font-mono-code text-[12px] text-secondary py-1 ${
+            sendState === "sent" ? "" : "hidden"
           }`}
         >
-          ✓ Test payload dispatched
+          <Icon name="check" className="text-[14px]" />
+          <span>Test payload dispatched</span>
         </div>
       </div>
 

@@ -141,22 +141,13 @@ export function OnboardingWizard({
   }
 
   return (
-    <div className="relative">
-      {/* Top ambient glow */}
-      <div className="absolute -top-6 left-1/4 w-96 h-32 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -top-10 right-1/4 w-96 h-40 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
-
+    <div>
       {/* Wizard breadcrumb / setup timeline */}
-      <section className="w-full relative">
+      <section className="w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded bg-surface-container-highest font-mono-code text-eyebrow text-primary tracking-wider uppercase">
-                Pipeline Provisioning
-              </span>
-            </div>
             <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              Connect Workspace Ecosystem
+              Connect tools
             </h1>
           </div>
           <div className="flex items-center gap-3 bg-surface-container-low px-4 py-2 rounded-lg self-start md:self-auto">

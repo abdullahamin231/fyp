@@ -30,7 +30,7 @@ function SectionHeading({
   note,
   action,
 }: {
-  kicker: string;
+  kicker?: string;
   title: string;
   note?: string;
   action?: ReactNode;
@@ -38,9 +38,11 @@ function SectionHeading({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
       <div className="min-w-0">
-        <span className="font-label-caps text-label-caps uppercase text-muted tracking-wider">
-          {kicker}
-        </span>
+        {kicker ? (
+          <span className="font-label-caps text-label-caps uppercase text-muted tracking-wider">
+            {kicker}
+          </span>
+        ) : null}
         <h2 className="font-headline-md text-headline-md font-bold text-on-surface mt-0.5">
           {title}
         </h2>
@@ -60,31 +62,21 @@ export default async function EvaluationPage() {
 
   return (
     <AppShell>
-      {/* Restricted banner + actions */}
-      <div className="relative overflow-hidden rounded-xl bg-surface-container-low p-4 shadow-md">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-12 w-64 h-64 bg-secondary/5 rounded-full blur-2xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-mono-code text-label-caps uppercase tracking-wider font-bold">
-                System Benchmark &amp; Evaluation // Internal Dev Only
-              </span>
-              <span className="px-2 py-0.5 rounded bg-surface-container-highest text-muted font-mono-code text-micro-label">
-                RESTRICTED: NON-TENANT VISIBLE
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
-              System Evaluation &amp; Benchmark Metrics
-            </h1>
-          </div>
+      {/* Restricted header */}
+      <div className="rounded-lg border border-outline-variant bg-surface-container-low p-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+            System Evaluation &amp; Benchmark Metrics
+          </h1>
+          <p className="font-body-sm text-body-sm text-muted">
+            Internal benchmark view — not visible to tenants.
+          </p>
         </div>
       </div>
 
       {/* Headline metric tiles from evalMetrics */}
       <section aria-label="Evaluation metrics">
         <SectionHeading
-          kicker="Safety telemetry"
           title="Verdict gate and model behaviour"
           note="Counts over stored verdicts. They show how the gate and the model behaved, not how accurate the model is."
         />

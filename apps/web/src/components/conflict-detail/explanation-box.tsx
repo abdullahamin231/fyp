@@ -34,7 +34,7 @@ export function ExplanationBox({ finding, policy }: { finding: Finding; policy: 
                 Semantic explanation
               </span>
               <span className="px-1.5 py-0.2 rounded bg-surface-container-highest text-muted font-mono-code text-micro-label">
-                Deterministic rule graph
+                Policy rule
               </span>
             </div>
             <p className="text-on-surface font-body-lg text-body-lg leading-relaxed">

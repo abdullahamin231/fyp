@@ -25,12 +25,12 @@ export function ConnectedTools({ connections }: { connections: ConnectedAccount[
         return (
           <div
             key={`${connection.workspaceSlug}-${connection.provider}`}
-            className="rounded-xl bg-surface-container p-4 flex flex-col justify-between shadow-md hover:shadow-xl transition-all group"
+            className="rounded-lg border border-outline-variant bg-surface-container-low p-4 flex flex-col justify-between transition-colors hover:bg-surface-container group"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface group-hover:bg-primary-container transition-colors">
+                  <div className="w-9 h-9 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface">
                     <Icon name={tool.icon} className="text-[20px]" />
                   </div>
                   <div>
@@ -40,10 +40,6 @@ export function ConnectedTools({ connections }: { connections: ConnectedAccount[
                     </span>
                   </div>
                 </div>
-                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-caps text-eyebrow font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                  CONNECTED
-                </span>
               </div>
               <div className="space-y-2 py-2">
                 <div className="flex items-center justify-between text-body-sm">
