@@ -193,6 +193,9 @@ function graphRoutes(
     { table: "nodes", match: (c) => c.inFilters[0]?.[1].some((v) => v.startsWith("n-pr")) === true, data: prs },
     // commit-node existence check: the single-row nodes lookup by external_id.
     { table: "nodes", match: (c) => c.filters.some(([col, val]) => col === "external_id" && String(val).startsWith("commit:")), data: overrides.commitExists ? [NODES.commit] : [] },
+    // A cached test-run record is required alongside the commit when the
+    // analysis target has a test command.
+    { table: "nodes", match: (c) => c.filters.some(([col, val]) => col === "type" && val === "TestCase"), data: [{ payload: { command: "exit 1" } }] },
     // analysis target (workspace + repo). `null`/`[]` through maybeSingle means
     // "no row", which is the no-target case — not a query error.
     { table: "analysis_targets", data: overrides.hasTarget === false ? [] : [{ test_command: "exit 1" }] },
