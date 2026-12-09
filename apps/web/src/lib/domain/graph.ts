@@ -72,6 +72,11 @@ export interface ExplorerEdge extends Omit<GraphEdge, "label"> {
   confidence: number;
   provenance: "explicit" | "inferred" | "manual" | "reconciled";
   confirmedBy?: string;
+  /**
+   * Set on a display-only edge standing in for links through hidden nodes
+   * (the code symbols between a pull request and its tests): their labels.
+   */
+  via?: string[];
 }
 
 export interface ExplorerGraph extends GraphModel {

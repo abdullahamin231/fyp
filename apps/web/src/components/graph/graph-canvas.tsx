@@ -26,6 +26,7 @@ import {
   type PanelPosition,
 } from "@xyflow/react";
 import { Icon } from "@/components/ui/icon";
+import type { GroupFrame } from "./clusters";
 import type { Point } from "./geometry";
 import { eligibilityStyle, kindIcon, kindTone, toneClasses, toolName } from "./graph-styles";
 import type { ExplorerEdge, ExplorerNode, NodeTone } from "@/lib/domain/graph";
@@ -62,8 +63,59 @@ interface LinkData extends Record<string, unknown> {
   showLabel: boolean;
 }
 
+interface FrameData extends Record<string, unknown> {
+  frame: GroupFrame;
+  dimmed: boolean;
+  clickable: boolean;
+}
+
 type CardNode = Node<CardData, "card">;
+type FrameNode = Node<FrameData, "frame">;
+type FlowNode = CardNode | FrameNode;
 type LinkEdge = Edge<LinkData, "link">;
+
+/**
+ * The box drawn behind one group of linked nodes. Sits under the cards
+ * (negative z-index), cannot be dragged or selected; its header names the
+ * group and, when the explorer allows it, focuses the group on click.
+ */
+function GroupFrameBox({ data }: NodeProps<FrameNode>) {
+  const { frame, dimmed, clickable } = data;
+  return (
+    <div
+      style={{ width: frame.width, height: frame.height }}
+      className={[
+        "rounded-2xl border-2 transition-opacity",
+        frame.unlinked
+          ? "border-dashed border-outline-variant/50 bg-surface-container-low/20"
+          : frame.conflicts
+            ? "border-error/40 bg-error-container/5"
+            : "border-outline-variant/60 bg-surface-container-low/40",
+        dimmed ? "opacity-40" : "opacity-100",
+      ].join(" ")}
+    >
+      <div
+        data-frame-header
+        className={`flex items-center gap-2 px-4 pt-3 ${clickable ? "cursor-pointer" : ""}`}
+        title={clickable ? "Show only this group" : undefined}
+      >
+        <Icon
+          name={frame.unlinked ? "link_off" : "hub"}
+          className={`text-[16px] ${frame.conflicts ? "text-error" : "text-on-surface-variant"}`}
+        />
+        <span className="font-semibold text-[13px] text-on-surface truncate">{frame.title}</span>
+        {frame.subtitle ? (
+          <span className="font-mono-code text-micro-label text-muted truncate">{frame.subtitle}</span>
+        ) : null}
+        <span className="ml-auto shrink-0 font-mono-code text-micro-label text-muted">
+          {frame.count} node{frame.count === 1 ? "" : "s"}
+          {frame.conflicts ? ` · ${frame.conflicts} conflict${frame.conflicts === 1 ? "" : "s"}` : ""}
+        </span>
+        {clickable ? <Icon name="center_focus_strong" className="shrink-0 text-[16px] text-muted" /> : null}
+      </div>
+    </div>
+  );
+}
 
 const hiddenHandle =
   "w-1! h-1! min-w-0! min-h-0! border-0! bg-transparent! opacity-0! pointer-events-none!";
@@ -186,7 +238,7 @@ function LinkPath({ id, source, target, data }: EdgeProps<LinkEdge>) {
   );
 }
 
-const nodeTypes = { card: NodeCard };
+const nodeTypes = { card: NodeCard, frame: GroupFrameBox };
 const edgeTypes = { link: LinkPath };
 
 function CanvasControls({ position, onReset }: { position: PanelPosition; onReset: () => void }) {
@@ -243,6 +295,10 @@ export interface GraphCanvasProps {
   controlsPosition?: PanelPosition;
   minimapPosition?: PanelPosition;
   minimap?: boolean;
+  /** Boxes drawn behind groups of linked nodes. */
+  frames?: GroupFrame[];
+  /** Clicking a frame's header calls this with the group id. */
+  onFrameClick?: (groupId: string) => void;
   /** Overlay panels — rendered inside the canvas, above the graph. */
   children?: ReactNode;
 }
@@ -258,23 +314,42 @@ function Canvas({
   controlsPosition = "bottom-left",
   minimapPosition = "bottom-right",
   minimap = true,
+  frames = [],
+  onFrameClick,
   children,
 }: GraphCanvasProps) {
   const { fitView, getNode, setCenter, getZoom } = useReactFlow();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const clickedId = useRef<string | null>(null);
 
-  const layoutNodes = useMemo<CardNode[]>(
-    () =>
-      nodes.map((node) => ({
-        id: node.id,
-        type: "card",
-        position: positions.get(node.id) ?? { x: 0, y: 0 },
-        data: { node, dimmed: false, marked: false },
-      })),
-    [nodes, positions],
+  const layoutNodes = useMemo<FlowNode[]>(
+    () => [
+      ...frames.map(
+        (frame): FrameNode => ({
+          id: `frame:${frame.id}`,
+          type: "frame",
+          position: { x: frame.x, y: frame.y },
+          width: frame.width,
+          height: frame.height,
+          zIndex: -1,
+          draggable: false,
+          selectable: false,
+          focusable: false,
+          data: { frame, dimmed: false, clickable: !!onFrameClick },
+        }),
+      ),
+      ...nodes.map(
+        (node): CardNode => ({
+          id: node.id,
+          type: "card",
+          position: positions.get(node.id) ?? { x: 0, y: 0 },
+          data: { node, dimmed: false, marked: false },
+        }),
+      ),
+    ],
+    [nodes, positions, frames, onFrameClick],
   );
-  const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<CardNode>(layoutNodes);
+  const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<FlowNode>(layoutNodes);
 
   // A new layout (mode, filters, data) replaces dragged positions, keeping the
   // measured sizes so cards stay visible, then refits once every card is measured.
@@ -324,15 +399,19 @@ function Canvas({
 
   const renderedNodes = useMemo(
     () =>
-      flowNodes.map((node) => ({
-        ...node,
-        selected: node.id === selectedId,
-        data: {
-          ...node.data,
-          dimmed: focusSet !== null && !focusSet.has(node.id),
-          marked: node.id === markedId,
-        },
-      })),
+      flowNodes.map((node): FlowNode =>
+        node.type === "frame"
+          ? { ...node, data: { ...node.data, dimmed: focusSet !== null } }
+          : {
+              ...node,
+              selected: node.id === selectedId,
+              data: {
+                ...node.data,
+                dimmed: focusSet !== null && !focusSet.has(node.id),
+                marked: node.id === markedId,
+              },
+            },
+      ),
     [flowNodes, selectedId, focusSet, markedId],
   );
 
@@ -378,12 +457,21 @@ function Canvas({
       nodesConnectable={false}
       elementsSelectable
       onlyRenderVisibleElements={nodes.length > 300}
-      onNodeClick={(_, node) => {
+      onNodeClick={(event, node) => {
+        if (node.type === "frame") {
+          // Only the header focuses the group; the rest of the box acts like the background.
+          const onHeader = (event.target as HTMLElement).closest("[data-frame-header]");
+          if (onHeader && onFrameClick) onFrameClick((node as FrameNode).data.frame.id);
+          else onSelect(null);
+          return;
+        }
         clickedId.current = node.id;
         onSelect(node.id);
       }}
       onPaneClick={() => onSelect(null)}
-      onNodeMouseEnter={(_, node) => setHoveredId(node.id)}
+      onNodeMouseEnter={(_, node) => {
+        if (node.type !== "frame") setHoveredId(node.id);
+      }}
       onNodeMouseLeave={() => setHoveredId(null)}
       proOptions={{ hideAttribution: true }}
       className="unify-flow"
@@ -399,7 +487,9 @@ function Canvas({
           position={minimapPosition}
           pannable
           zoomable
-          nodeColor={(node) => toneVar[kindTone[(node as CardNode).data.node.kind]]}
+          nodeColor={(node) =>
+            node.type === "frame" ? "transparent" : toneVar[kindTone[(node as CardNode).data.node.kind]]
+          }
           nodeStrokeWidth={0}
           nodeBorderRadius={6}
           bgColor="var(--color-surface-container-low)"
