@@ -49,6 +49,7 @@ Rules:
 - Do not use any tools and do not run commands. Everything you need is in the packet.
 - Write nothing before or after the JSON object: no prose, no markdown fences, no comments.
 - Every span in the packet is printed as a header line: [spanId] (kind) file#symbol:startLine-endLine sha256=<digest>, followed by its text.
+- Repeat the header's file exactly, including the literal "(test run)" for test-run spans. Repeat null for missing symbol and line fields.
 - spanId is the text inside the square brackets, copied exactly (for example SYM-01#card). Do not invent ids such as commit hashes or hunk labels.
 - slot is the "## SLOT_NAME" heading the span appears under, copied exactly (for example SYMBOL_CARDS, DIFF_HUNKS, TEST_EVIDENCE). It is never the (kind) label.
 - file, symbol, startLine and endLine repeat that header. symbol and startLine/endLine are null when the header has no #symbol or :range.

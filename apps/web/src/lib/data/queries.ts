@@ -112,11 +112,12 @@ export async function listFindings(limit = 50): Promise<Finding[]> {
   if (res.error) throw new Error(`findings: ${res.error.message}`);
   const rows = (res.data ?? []) as FindingRow[];
 
-  const { verdicts, packets } = await loadVerdictContext(
-    rows.map((row) => row.verdict_id).filter((id): id is string => id !== null),
-  );
-  const nodes = await loadNodes(rows.map((row) => row.subject_node_id));
-  const linked = await loadLinked(rows.filter((row) => row.origin === "rule").map((row) => row.subject_node_id));
+  // Independent lookups: run them together, not one network round trip after another.
+  const [{ verdicts, packets }, nodes, linked] = await Promise.all([
+    loadVerdictContext(rows.map((row) => row.verdict_id).filter((id): id is string => id !== null)),
+    loadNodes(rows.map((row) => row.subject_node_id)),
+    loadLinked(rows.filter((row) => row.origin === "rule").map((row) => row.subject_node_id)),
+  ]);
 
   return rows.map((row) =>
     findingView(row, {
@@ -142,13 +143,13 @@ export async function getFindingDetail(id: string): Promise<FindingDetail | null
   const row = res.data as FindingRow | null;
   if (!row) return null;
 
-  const { verdicts, packets } = await loadVerdictContext(
-    row.verdict_id ? [row.verdict_id] : [],
-  );
+  const [{ verdicts, packets }, nodes, linked] = await Promise.all([
+    loadVerdictContext(row.verdict_id ? [row.verdict_id] : []),
+    loadNodes([row.subject_node_id]),
+    row.origin === "rule" ? loadLinked([row.subject_node_id]) : Promise.resolve(new Map<string, NodeRow[]>()),
+  ]);
   const verdict = row.verdict_id ? (verdicts.get(row.verdict_id) ?? null) : null;
   const packet = verdict ? (packets.get(verdict.packet_id) ?? null) : null;
-  const nodes = await loadNodes([row.subject_node_id]);
-  const linked = row.origin === "rule" ? await loadLinked([row.subject_node_id]) : new Map<string, NodeRow[]>();
 
   let passes: PassRow[] = [];
   if (verdict?.job_id) {
