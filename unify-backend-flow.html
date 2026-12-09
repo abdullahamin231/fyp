@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIFY — Backend cycle: Jira → Figma → PR → verdict</title>
+<style>
+  :root{
+    --bg:#0a0e13; --panel:#101823; --panel2:#0d141d; --line:#223141; --tx:#dbe7f3; --mut:#8ba3b8;
+    --jira:#4c9aff; --figma:#b57bff; --gh:#3fb950; --db:#39c5cf; --worker:#e3b341; --bad:#f85149; --ok:#3fb950;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:80px}
+  body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:#7cc4ff;text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.86em;background:#16202c;border:1px solid #223141;border-radius:4px;padding:.1em .35em}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
+  h1{font-size:clamp(28px,4vw,44px);margin:0 0 10px}
+  h2{font-size:26px;margin:0 0 6px;padding-top:8px}
+  h3{font-size:18px;margin:28px 0 8px;color:#cfe0f0}
+  p{margin:10px 0;color:#c6d6e5}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0;color:#c6d6e5}
+  .shell{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1500px;margin:0 auto}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--line);background:var(--panel2)}
+  nav .brand{font-weight:800;letter-spacing:.08em;font-size:12px;color:var(--mut);margin-bottom:14px}
+  nav a{display:block;color:#9fb4c8;font-size:13.5px;padding:5px 8px;border-radius:6px}
+  nav a:hover{background:#16202c;color:#fff;text-decoration:none}
+  nav .grp{margin-top:16px;font-size:10px;letter-spacing:.12em;color:#5d7286;font-weight:700}
+  main{padding:40px 48px 120px;min-width:0}
+  header.hero{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:28px}
+  .kicker{font:700 11px/1 var(--mono);letter-spacing:.16em;color:var(--db);text-transform:uppercase}
+  .lede{font-size:18px;color:#b7c9da;max-width:900px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .tag{font:600 11px/1 var(--mono);padding:6px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:#0e1620}
+  .tag.i{border-color:#1f4d73;color:#7cc4ff}
+  .tag.f{border-color:#4b2f73;color:#c9a4ff}
+  .tag.g{border-color:#245c33;color:#6fdb85}
+  section{margin:52px 0;scroll-margin-top:80px}
+  .sub{color:var(--mut);font-size:14px;margin:2px 0 18px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card h4{margin:0 0 8px;font-size:14px;letter-spacing:.02em}
+  .card p{font-size:14px;margin:6px 0;color:#b9cbdc}
+  .card .meta{font:11px/1.5 var(--mono);color:#6f859a}
+  .box{border-left:3px solid var(--db);background:#0d1a21;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+  .box.warn{border-color:var(--worker);background:#1c180d}
+  .box.bad{border-color:var(--bad);background:#1d1113}
+  .box.ok{border-color:var(--ok);background:#0d1a12}
+  .box strong{color:#fff}
+  pre{margin:10px 0 18px;background:#070b10;border:1px solid var(--line);border-radius:8px;overflow:auto}
+  pre code{display:block;padding:16px 18px;background:none;border:0;font-size:12.5px;line-height:1.62;color:#c9d8e6;white-space:pre}
+  .fname{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#0e1620;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:7px 12px;font:11.5px/1.3 var(--mono);color:#7f97ac;margin-top:14px}
+  .fname + pre{margin-top:0;border-radius:0 0 8px 8px}
+  .cm{color:#5d7286}.kw{color:#ff7b72}.st{color:#a5d6ff}.fn{color:#d2a8ff}.num{color:#79c0ff}
+  table{width:100%;border-collapse:collapse;margin:14px 0 24px;font-size:13.5px}
+  th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid #1b2836}
+  th{color:#8ba3b8;font:700 10.5px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;border-bottom-color:#2a3d50}
+  td code{font-size:11.5px}
+  tr:hover td{background:#0f1721}
+  .seq{position:relative;margin:18px 0}
+  .step{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;position:relative;padding:0 0 20px}
+  .step:before{content:"";position:absolute;left:29px;top:36px;bottom:0;width:1px;background:#223141}
+  .step:last-child:before{display:none}
+  .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);border:1px solid #2b4358;background:#101c28;color:#9fc3e2;position:relative;z-index:1;margin-left:11px}
+  .step h4{margin:6px 0 4px;font-size:15px}
+  .step p{margin:3px 0;font-size:14px}
+  .pill{display:inline-block;font:600 10px/1 var(--mono);padding:4px 7px;border-radius:99px;margin:0 4px 4px 0;border:1px solid}
+  .p-j{color:#9ecbff;border-color:#25517c;background:#0d1b2a}
+  .p-f{color:#d5b8ff;border-color:#4a2f70;background:#180f26}
+  .p-g{color:#8ee8a1;border-color:#245c33;background:#0c1a10}
+  .p-d{color:#8fe3e8;border-color:#1d5a60;background:#081a1c}
+  .p-w{color:#f3d27a;border-color:#6b5319;background:#1b1708}
+  .p-r{color:#ff9c96;border-color:#6e2a26;background:#1d0f0e}
+  .flowsvg{width:100%;height:auto;background:#070b10;border:1px solid var(--line);border-radius:12px;margin:18px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:8px 0 0}
+  .legend b{font-weight:700}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#0c131c;margin:12px 0}
+  summary{cursor:pointer;color:#a9c2d8;font-size:14px;font-weight:600}
+  details[open] summary{margin-bottom:8px}
+  .src{font:11px/1.6 var(--mono);color:#6f859a;margin-top:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mini{font-size:12.5px;color:#93a9bd}
+  .kbd{font:600 11px var(--mono);border:1px solid #33495e;border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:#b9cfdf;background:#111b26}
+  @media (max-width:1000px){.shell{grid-template-columns:1fr}nav{display:none}main{padding:28px 20px 80px}.g2,.g3,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav>
+  <div class="brand">UNIFY / BACKEND</div>
+  <a href="#map">0 · System map</a>
+  <a href="#model">1 · Data model</a>
+  <div class="grp">INGEST</div>
+  <a href="#webhook">2 · Webhook front door</a>
+  <a href="#jira">3 · Jira → ticket + criteria</a>
+  <a href="#figma">4 · Figma → design nodes</a>
+  <a href="#pr">5 · PR → TRACKS link</a>
+  <div class="grp">VERIFY</div>
+  <a href="#queue">6 · Queue semantics</a>
+  <a href="#worker">7 · Worker run</a>
+  <a href="#packet">8 · Evidence packet</a>
+  <a href="#loop">9 · Model loop</a>
+  <a href="#gate">10 · Verdict gate</a>
+  <a href="#persist">11 · Publish + findings</a>
+  <div class="grp">REFERENCE</div>
+  <a href="#timeline">12 · One concrete cycle</a>
+  <a href="#failures">13 · Failure matrix</a>
+  <a href="#rules">14 · Rules 1/2/3</a>
+  <a href="#files">15 · Source index</a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="kicker">UNIFY · cross-tool change assurance</div>
+  <h1>Jira ticket → Figma frame → pull request → local verdict</h1>
+  <p class="lede">This is the backend execution path only. It follows one acceptance criterion from the moment it is typed into Jira until a local model's answer is either accepted as a <code>SUPPORTED</code> / <code>CONTRADICTED</code> verdict or downgraded to <code>INSUFFICIENT_EVIDENCE</code>. Every claim below is anchored to a file in this repository; links are repo-relative (open this HTML from the repo root).</p>
+  <div class="tags">
+    <span class="tag i">Jira Cloud webhook</span>
+    <span class="tag f">Figma polling + webhook</span>
+    <span class="tag g">GitHub PR webhook</span>
+    <span class="tag">Next.js route handlers</span>
+    <span class="tag">Supabase Postgres + RPC</span>
+    <span class="tag">Node worker</span>
+    <span class="tag">Ollama · local model</span>
+  </div>
+</header>
+
+<!-- ===================================================================== -->
+<section id="map">
+  <h2>0 · System map</h2>
+  <p class="sub">Four processes, three vendors, one graph. The web app never runs a model; the worker never talks to a vendor webhook.</p>
+
+<svg class="flowsvg" viewBox="0 0 1240 560" role="img" aria-label="Architecture diagram: vendors to ingress to Postgres to worker to model to gate">
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#4f6a83"/>
+    </marker>
+    <marker id="ar2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#e3b341"/>
+    </marker>
+  </defs>
+  <style>
+    .bx{fill:#101a25;stroke:#2a3d50;stroke-width:1.2;rx:10}
+    .ttl{fill:#dbe7f3;font:700 14px system-ui}
+    .sm{fill:#8ba3b8;font:12px ui-monospace,monospace}
+    .xs{fill:#6f859a;font:11px ui-monospace,monospace}
+    .ln{stroke:#4f6a83;stroke-width:1.4;fill:none;marker-end:url(#ar)}
+    .ln2{stroke:#e3b341;stroke-width:1.4;fill:none;marker-end:url(#ar2)}
+    .dash{stroke-dasharray:5 5}
+  </style>
+
+  <!-- vendors -->
+  <rect class="bx" x="18" y="40" width="196" height="92" rx="10"/>
+  <text class="ttl" x="34" y="68">Jira</text>
+  <text class="xs" x="34" y="88">issue_created / updated / deleted</text>
+  <text class="xs" x="34" y="105">HMAC-SHA256 · X-Hub-Signature</text>
+
+  <rect class="bx" x="18" y="160" width="196" height="110" rx="10"/>
+  <text class="ttl" x="34" y="188">Figma</text>
+  <text class="xs" x="34" y="208">FILE_VERSION_UPDATE</text>
+  <text class="xs" x="34" y="225">DEV_MODE_STATUS_UPDATE</text>
+  <text class="xs" x="34" y="246">poll: /v1/files/:key/versions</text>
+
+  <rect class="bx" x="18" y="298" width="196" height="110" rx="10"/>
+  <text class="ttl" x="34" y="326">GitHub</text>
+  <text class="xs" x="34" y="346">pull_request (opened, sync, closed)</text>
+  <text class="xs" x="34" y="363">push</text>
+  <text class="xs" x="34" y="384">X-Hub-Signature-256</text>
+
+  <!-- ingress -->
+  <rect class="bx" x="292" y="40" width="256" height="368" rx="10"/>
+  <text class="ttl" x="310" y="68">apps/web · Next.js</text>
+  <text class="sm" x="310" y="94">POST /api/webhooks/:provider/:ws</text>
+  <text class="xs" x="310" y="116">1 verify signature/passcode</text>
+  <text class="xs" x="310" y="135">2 normalise → event envelope</text>
+  <text class="xs" x="310" y="154">3 events + integration_deliveries</text>
+  <text class="xs" x="310" y="173">4 provider pipeline</text>
+  <text class="sm" x="310" y="205">lib/integrations/pipeline.ts</text>
+  <text class="xs" x="310" y="227">ingest_jira_issue() RPC</text>
+  <text class="xs" x="310" y="246">link_pull_request_event() RPC</text>
+  <text class="xs" x="310" y="265">linkFigmaRefs() → CONSTRAINS</text>
+  <text class="xs" x="310" y="284">enqueue_verification() RPC</text>
+  <text class="sm" x="310" y="316">npm run poll (loop process)</text>
+  <text class="xs" x="310" y="338">GitHub + Jira reconcile</text>
+  <text class="xs" x="310" y="357">Figma file poll + project</text>
+  <text class="xs" x="310" y="376">rule grace-period sweeps</text>
+
+  <!-- db -->
+  <rect class="bx" x="598" y="40" width="270" height="368" rx="10"/>
+  <text class="ttl" x="616" y="68">Supabase Postgres</text>
+  <text class="sm" x="616" y="94">versioned property graph</text>
+  <text class="xs" x="616" y="118">nodes (ws, type, external_id)</text>
+  <text class="xs" x="616" y="137">edges (type, source_class, resolver)</text>
+  <text class="xs" x="616" y="156">events + integration_deliveries</text>
+  <text class="xs" x="616" y="175">artifact_snapshots (append-only)</text>
+  <text class="xs" x="616" y="194">checkpoints (freshness)</text>
+  <text class="xs" x="616" y="213">verification_jobs (queue)</text>
+  <text class="xs" x="616" y="232">context_packets · verifier_passes</text>
+  <text class="xs" x="616" y="251">verdicts · findings</text>
+  <text class="sm" x="616" y="283">RPCs own transactions:</text>
+  <text class="xs" x="616" y="305">ingest = event + nodes + enqueue</text>
+  <text class="xs" x="616" y="324">link = event + PR + TRACKS</text>
+  <text class="xs" x="616" y="343">publish = analyser nodes + edges</text>
+  <text class="xs" x="616" y="362">complete = verdict + finding</text>
+  <text class="xs" x="616" y="381">claim = FOR UPDATE SKIP LOCKED</text>
+
+  <!-- worker -->
+  <rect class="bx" x="918" y="40" width="300" height="152" rx="10"/>
+  <text class="ttl" x="936" y="68">apps/worker</text>
+  <text class="xs" x="936" y="90">claim → criterion guard</text>
+  <text class="xs" x="936" y="109">→ ensureEvidence() (clone + analyse)</text>
+  <text class="xs" x="936" y="128">→ packet assembly (budgets + hashes)</text>
+  <text class="xs" x="936" y="147">→ bounded 1–3 pass loop</text>
+  <text class="xs" x="936" y="166">→ gate → complete_verification_job</text>
+
+  <!-- model -->
+  <rect class="bx" x="918" y="224" width="300" height="84" rx="10"/>
+  <text class="ttl" x="936" y="252">Ollama · 127.0.0.1:11434</text>
+  <text class="xs" x="936" y="273">POST /api/chat · format=json</text>
+  <text class="xs" x="936" y="292">temperature 0 · 180 s · no fallback</text>
+
+  <!-- gate -->
+  <rect class="bx" x="918" y="340" width="300" height="68" rx="10"/>
+  <text class="ttl" x="936" y="368">gate + verdict</text>
+  <text class="xs" x="936" y="388">may only lower a status; never raises</text>
+
+  <!-- arrows -->
+  <path class="ln" d="M214,86 C250,86 258,86 290,86"/>
+  <path class="ln" d="M214,215 C250,215 258,200 290,200"/>
+  <path class="ln" d="M214,353 C250,353 258,330 290,330"/>
+  <path class="ln" d="M548,150 C570,150 578,150 596,150"/>
+  <path class="ln" d="M548,300 C570,300 578,300 596,300"/>
+  <path class="ln" d="M868,130 C892,130 900,130 916,130"/>
+  <path class="ln" d="M1068,192 L1068,222"/>
+  <path class="ln2" d="M1068,308 L1068,338"/>
+  <path class="ln dash" d="M918,374 C880,374 884,330 870,310"/>
+
+  <text class="xs" x="222" y="78">webhook</text>
+  <text class="xs" x="222" y="207">webhook</text>
+  <text class="xs" x="222" y="345">webhook</text>
+  <text class="xs" x="556" y="142">RPC</text>
+  <text class="xs" x="884" y="122">claim</text>
+  <text class="xs" x="1080" y="216">prompt</text>
+  <text class="xs" x="1080" y="330">raw output</text>
+  <text class="xs" x="800" y="368">verdict</text>
+</svg>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--jira)"></span><b>Jira</b> work item source</span>
+    <span><span class="dot" style="background:var(--figma)"></span><b>Figma</b> design intent</span>
+    <span><span class="dot" style="background:var(--gh)"></span><b>GitHub</b> code change</span>
+    <span><span class="dot" style="background:var(--db)"></span><b>Postgres</b> graph + queue</span>
+    <span><span class="dot" style="background:var(--worker)"></span><b>Worker</b> analysis + model</span>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card">
+      <h4>Authority split</h4>
+      <p>The web app runs only on request (or in the poll loop). It has no git access, so it cannot produce code evidence. The worker has git, but no public endpoint. Moving the boundary here means a webhook never blocks on model inference.</p>
+      <div class="meta">apps/web/src/app/api/webhooks/[provider]/[workspaceId]/route.ts:19</div>
+    </div>
+    <div class="card">
+      <h4>One transaction per state change</h4>
+      <p>Anything that must not half-happen is a Postgres function: ingest a Jira issue, link a PR, publish analysis, complete a verification. Supabase's JS client sends each statement as its own transaction, so these live in SQL.</p>
+      <div class="meta">supabase/migrations/00015, 00016, 00036, 00039</div>
+    </div>
+    <div class="card">
+      <h4>Durable work queue</h4>
+      <p>A webhook never calls the model. It writes <code>verification_jobs</code> rows pinned to a criterion revision and a commit pair. The worker claims them at its own pace, and a crash leaves the row recoverable.</p>
+      <div class="meta">supabase/migrations/00013, 00017, 00039</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="model">
+  <h2>1 · Data model you must hold in your head</h2>
+  <p class="sub">Everything else is a write to one of these tables. Read this before the flows.</p>
+
+  <table>
+    <thead><tr><th>Table</th><th>What one row is</th><th>Identity / invariants</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>nodes</code></td>
+        <td>An artefact: <code>Ticket</code>, <code>Criterion</code>, <code>Requirement</code>, <code>PullRequest</code>, <code>Commit</code>, <code>CodeSymbol</code>, <code>TestCase</code>, <code>DesignArtifact</code>, <code>DesignConstraint</code>, <code>Person</code>.</td>
+        <td><code>unique(workspace_id, type, external_id)</code>. <code>version</code> pins a commit/design/issue revision. <code>payload.slotItems</code> is what the packet builder reads. <code>valid_to</code> retires without deleting.</td>
+      </tr>
+      <tr>
+        <td><code>edges</code></td>
+        <td>A typed relation: <code>TRACKS</code> (PR→ticket), <code>REFERENCES</code> (ticket→criterion), <code>CONSTRAINS</code> (design→ticket), <code>IMPLEMENTS</code> (PR→design/symbol/test), <code>PART_OF</code>, <code>COVERS</code>.</td>
+        <td>Partial unique index on the <em>current</em> <code>(from_id,to_id,type)</code>; a dismissed edge keeps the slot so a later webhook cannot silently revive it.</td>
+      </tr>
+      <tr>
+        <td><code>edges.source_class</code> + <code>resolver</code></td>
+        <td>Provenance of the link. <code>observed</code> = a human typed the reference; <code>derived</code> = the system read it out of the artefact text; <code>inferred</code> = heuristic; <code>system</code> = reconciliation.</td>
+        <td>Eligibility is computed, not stored: <code>confirmed</code> if resolver is <code>user:*</code>; otherwise <code>observed</code>/<code>derived</code> → <code>system-confirmed</code>; <code>inferred</code> → not decisive.</td>
+      </tr>
+      <tr>
+        <td><code>events</code></td>
+        <td>The append-only normalised log. One row per vendor delivery, plus the Jira keys it mentioned.</td>
+        <td><code>unique(workspace_id, source_tool, vendor_delivery_id)</code> makes replay a no-op.</td>
+      </tr>
+      <tr>
+        <td><code>integration_deliveries</code></td>
+        <td>The raw payload as received (webhook secret stripped).</td>
+        <td><code>unique(workspace_id, provider, vendor_delivery_id)</code>. This is also how the Jira path recovers a PR's base SHA later.</td>
+      </tr>
+      <tr>
+        <td><code>artifact_snapshots</code></td>
+        <td>Immutable content of a node at one version, with <code>content_hash</code>.</td>
+        <td><code>unique(node_id, version)</code>; insert-only. Rule 1 compares hashes across two versions.</td>
+      </tr>
+      <tr>
+        <td><code>checkpoints</code></td>
+        <td>Freshness watermark per <code>(workspace, source_tool, resource_id)</code>: last event id, last success, stale flag.</td>
+        <td>No row = <code>UNKNOWN</code> freshness. Any stale row = <code>STALE</code>, and the gate refuses a decisive verdict.</td>
+      </tr>
+      <tr>
+        <td><code>verification_jobs</code></td>
+        <td>One request to verify one criterion at one <code>(base, head)</code>.</td>
+        <td>Pins <code>criterion_version</code> and <code>criterion_text</code>. Deduped while queued/running; a finished job gets a new row on re-enqueue.</td>
+      </tr>
+      <tr>
+        <td><code>context_packets</code> / <code>verifier_passes</code></td>
+        <td>Exactly what the model saw, and exactly what it returned per pass.</td>
+        <td>Append-only. Packet manifest includes admitted <em>and omitted</em> items; pass rows include raw output even when unparseable.</td>
+      </tr>
+      <tr>
+        <td><code>verdicts</code> / <code>findings</code></td>
+        <td>The gated answer, and the reviewer-visible item derived from it.</td>
+        <td>Verdict is immutable. Every verdict creates a finding; older open verdict-findings on the same criterion are superseded in the same transaction.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>The one-sentence invariant.</strong> A decisive verdict may only rest on evidence that was physically in a hashed packet, cited by a span id that exists in that packet, with a matching content hash, on links that are system-confirmed or user-confirmed, with no stale source. The gate is the only writer of a decisive status.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="webhook">
+  <h2>2 · The webhook front door</h2>
+  <p class="sub">One route handles all three vendors. The provider is a path segment, and so is the workspace UUID.</p>
+
+  <div class="fname"><span>apps/web/src/app/api/webhooks/[provider]/[workspaceId]/route.ts</span><span>L19–L104</span></div>
+<pre><code><span class="cm">// POST /api/webhooks/{jira|figma|github}/{workspace-uuid}</span>
+export async function POST(request, { params }) {
+  const { provider, workspaceId } = await params;
+  if (!isProvider(provider)) return 404;
+
+  const rawBody = Buffer.from(await request.arrayBuffer());
+  if (rawBody.byteLength &gt; 10 * 1024 * 1024) return 413;   <span class="cm">// 10 MiB cap</span>
+
+  <span class="cm">// 1. Secret comes from integration_connections, never from the request.</span>
+  const secret  = await connectionForWebhook(workspaceId, provider);
+  const adapter = adapters[provider];
+  adapter.verify(rawBody, request.headers, secret);           <span class="cm">// throws → 401</span>
+
+  <span class="cm">// 2. Vendor payload → NormalizedIntegrationEvent[]</span>
+  const payload = JSON.parse(rawBody.toString("utf8"));
+  let events = adapter.normalise(payload, new Date(), request.headers);
+
+  <span class="cm">// 3. GitHub PR is special: the linker records the event itself, inside its</span>
+  <span class="cm">//    single transaction. Pre-inserting it here would look like a duplicate.</span>
+  const isPR = provider === "github" &amp;&amp; events[0]?.entityType === "pull_request";
+  if (!isPR) events = await upsertNormalizedEvents(db, workspaceId, provider, events, rawHash);
+
+  <span class="cm">// 4. Raw receipt (secret stripped). Deduped per workspace+provider+delivery.</span>
+  await persistDelivery({ workspaceId, provider, deliveryId, eventId, payload });
+
+  <span class="cm">// 5. Provider-specific state change.</span>
+  if (isPR)               pipeline = await processPullRequestDelivery(...);
+  if (provider === "jira")  pipeline.ticket = await ingestJiraIssue(...);
+  if (provider === "figma") await recordCheckpoint(...);
+
+  return { accepted: true, events: events.length, ...pipeline };
+}</code></pre>
+
+  <h3>2.1 Signature verification, per vendor</h3>
+  <table>
+    <thead><tr><th>Vendor</th><th>Check</th><th>Secret source</th><th>Failure</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub</td><td>HMAC-SHA256 over the <em>raw bytes</em>, header <code>X-Hub-Signature-256: sha256=&lt;hex&gt;</code></td><td><code>integration_connections.webhook_secret_ciphertext</code></td><td>401</td></tr>
+      <tr><td>Jira</td><td>HMAC-SHA256, header <code>X-Hub-Signature: sha256=&lt;hex&gt;</code></td><td>same</td><td>401</td></tr>
+      <tr><td>Figma v2</td><td>Passcode echoed in the JSON body; <code>timingSafeEqual</code> against the stored secret</td><td>same</td><td>401</td></tr>
+    </tbody>
+  </table>
+  <p class="mini">The body must be verified before JSON parsing, which is why the route reads <code>arrayBuffer()</code> first. Note: despite the <code>*_ciphertext</code> column names, <code>packages/contracts/src/secret-box.ts</code> currently makes <code>encryptSecret</code> the identity function — secrets are stored in plain text and the names are kept for a later encryption pass.</p>
+
+  <h3>2.2 Delivery identity and replay</h3>
+  <div class="two">
+    <div>
+      <ul>
+        <li>Event id = <code>`${provider}:${delivery}:${entityType}:${entityId}:${action}`</code>, then prefixed with the workspace when stored: <code>`${workspaceId}:${eventId}`</code>.</li>
+        <li>Delivery id is the vendor's stable id: GitHub <code>X-GitHub-Delivery</code>; Jira <code>X-Atlassian-Webhook-Identifier</code> or a SHA-256 of the body; Figma <code>id</code> or a composite of file+node+version+event.</li>
+        <li>A true redelivery collides on <code>unique(workspace_id, source_tool, vendor_delivery_id)</code> and is recorded once.</li>
+      </ul>
+    </div>
+    <div class="box warn" style="margin:0">
+      <strong>Why the workspace is in the identity.</strong> Two UNIFY workspaces may connect the same Jira site, or the same GitHub repo. The same vendor delivery is therefore valid in both, and must produce two independent graph changes. Migration 00035 moved the uniqueness from global to workspace-scoped; 00037 added the workspace prefix to event ids.
+    </div>
+  </div>
+
+  <h3>2.3 Adapters are pure functions</h3>
+  <p>Each adapter is <code>verify()</code> + <code>normalise(payload, receivedAt, headers)</code>. No database access, so the payload-to-event mapping is unit-testable. Example, Jira:</p>
+
+  <div class="fname"><span>apps/web/src/lib/integrations/adapters.ts</span><span>L89–L124</span></div>
+<pre><code>normalise(payload, receivedAt, headers) {
+  const delivery = headers.get("x-atlassian-webhook-identifier")
+                ?? `body:${rawHash(body)}`;              <span class="cm">// stable identity</span>
+  const key  = text(issue.key); if (!key) return [];
+  const item = changelog.items.find(i =&gt; i.field === "status");
+
+  return [{
+    eventId: `jira:${delivery}:ticket:${key}:${eventName}`,
+    version: fields.updated ?? occurredAt,   <span class="cm">// Jira's issue timestamp — used for ordering (00038)</span>
+    stateBefore: item?.fromString,
+    stateAfter:  item?.toString,             <span class="cm">// from changelog, not a second GET</span>
+    actor: user.accountId,                   <span class="cm">// stable id, not display name</span>
+    references: refsFrom(summary, description, comments),
+    payload: { ...body, actors: jiraIssueActors(body) },
+  }];
+}</code></pre>
+
+  <div class="box">
+    <strong>Precedence rule.</strong> GitHub and Jira normalise into <code>events</code>, then run a pipeline. Figma webhooks only record the event and a checkpoint — design projection happens on the poll path (next sections), because a webhook tells you a version exists but not what is inside it.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="jira">
+  <h2>3 · New Jira ticket → Ticket + Criterion nodes</h2>
+  <p class="sub">This is the start of the user's scenario. The ticket key is what everything else links to.</p>
+
+  <div class="seq">
+    <div class="step"><div class="n">1</div><div>
+      <h4>Parse the issue into a sync object</h4>
+      <p><code>jiraIssueSync()</code> reduces the webhook body to <code>{ key, kind, version, status, statusCategory, owner, payload, criteria }</code>. <code>kind</code> is <code>nfr</code> when the issue carries the label <code>nfr</code>, <code>partial</code> when the payload has no labels (comment webhooks), otherwise <code>ticket</code>.</p>
+      <p><code>version</code> is <code>fields.updated</code> — Jira's timestamp — which migration 00038 uses to reject an out-of-order delivery. <code>statusCategory</code> comes from Jira's own grouping (<code>new</code>, <code>indeterminate</code>, <code>done</code>).</p>
+      <div class="src">apps/web/src/lib/integrations/jira-issue.ts:56–104</div>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div>
+      <h4>Extract acceptance criteria deterministically</h4>
+      <p>Two sources only: a workspace-configured custom field, or a strictly delimited <code>Acceptance Criteria</code> section in the description. The reader stops at the first block that is not a list item, so a later “Notes” paragraph cannot leak in. Max 20. Nothing is paraphrased, merged or reordered.</p>
+      <p>If the body has no <code>description</code> field at all (comment webhook), the extractor returns <code>null</code> — not <code>[]</code> — so the database leaves existing criteria untouched instead of retiring them.</p>
+      <div class="src">apps/web/src/lib/integrations/criteria.ts:190–239</div>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div>
+      <h4>Find Figma references now, while the text is in hand</h4>
+      <p><code>figmaRefsIn(summary + description)</code> extracts every Figma URL, including wiki-link syntax, and converts the URL's <code>node-id=12-34</code> to the API form <code>12:34</code>. These go into the Ticket payload as <code>figmaRefs</code>; the link is not created yet because the design node may not exist.</p>
+      <div class="src">apps/web/src/lib/integrations/figma-design.ts:27–43</div>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div>
+      <h4>One RPC applies the issue</h4>
+      <p><code>ingest_jira_issue(workspace, event, issue)</code> runs in a single transaction, serialised per <code>(workspace, jira key)</code> by an advisory lock. It upserts the <code>Ticket</code> node (reviving it if it was retired), retires a <code>Requirement</code> with the same key, then calls <code>sync_ticket_criteria</code>.</p>
+      <p>Criteria identity is positional: <code>UNI-7/AC-1</code>, <code>UNI-7/AC-2</code>. A reorder is therefore a text change on each position, not a move — verdicts refer to positions, so guessing intent across positions would be wrong.</p>
+      <div class="src">supabase/migrations/00036_ingest_jira_issue.sql:173–268, 37–171</div>
+    </div></div>
+
+    <div class="step"><div class="n">5</div><div>
+      <h4>Criteria diff → create / change / retire, and fan out to PRs</h4>
+      <p>For each position: insert if new, update if the text changed (or it was retired and came back), skip if unchanged. Each write gets a snapshot with <code>sha256(text)</code>. Positions missing from the new list are retired, and their queued jobs are cancelled.</p>
+      <p>If anything was created or changed, the function finds every active <code>TRACKS</code> PR for the ticket and calls <code>enqueue_verification</code> once per changed criterion per PR. This is what makes a criterion written <em>after</em> the PR still get verified.</p>
+      <div class="src">00036 L118–161; enqueue at 00039 L22–L66</div>
+    </div></div>
+
+    <div class="step"><div class="n">6</div><div>
+      <h4>Back in TypeScript: people, late keys, Figma</h4>
+      <p>After the RPC returns, <code>ingestJiraIssue</code> does three things the SQL deliberately does not: it syncs assignee/reporter <code>Person</code> edges (so a finding has someone to route to), it re-resolves PRs that named this key before the ticket existed, and it links/watches Figma files.</p>
+      <div class="src">apps/web/src/lib/integrations/pipeline.ts:74–144</div>
+    </div></div>
+
+    <div class="step"><div class="n">7</div><div>
+      <h4>Checkpoint and Rule 2</h4>
+      <p>The route records a <code>checkpoints</code> row for the Jira project (<code>UNI</code>) with the event id and occurrence time. That row is the only reason the gate can later say a source is <code>CURRENT</code>. Rule 2 (ticket/PR workflow mismatch) is evaluated immediately against the ticket's links.</p>
+      <div class="src">route.ts:79–85; pipeline.ts:370–457</div>
+    </div></div>
+  </div>
+
+  <div class="fname"><span>supabase/migrations/00036_ingest_jira_issue.sql (condensed)</span><span>L190–L267</span></div>
+<pre><code>perform pg_advisory_xact_lock(hash(workspace || ':jira:' || key));
+
+<span class="kw">if</span> kind = 'partial' <span class="kw">and</span> a live Requirement exists → return { skipped: true };  <span class="cm">// comment webhook</span>
+<span class="kw">if</span> kind = 'nfr' <span class="kw">then</span>
+  upsert Requirement node; snapshot when text changed;
+  retire the Ticket node + retire all its criteria;
+<span class="kw">else</span>
+  upsert Ticket node; retire a Requirement with the same key;
+  <span class="kw">if</span> issue.criteria <span class="kw">is</span> an object <span class="kw">then</span>
+     sync_ticket_criteria(ticket, key, criteria, issue.version, event, occurredAt);
+
+<span class="cm">-- inside sync_ticket_criteria</span>
+<span class="kw">for</span> i <span class="kw">in</span> 1..len(texts):
+  ext := key || '/AC-' || i
+  <span class="kw">if</span> not exists          → insert Criterion; Ticket -REFERENCES-&gt; Criterion (source_class 'derived'); snapshot
+  <span class="kw">elif</span> text changed      → update text + version; snapshot
+  <span class="kw">else</span>                  → unchanged (no write, no snapshot, no enqueue)
+retire positions not kept; cancel their queued jobs;
+
+<span class="kw">if</span> created+changed &gt; 0:
+  <span class="kw">for each</span> active TRACKS PR at its recorded head:
+     <span class="kw">for each</span> changed criterion: enqueue_verification(criterion, base, head)</code></pre>
+
+  <div class="box warn">
+    <strong>The base-SHA detail.</strong> The linker stores only the PR's head on the PR node. When the <em>Jira</em> path enqueues work, it recovers the base SHA from the latest <code>integration_deliveries</code> row whose <code>pull_request.head.sha</code> equals the PR node's version. No valid 40-hex base+head pair → no job. A packet without a pinned revision pair is rejected by design.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="figma">
+  <h2>4 · Figma screen → design nodes → CONSTRAINS edge</h2>
+  <p class="sub">The ticket's text names a frame. The graph must hold that frame's facts before the model can see them.</p>
+
+  <h3>4.1 Link intent is recorded at ingestion time</h3>
+  <p>The ticket payload already carries <code>figmaRefs = [{ fileKey, nodeId }]</code>. Two calls follow:</p>
+  <div class="grid g2">
+    <div class="card">
+      <h4><code>watchReferencedFiles(workspace, refs)</code></h4>
+      <p>Inserts each <code>fileKey</code> into <code>figma_watched_files</code> if not already present. The watcher is the person who connected Figma (the connection's <code>created_by</code>); no connection → no auto-watch, and the function returns <code>[]</code>.</p>
+      <div class="meta">figma-sync.ts:169–185</div>
+    </div>
+    <div class="card">
+      <h4><code>linkFigmaRefs(workspace)</code></h4>
+      <p>For every live ticket with refs, resolve the design external id — <code>figma:&lt;fileKey&gt;:&lt;nodeId&gt;</code> when a frame is named, <code>figma:&lt;fileKey&gt;</code> otherwise — and insert <code>CONSTRAINS</code> from design to ticket if that node exists. <code>source_class = derived</code>, resolver <code>figma:url-in-ticket</code>.</p>
+      <div class="meta">figma-sync.ts:124–162</div>
+    </div>
+  </div>
+  <p>Because linking is a separate, idempotent pass, <em>order does not matter</em>: a ticket can arrive before its design (link is a no-op, then the design sync calls the same function) or after it (link happens immediately).</p>
+
+  <h3>4.2 Projection: what a design node actually contains</h3>
+  <p>Projection runs in the poll path, not the webhook path. <code>POST /api/integrations/figma/poll</code>, the <code>npm run poll</code> loop, or the UI's “Poll now” calls <code>pollFigmaWorkspace</code>. A first poll baselines the file (records the newest version as the high-water mark, imports no history); later polls list versions, record one <code>FILE_VERSION_UPDATE</code> event per new version, then fetch <code>GET /v1/files/:key?depth=3</code> and project.</p>
+
+  <div class="fname"><span>apps/web/src/lib/integrations/figma-design.ts</span><span>L92–L138</span></div>
+<pre><code>projectFigmaFile(fileKey, file, versionId):
+  for page in document.children:
+    for node in page.children:
+      if node.type not in {FRAME, COMPONENT, COMPONENT_SET, SECTION}: continue
+      if count == 60: stop                       <span class="cm">// hard cap per file</span>
+      content = describe(node, page.name)         <span class="cm">// fixed field order</span>
+      constraints.push({
+        externalId: `figma:${fileKey}:${node.id}`,
+        type: "DesignConstraint", version: versionId,
+        payload: {
+          fileKey, nodeId, name, page, text: content,
+          url: `https://www.figma.com/design/${fileKey}?node-id=${node.id.replace(':','-')}`,
+          slotItems: [{ id: "spec", kind: "design_constraint",
+                        content, contentSha256: sha256(content),
+                        cite: { file: `figma:${fileKey}`, symbol: name } }],
+        },
+      })
+  return [ DesignArtifact(`figma:${fileKey}`), ...constraints ]</code></pre>
+
+  <p><code>describe()</code> emits facts in a fixed order: type/name/page, <code>size: WxH</code>, <code>auto-layout</code>, <code>gap</code>, <code>padding</code> (top right bottom left), then up to 12 direct text children as <code>text "name": characters</code>. Nothing is summarised. Equal designs therefore produce equal strings and equal hashes.</p>
+
+  <h3>4.3 Sync: upsert, snapshot, attach, retire, re-check</h3>
+  <div class="fname"><span>apps/web/src/lib/integrations/figma-sync.ts</span><span>L30–L117</span></div>
+<pre><code>syncFigmaDesign(ws, fileKey, specs, eventId, actors):
+  for spec in specs:
+    upsert node by (ws, type, external_id) → id
+    upsert artifact_snapshots (node_id, eventId, spec.version,
+                               content_hash = spec.slotItems[0].contentSha256 ?? version,
+                               content = spec.payload)      <span class="cm">// ignore duplicates</span>
+
+  for each DesignConstraint: insert PART_OF → artifact
+
+  if actors.length: syncRoleEdges(artifact, actors, "figma:version-author")
+  evaluateDesignDriftFor(all node ids)                       <span class="cm">// Rule 1 on every sync</span>
+
+  <span class="cm">// retirement: constraints that vanished from the new version</span>
+  current = live DesignConstraint nodes with prefix `figma:${fileKey}:`
+  gone    = current - ids(just written)
+  for row in gone: valid_to = now, status = "retired"
+
+  return { upserted, retired, linked: linkFigmaRefs(ws) }</code></pre>
+
+  <div class="box ok">
+    <strong>What the model will eventually read.</strong> The frame's <code>slotItems[0]</code> is an <code>EvidenceItem</code> with id <code>spec</code>, namespaced by the node's external id into a citation handle like <code>figma:AbCdEf123456:12:34#spec</code>. It lands in the packet's <code>DESIGN_CONSTRAINTS</code> slot, with its content hash. The design-to-ticket link is now <code>DesignConstraint -CONSTRAINS-&gt; Ticket</code>, and the ticket reaches the criterion through <code>REFERENCES</code>.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="pr">
+  <h2>5 · Pull request → <code>TRACKS</code> edge → verification jobs</h2>
+  <p class="sub">Deterministic linking: text extraction in TypeScript, graph writes in one Postgres function.</p>
+
+  <h3>5.1 The PR webhook does more than record an event</h3>
+  <p>The route calls <code>processPullRequestDelivery</code>. That function first reads the PR's commits from the GitHub API using the workspace's OAuth token (best effort). The commits matter because a Jira key may exist only in a commit message. If the token is missing or the API is down, title, branch and body still link.</p>
+
+  <div class="fname"><span>apps/web/src/lib/integrations/pipeline.ts</span><span>L279–L341</span></div>
+<pre><code>processPullRequestDelivery(db, { workspaceId, deliveryId, payload, rawHash, receivedAt }):
+  commits = pullRequestCommits(token, repo, number)          <span class="cm">// best effort</span>
+
+  linking = linkPullRequestFromGithub(..., commits)
+    keys = extractJiraKeys({ title, branch, body, commits },
+                           workspaceProjectKeys(db, ws))     <span class="cm">// prefix allow-list</span>
+    return db.rpc("link_pull_request_event", { p_keys: keys, p_pr: {...}, ... })
+
+  if mergedAt: recordDesignAtMerge(prNode, mergedAt)         <span class="cm">// Rule 1 history</span>
+  if !stale:
+    syncRoleEdges(prNode, actors, "github:pr-assignee")
+    recordPullRequestFiles(...)                              <span class="cm">// Rule 3 scope</span>
+
+  evaluateWorkflowRule(prNode)                               <span class="cm">// Rule 2</span>
+  evaluateOverlapRule(ws, prNode)                            <span class="cm">// Rule 3</span>
+  if mergedAt: evaluateDesignDriftRule(prNode)               <span class="cm">// Rule 1</span>
+
+  if action in {opened, synchronize, reopened} and keys:
+    enqueueVerificationForTickets(ws, keys, pr.base.sha, pr.head.sha)</code></pre>
+
+  <h3>5.2 Where keys are found</h3>
+  <div class="fname"><span>packages/contracts/src/jira-keys.ts</span><span>L41–L78</span></div>
+<pre><code><span class="cm">// left boundary    project prefix     issue number    right boundary</span>
+/(?&lt;![A-Za-z0-9])([A-Z][A-Z0-9]+)-([1-9][0-9]*)(?![A-Za-z0-9])/g
+
+extractJiraKeys(pr, projectKeys):
+  record(title,   "title")
+  record(branch,  "branch")
+  record(body,    "body")
+  for commit in pr.commits: record(commit.message, `commit:${sha.slice(0,7)}`)
+  <span class="cm">// merge by key, preserving every place it appeared as provenance</span></code></pre>
+
+  <p>The regex is deliberately case-sensitive and boundary-anchored: <code>feature/UNI-123-login</code>, <code>[UNI-123]</code> and <code>UNI-123: fix</code> all match, while <code>utf-8</code> and <code>covid-19</code> do not. <code>projectKeys</code> is the set of ticket prefixes already in the workspace (e.g. <code>["UNI"]</code>); when the workspace has no tickets yet it is <code>null</code> (accept any prefix), because the key is still recorded on the event and re-resolved later.</p>
+
+  <h3>5.3 The linker transaction</h3>
+  <div class="fname"><span>supabase/migrations/00037_workspace_event_identity.sql</span><span>L21–L146</span></div>
+<pre><code>v_event_id := workspace_id || ':github:' || delivery_id
+v_pr_ext   := repo || '#' || number
+
+<span class="cm">-- STEP 1: record the event, or stop if this delivery was already applied.</span>
+insert into events (...) on conflict do nothing returning event_id into v_inserted;
+if v_inserted is null then
+  return { status: 'duplicate_event', eventId: ... };     <span class="cm">// no second link, no second enqueue</span>
+
+<span class="cm">-- STEP 2: upsert the PullRequest node.</span>
+insert into nodes (workspace_id, type='PullRequest', external_id=v_pr_ext,
+                   version=headSha, status=state, owner=actor, payload={repo,number,title,branch})
+on conflict (workspace_id,type,external_id) do update ...;
+
+<span class="cm">-- STEP 3: a PR with no key is still a recorded event.</span>
+if jsonb_array_length(p_keys) = 0 then return { status: 'no_key', prNodeId };
+
+<span class="cm">-- STEP 4: per key, find the Ticket. Never invent one.</span>
+for item in jsonb_array_elements(p_keys):
+  select id into v_ticket from nodes
+   where workspace_id=ws and type='Ticket' and external_id=item->>'key';
+
+  if v_ticket is null then
+     outcomes += { key, status: 'unknown_key', foundIn };
+     continue;
+  end if;
+
+  insert into edges (from_id=v_pr_node, to_id=v_ticket, type='TRACKS',
+                     source_class='observed', confidence=1.0,
+                     resolver='explicit-reference',
+                     metadata={ key, foundIn, eventId })
+  on conflict (from_id,to_id,type) where link_state &lt;&gt; 'revoked' do nothing;
+
+  if inserted then outcomes += { status: 'linked', edgeId }
+  else             outcomes += { status: 'already_linked', linkState }   <span class="cm">// dismissed stays dismissed</span></code></pre>
+
+  <div class="grid g3">
+    <div class="card"><h4>normal</h4><p>Key found, ticket exists → <code>TRACKS</code> edge, <code>observed</code>, confidence 1.0, resolver <code>explicit-reference</code>.</p></div>
+    <div class="card"><h4>unknown key</h4><p>Key found, no ticket → no node is invented. The key is kept on <code>events.references</code>; when the ticket is later ingested, <code>relinkUnknownKey()</code> back-fills the edge with <code>resolvedLater: true</code>.</p></div>
+    <div class="card"><h4>duplicate</h4><p>Same delivery id → step 1 returns <code>duplicate_event</code>. No edge, no job, no finding.</p></div>
+  </div>
+
+  <h3>5.4 Why this link is allowed to support a decisive verdict</h3>
+  <p><code>eligibilityFor()</code> classifies a link from its resolver and source class:</p>
+  <ul>
+    <li><code>resolver = user:&lt;id&gt;</code> → <strong>confirmed</strong> (a human asserted it).</li>
+    <li><code>source_class = observed</code> or <code>derived</code> → <strong>system-confirmed</strong>; <code>source_class = model_candidate</code> → <strong>inferred</strong>; anything else → <strong>unconfirmed</strong>. A non-active edge is never decisive.</li>
+  </ul>
+  <p>A dismissal is sticky: the partial unique index keeps the row holding the <code>(from,to,type)</code> slot, so a later webhook's <code>on conflict do nothing</code> reports <code>already_linked</code> with <code>link_state = "dismissed"</code> instead of reviving it. Reviewer actions in <code>confirmLinkAction</code> / <code>dismissLinkAction</code> / <code>createManualLinkAction</code> write <code>resolver</code>, <code>resolved_at</code> and <code>resolution_reason</code>, plus an audit row.</p>
+  <div class="src">packages/contracts/src/graph.ts:94–142 · apps/web/src/lib/actions/links.ts:46–193</div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="queue">
+  <h2>6 · Queue semantics: what exactly gets verified</h2>
+  <p class="sub">A job is not “verify ticket UNI-7”. It is “verify criterion UNI-7/AC-2 at base X..head Y, against criterion text as it was when queued”.</p>
+
+  <div class="fname"><span>supabase/migrations/00039_verification_criterion_revision.sql</span><span>L22–L66</span></div>
+<pre><code>select * into v_node from nodes
+ where id = p_criterion and type='Criterion' and valid_to is null
+ for update;                                    <span class="cm">// lock first: an edit cannot race the read</span>
+
+v_key := criterion || ':' || base || ':' || head;
+perform pg_advisory_xact_lock(hashtext(v_key)); <span class="cm">// serialise concurrent enqueues</span>
+
+select id into v_id from verification_jobs
+ where criterion_node_id = p_criterion
+   and base_commit = p_base and head_commit = p_head
+   and criterion_version is not distinct from v_node.version
+   and criterion_text = v_node.payload->>'text'
+   and state in ('queued','running');            <span class="cm">// dedupe only live work</span>
+
+if v_id is null then
+  insert into verification_jobs (..., criterion_version, criterion_text, base, head, idempotency_key)
+  values (..., v_node.version, v_node.payload->>'text', p_base, p_head, v_key||':'||gen_random_uuid());
+end if;</code></pre>
+
+  <table>
+    <thead><tr><th>Event</th><th>Enqueues?</th><th>Commit pair</th></tr></thead>
+    <tbody>
+      <tr><td>PR <code>opened</code>, <code>synchronize</code>, <code>reopened</code></td><td>Yes — one job per live criterion of every key the PR mentions</td><td><code>pr.base.sha</code> … <code>pr.head.sha</code></td></tr>
+      <tr><td>PR <code>closed</code> / merged</td><td>No. Merging changes state, not the commit pair; it records the design version and runs Rules 1/2.</td><td>—</td></tr>
+      <tr><td>Jira criterion created or its text changed</td><td>Yes — for every active <code>TRACKS</code> PR of that ticket</td><td>PR node <code>version</code> (head) + base recovered from the delivery receipt</td></tr>
+      <tr><td>Jira criterion unchanged</td><td>No write, no snapshot, no job</td><td>—</td></tr>
+      <tr><td>PR mentions a key before the ticket exists</td><td>No job at PR time; the key is kept on the event. Ticket ingestion back-fills the <code>TRACKS</code> edge afterwards, but the criterion fan-out already ran inside the RPC and saw no PR. Work is queued by the next PR <code>opened</code>/<code>synchronize</code> delivery, or by a later criterion edit (which finds the now-existing edge).</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>Why a new row instead of requeueing.</strong> <code>verifier_passes</code> is append-only with <code>unique(job_id, pass_no)</code>. If a finished job were reset to <code>queued</code>, the second run would try to write pass 1 again and fail. Migration 00017 therefore returns a live job for the same work, but creates a <em>new</em> row once the previous one is terminal. Migration 00039 additionally pins the criterion revision and text, so an edit during a run cannot let the old run publish.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="worker">
+  <h2>7 · The worker run</h2>
+  <p class="sub"><code>claim → guard → enrich → packet → loop → gate → publish</code>. Every step has a failure state; none of them falls through to a decisive verdict.</p>
+
+  <div class="fname"><span>apps/worker/src/runner.ts</span><span>L72–L206</span></div>
+<pre><code>runJob(job):
+  criterion = loadCriterion(job.criterion_node_id)
+  if criterion.version != job.criterion_version or criterion.text != job.criterion_text:
+     finish(job, "cancelled", "criterion changed before verification"); return
+
+  if config.analysisEnabled:
+     ensureEvidence(job, criterion)        <span class="cm">// clone + analyse + publish_analysis</span>
+
+  bundle = GraphEvidenceProvider.load({ criterion, ws, base, head })
+  built  = buildPacket({ criterion, base, head, tokenBudget, slotBudgets, sources: bundle.sources })
+  insertContextPacket(built.packet)        <span class="cm">// immutable, before any model call</span>
+
+  loop   = runVerifierLoop({ model, packet: built, timeoutMs, weakCitationThreshold })
+  insertPasses(job, loop.passes)           <span class="cm">// verbatim input/output per pass</span>
+
+  policy = loadLinkPolicy(ws)
+  inputs = gateInputsFrom(bundle.summary, policy)
+  result = gate(loop.gateInput, { manifest ids/hashes, ...inputs, passCount, stopReason })
+
+  completion = complete_verification_job(job, result.verdict, annotation)
+  <span class="cm">// one transaction: verdict + finding + supersession + job succeeded
+  // returns { state: "cancelled" } if the criterion changed or retired meanwhile</span></code></pre>
+
+  <h3>7.1 Claim: exactly one worker gets the job</h3>
+  <div class="fname"><span>supabase/migrations/00013_verification_queue.sql</span><span>L163–L181</span></div>
+<pre><code>with claimed as (
+  select id from verification_jobs
+   where state = 'queued'
+   order by priority desc, enqueued_at
+   for update skip locked           <span class="cm">// second worker jumps to the next row</span>
+   limit 1
+)
+update verification_jobs j
+   set state='running', started_at=now(), attempts=attempts+1
+  from claimed where j.id = claimed.id
+returning j.*;</code></pre>
+
+  <h3>7.2 Enrichment: the web app cannot see code, so the worker builds the code evidence</h3>
+  <p><code>ensureEvidence</code> is the bridge from graph to git. It is the only place that runs repository code, and it is gated by an explicit allow-list row.</p>
+
+  <div class="fname"><span>apps/worker/src/analyser/enrich.ts</span><span>L296–L354</span></div>
+<pre><code>ensureEvidence(job, criterion):
+  <span class="cm">// hop 1: criterion → its Ticket</span>
+  ticket = neighbour(criterion, type="Ticket")
+  <span class="cm">// hop 2: ticket → PullRequest at THIS job's head</span>
+  pr = TRACKS(ticket) where pr.version == job.head_commit
+       or events(entity_type='PullRequest', version=head) has the PR   <span class="cm">// stale-job fallback</span>
+  if no pr: return "no-pull-request"        <span class="cm">// no invented evidence; packet is whatever the graph holds</span>
+
+  repo   = pr.payload.repo                    <span class="cm">// owner/name, regex-validated</span>
+  target = analysis_targets(ws, repo)         <span class="cm">// the only sanctioned repo + test command</span>
+  if no target: return "no-target"
+
+  if commit node `commit:${head[:12]}` exists and test command matches:
+     return "already-present"                <span class="cm">// idempotent re-run</span>
+
+  token = workspace GitHub OAuth token or ANALYSIS_GIT_TOKEN
+  dir   = ensureRepoDir(repo)                 <span class="cm">// ~/.cache/unify/repos/owner__repo</span>
+  ensureCommits(dir, [base, head])            <span class="cm">// fetch by SHA, fallback full fetch</span>
+
+  analysis = analyse(dir, base, head, { repo, runTests: target.testCommand })
+  graph    = toGraph(analysis, { pullRequestExternalId: pr.external_id })
+  publishGraph(publishViaSupabase(client), ws, graph)   <span class="cm">// publish_analysis RPC</span></code></pre>
+
+  <p>The token is passed per git invocation as an <code>http.https://github.com/.extraheader</code> argument, never written to <code>.git/config</code>. Analysis reads git objects, not a working tree, except the optional test run which uses a detached worktree under the same repo.</p>
+
+  <h3>7.3 What the analyser writes</h3>
+  <table>
+    <thead><tr><th>Node</th><th>Packet slot</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td><code>Commit</code> · <code>commit:&lt;head[:12]&gt;</code></td><td><code>DIFF_HUNKS</code></td><td>One <code>diff_hunk</code> item per hunk, with file and line range.</td></tr>
+      <tr><td><code>CodeSymbol</code> · <code>&lt;repo&gt;:&lt;file&gt;#&lt;fqName&gt;</code></td><td><code>SYMBOL_CARDS</code></td><td>Kind/change, file+lines, path tokens, signature, doc, leading comments, imports, bounded callers, unresolved dynamic sites, coverage, the symbol's own text.</td></tr>
+      <tr><td><code>TestCase</code> · test source or test run</td><td><code>TEST_EVIDENCE</code></td><td>Changed/referencing test blocks; a <code>test_run</code> item for the suite result at head (pass/fail + output tail).</td></tr>
+    </tbody>
+  </table>
+  <p>Edges: <code>Commit -PART_OF-&gt; PullRequest</code>; <code>PullRequest -IMPLEMENTS-&gt; CodeSymbol / TestCase</code>; <code>TestCase -COVERS-&gt; CodeSymbol</code> only when the test imports the symbol's file. A name-only mention is still listed as test evidence but gets no <code>COVERS</code> edge. All analyser edges are <code>source_class = derived</code>, resolver <code>analyser:unify-ts-analyser@0.1.0</code>. <code>publish_analysis</code> compares each node's content hash and leaves unchanged rows alone.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="packet">
+  <h2>8 · Evidence packet: deterministic, budgeted, hashed</h2>
+  <p class="sub">This is the only thing the model is allowed to see. If evidence is not in the packet, the model cannot cite it, and the gate will reject the citation.</p>
+
+  <h3>8.1 Retrieval: a bounded walk from the criterion</h3>
+  <p><code>GraphEvidenceProvider</code> walks active edges outward from the criterion, 3 hops by default (criterion → ticket → PR/design → commit/symbol/test). Two scoping rules matter:</p>
+  <ul>
+    <li><strong>Revision pinning.</strong> Context types (<code>Criterion</code>, <code>Ticket</code>, <code>Requirement</code>, <code>DesignConstraint</code>, <code>DesignArtifact</code>, <code>Person</code>) always belong. Any other node must match the job's head via <code>version</code>, <code>payload.sha</code>, <code>payload.commit</code> or <code>payload.headSha</code>. This prevents two open PRs on one ticket from sharing evidence.</li>
+    <li><strong>Deterministic order.</strong> Nodes sorted by id, payload items in payload order, edges by <code>(from_id, type, to_id)</code>. No relevance ranking, no dedupe-by-similarity — the same graph yields byte-identical packets.</li>
+  </ul>
+  <p>Each kept node's <code>payload.slotItems</code> is validated with the shared <code>evidenceItemSchema</code>; invalid items are dropped and counted in a warning. Every kept edge becomes a <code>GRAPH_NEIGHBOURHOOD</code> line. If the criterion names a policy, the versioned rule record is added as <code>POLICY_DEFINITION</code>.</p>
+  <div class="src">apps/worker/src/packet/providers/graph.ts:44–187</div>
+
+  <h3>8.2 Assembly: fixed order, per-slot budgets, no silent loss</h3>
+  <table>
+    <thead><tr><th>Slot</th><th>Budget (tokens)</th><th>Fed by</th></tr></thead>
+    <tbody>
+      <tr><td><code>REQUIREMENT_TEXT</code></td><td>600</td><td>Requirement node</td></tr>
+      <tr><td><code>DESIGN_CONSTRAINTS</code></td><td>400</td><td>DesignConstraint <code>spec</code> item</td></tr>
+      <tr><td><code>TEST_EVIDENCE</code></td><td>1200</td><td>TestCase nodes; <code>test_run</code> admitted before <code>test_source</code></td></tr>
+      <tr><td><code>SYMBOL_CARDS</code></td><td>1800</td><td>CodeSymbol nodes</td></tr>
+      <tr><td><code>DIFF_HUNKS</code></td><td>2400</td><td>Commit / PullRequest nodes</td></tr>
+      <tr><td><code>GRAPH_NEIGHBOURHOOD</code></td><td>400</td><td>Rendered edges</td></tr>
+      <tr><td><code>POLICY_DEFINITION</code></td><td>400</td><td>Rule record</td></tr>
+    </tbody>
+  </table>
+  <p>Total budget 8000, slot sum 7200 — the global eviction pass is a safety net, not the normal path. Rules, in order:</p>
+  <ol>
+    <li>Fill slots in fixed assembly order; items in provider order. The first item that would overrun a slot stops that slot — every remaining item is recorded as <code>BUDGET_EXCEEDED</code>. No second pass, because admission would then depend on item sizes.</li>
+    <li>Empty content is recorded as <code>SOURCE_UNAVAILABLE</code>, never rendered as evidence.</li>
+    <li>If the packet as a whole overruns 8000, whole slots are evicted in reverse order; their items are recorded as <code>EVICTED</code>.</li>
+    <li><code>manifest.truncated</code> is derived from the omissions, not asserted separately. Duplicate citation handles are a hard error.</li>
+  </ol>
+  <div class="src">apps/worker/src/packet/assemble.ts:69–178</div>
+
+  <h3>8.3 What the model literally sees</h3>
+<pre><code>packet_template: unify-packet-v2
+criterion_id: 3f0c…              <span class="cm">// node id</span>
+criterion: "The order summary shows the item count and total before payment."
+requirement_ref: UNI-7
+revision_base: 1111111111111111111111111111111111111111
+revision_head: 2222222222222222222222222222222222222222
+tokens_used: 2714
+
+## DESIGN_CONSTRAINTS
+[figma:AbCdEf123456:12:34#spec] (design_constraint) figma:AbCdEf123456#Checkout summary sha256=9a…
+FRAME "Checkout summary" on page "Checkout"
+size: 480x720
+auto-layout: vertical
+gap: 16
+padding: 24 24 24 24
+text "Total": $42.00
+
+## DIFF_HUNKS
+[commit:222222222222#hunk-1] (diff_hunk) src/checkout/Summary.tsx#renderTotal:84-96 sha256=…
+...
+
+## SYMBOL_CARDS
+[acme/shop:src/checkout/Summary.tsx#renderTotal#card] (symbol_card) src/checkout/Summary.tsx#renderTotal:84-96 sha256=…
+...
+
+## TEST_EVIDENCE
+[acme/shop:test-run:222222222222#run] (test_run) (test run) sha256=…
+command: npm test -- --run …</code></pre>
+
+  <p>Two hashes are recorded separately: <code>packetHash</code> hashes the canonical manifest (what was admitted); <code>promptHash</code> hashes the template version + section list (how the packet is framed). The prompt itself is <em>data only</em> — instructions belong to each pass, so changing how we ask does not change the packet hash.</p>
+  <div class="src">apps/worker/src/packet/render.ts:15–75; builder.ts:49–96</div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="loop">
+  <h2>9 · The model run: three passes, no tools</h2>
+  <p class="sub">One model: local Ollama <code>inkling-2-mini:26b-a5b</code>, temperature 0, <code>format=json</code>, 180 s per call. Same rendered packet for every pass; only the instruction changes.</p>
+
+  <div class="fname"><span>apps/worker/src/model/ollama.ts</span><span>L35–L90</span></div>
+<pre><code>POST http://127.0.0.1:11434/api/chat
+{
+  "model": "inkling-2-mini:26b-a5b",
+  "messages": [{ "role": "user", "content": prompt }],
+  "stream": false,
+  "format": "json",                 <span class="cm">// Ollama constrains the grammar to JSON</span>
+  "options": { "temperature": 0 }
+}</code></pre>
+
+  <table>
+    <thead><tr><th>Pass</th><th>Question</th><th>Output schema</th><th>Stop reason if it ends here</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>1 · scope</strong></td>
+        <td>“Does the packet contain anything that could decide the criterion at all?” Changed code counts as applicable even with no test — a missing test is <code>missingEvidence</code>, not inapplicability.</td>
+        <td><code>{ applicable: boolean, reason: string, missingEvidence: string|null }</code></td>
+        <td><code>NO_APPLICABLE_EVIDENCE</code> → abstain</td>
+      </tr>
+      <tr>
+        <td><strong>2 · verify</strong></td>
+        <td>The verdict. Must cite spans <em>printed in the packet</em>, copying span id, slot, file, symbol, lines and the header's <code>sha256</code> exactly.</td>
+        <td><code>verifierOutputSchema</code> minus <code>modelAndRun</code>: status, evidence[], reason, missingEvidence, divergenceTag.</td>
+        <td><code>VERIFIED</code> if no critic needed</td>
+      </tr>
+      <tr>
+        <td><strong>3 · critic</strong></td>
+        <td>Re-derive the answer from the packet and audit the draft. May only <em>lower</em> a status. Runs when: disputed, <code>PARTIAL</code>, decisive with ≤1 citation, or the draft admits missing evidence.</td>
+        <td>Same shape as pass 2.</td>
+        <td><code>CRITIC_REVIEWED</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4>Failure modes are failures, not answers</h4>
+      <ul class="mini">
+        <li>Unreachable model → abstention + <code>MODEL_UNAVAILABLE</code>. No fallback to a stub.</li>
+        <li>Unparseable / schema-invalid output → <code>MALFORMED_OUTPUT</code>; the raw value is handed to the gate, which rejects it. Nothing is repaired.</li>
+        <li>Critic outage after a valid pass 2 → keep the pass-2 answer, stop <code>VERIFIED</code>; the pass-3 row records <code>MODEL_UNAVAILABLE</code>.</li>
+        <li>Cap: never a fourth pass. <code>PASS_CAP_REACHED</code> exists defensively.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Provenance recorded per pass</h4>
+      <p><code>promptHash</code>, <code>inputRefs</code> (criterion id, packet id/hash, slots, spans), the raw output exactly as returned, <code>parsedOk</code>, stop reason, model/run metadata and duration. <code>modelAndRun</code> is added by the verifier, never claimed by the model.</p>
+      <div class="meta">verifier/loop.ts:31–53 · persist.ts:64–86</div>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <strong>The pass contract is strict on purpose.</strong> The prompt says “no prose, no markdown fences, no comments”, and the schema is <code>z.strictObject</code> at the boundary. A model that adds a field or invents a citation is rejected rather than coerced. That is why the gate's first check can be a single parse.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="gate">
+  <h2>10 · The verdict gate: the only path to a decisive status</h2>
+  <p class="sub">A pure function in <code>@unify/contracts</code>. No I/O, no clock, no model. The worker, the API and the tests execute the same code.</p>
+
+  <div class="fname"><span>packages/contracts/src/gate.ts</span><span>L143–L315</span></div>
+<pre><code>gate(rawOutput, ctx):
+
+  <span class="cm">// 1 · schema validation</span>
+  parsed = verifierOutputSchema.safeParse(rawOutput)
+  if !parsed.success → REJECTED, stored status INSUFFICIENT_EVIDENCE, reasonCode OTHER
+
+  <span class="cm">// 2 · citation resolution</span>
+  for span in output.evidence:
+     if span.spanId not in ctx.manifestItemIds      → unresolved
+     elif span.contentSha256 != manifestContentSha  → staleText
+     else                                            → kept
+  if any unresolved/stale → reason INVALID_CITATION   <span class="cm">// forces downgrade</span>
+
+  <span class="cm">// 3 · applicability guards</span>
+  rule_applicability : ctx.ruleApplicable           else reason OTHER
+  link_eligibility   : every criterion-incident edge is confirmed/system-confirmed
+                                                    else AMBIGUOUS_LINK
+  freshness          : ctx.freshnessState != STALE  else SOURCE_STALE
+  threshold          : every edge.confidence &gt;= workspace.link_policy.lower
+                                                    else AMBIGUOUS_LINK
+
+  downgraded = reasons.length &gt; 0
+  status     = downgraded ? INSUFFICIENT_EVIDENCE : output.status
+
+  <span class="cm">// 4 · HARD GATE 1: decisive status with zero evidence is an abstention</span>
+  if output.status != INSUFFICIENT_EVIDENCE and output.evidence.length == 0:
+     → REJECTED
+
+  <span class="cm">// 5 · provenance</span>
+  reviewRequired = downgraded or freshness == UNKNOWN
+  outcome        = downgraded ? DOWNGRADED : PASSED
+  return { outcome, verdict, reasons, checks }</code></pre>
+
+  <table>
+    <thead><tr><th>Gate outcome</th><th>Stored verdict</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>PASSED</code></td><td>Model's status, citations kept</td><td>All five checks pass. A decisive answer is now allowed.</td></tr>
+      <tr><td><code>DOWNGRADED</code></td><td><code>INSUFFICIENT_EVIDENCE</code>, <code>reviewRequired = true</code>, <code>reasonCode</code> = first failure</td><td>Any citation unresolved, wrong content hash, inapplicable rule, ineligible link, stale source, or confidence below floor.</td></tr>
+      <tr><td><code>REJECTED</code></td><td><code>INSUFFICIENT_EVIDENCE</code>, <code>gateOutcome = REJECTED</code></td><td>Schema-invalid output, or a decisive status with no evidence span at all.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Two invariants are enforced in code and asserted by tests: the gate may only lower a status (there is no branch that raises one), and no raw model output is ever written to the graph of truth — only the gate's return value is.</p>
+
+  <h3>10.1 Where the gate's inputs come from</h3>
+  <div class="fname"><span>apps/worker/src/verifier/gateInputs.ts</span><span>L27–L42</span></div>
+<pre><code>linksEligible = summary.supportingEdges.every(isDecisiveEligibleEdge)
+thresholdsOk  = summary.supportingEdges.every(e =&gt; e.confidence &gt;= policy.lower)
+ruleApplicable = summary.ruleApplicable            <span class="cm">// from criterion payload (default true)</span>
+freshnessState = summary.freshnessState            <span class="cm">// from checkpoints, workspace-wide</span></code></pre>
+  <p><code>supportingEdges</code> are the edges <em>incident to the criterion</em> (its <code>REFERENCES</code> edge from the ticket, any direct design/requirement links), not every edge in the walk. Default policy band is <code>lower = 0.55</code>, <code>upper = 0.85</code>; the gate uses the lower bound for the decisive floor.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="persist">
+  <h2>11 · Publish: verdict, finding, supersession — one transaction</h2>
+  <p class="sub"><code>complete_verification_job</code> is the worker's only write of a result. It holds the criterion lock through all four writes, so an older run cannot overwrite a newer revision's finding.</p>
+
+  <div class="fname"><span>supabase/migrations/00039_verification_criterion_revision.sql</span><span>L69–L130</span></div>
+<pre><code>select n.* into v_node
+  from nodes n join verification_jobs j on j.criterion_node_id = n.id
+ where j.id = p_job and ... for update of n;        <span class="cm">// criterion lock</span>
+
+if job.state = 'succeeded': return existing verdict+finding   <span class="cm">// idempotent</span>
+
+if job.state = 'cancelled'
+   or node.valid_to is not null
+   or job.criterion_version != node.version
+   or job.criterion_text    != node.payload->>'text':
+      job.state = 'cancelled', error = 'criterion changed or retired'
+      return { state: 'cancelled' }                 <span class="cm">// packet/pass logs retained</span>
+
+if job.state != 'running': raise
+
+<span class="cm">-- the packet must belong to this job's criterion + base + head</span>
+if not exists (context_packets p where p.id = verdict.packet_id
+               and p.criterion_node_id = node.id
+               and p.base_commit = job.base_commit
+               and p.head_commit = job.head_commit): raise
+
+insert verdict;
+insert finding (subject=criterion, origin='verdict', kind='criterion_verification',
+                severity = case status when CONTRADICTED 'critical' when PARTIAL 'high'
+                           when INSUFFICIENT_EVIDENCE 'medium' else 'low' end);
+update older open findings on this criterion
+   set state='superseded', superseded_by_id = new finding;
+job.state='succeeded', last_stop_reason = verdict.stop_reason;</code></pre>
+
+  <p>Every verdict creates a reviewer-visible finding — including <code>SUPPORTED</code>. The difference is severity: contradiction is <code>critical</code>, partial <code>high</code>, abstention <code>medium</code>, verified <code>low</code>. The inbox is therefore a priority-ordered list of verification results, not only a pile of problems.</p>
+  <p>On any thrown error, the runner calls <code>finish_verification_job(job, "failed", stopReason, message)</code>, which writes a terminal state and the reason. A decisive verdict is never a side effect of a failure.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="timeline">
+  <h2>12 · One concrete cycle, end to end</h2>
+  <p class="sub">Example: Jira <code>UNI-7</code> “Checkout summary”; Figma file <code>AbCdEf123456</code>, frame <code>12:34</code>; GitHub <code>acme/shop</code> PR <code>#48</code>, base <code>1111…</code>, head <code>2222…</code>.</p>
+
+  <table>
+    <thead><tr><th>#</th><th>Trigger</th><th>What runs</th><th>Rows that change</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>1</td><td>Person creates/edits <code>UNI-7</code> with an <code>## Acceptance Criteria</code> section and a Figma URL containing <code>node-id=12-34</code>.</td>
+        <td>Jira webhook → verify HMAC → <code>jiraAdapter.normalise</code> → <code>events</code> + receipt → <code>ingestJiraIssue</code> → <code>ingest_jira_issue</code>.</td>
+        <td><code>events</code>, <code>integration_deliveries</code>, <code>nodes</code> (Ticket UNI-7, Criterion UNI-7/AC-1..n), <code>artifact_snapshots</code>, <code>edges</code> (Ticket→Criterion <code>REFERENCES</code>), <code>checkpoints</code> (jira/UNI).</td>
+      </tr>
+      <tr>
+        <td>2</td><td>The same ingestion sees <code>figmaRefs</code>.</td>
+        <td><code>watchReferencedFiles</code> adds <code>AbCdEf123456</code>; <code>linkFigmaRefs</code> finds no design node yet → 0 edges.</td>
+        <td><code>figma_watched_files</code>.</td>
+      </tr>
+      <tr>
+        <td>3</td><td>Poll loop reaches the watched file (first poll).</td>
+        <td><code>pollFigmaWorkspace</code> → baseline version → <code>GET /v1/files/:key?depth=3</code> → <code>projectFigmaFile</code> → <code>syncFigmaDesign</code>.</td>
+        <td><code>nodes</code> (DesignArtifact <code>figma:AbCdEf123456</code>, DesignConstraint <code>figma:AbCdEf123456:12:34</code>), <code>artifact_snapshots</code>, <code>edges</code> (<code>PART_OF</code>, then <code>CONSTRAINS</code> → UNI-7), <code>checkpoints</code> (figma/file).</td>
+      </tr>
+      <tr>
+        <td>4</td><td>PR <code>#48</code> opened, title “UNI-7 add checkout summary”, branch <code>feature/UNI-7-checkout</code>, commit message also names UNI-7.</td>
+        <td>GitHub webhook → adapter → <code>processPullRequestDelivery</code> → commits read → <code>extractJiraKeys</code> → <code>link_pull_request_event</code>.</td>
+        <td><code>events</code> (with <code>references = [{sourceTool:"jira", entityType:"Ticket", entityId:"UNI-7"}]</code>), <code>nodes</code> (PullRequest <code>acme/shop#48</code>, version=head), <code>edges</code> (<code>TRACKS</code> → UNI-7, observed/1.0).</td>
+      </tr>
+      <tr>
+        <td>5</td><td>Same delivery, action <code>opened</code>.</td>
+        <td><code>enqueueVerificationForTickets</code> loads live <code>UNI-7/AC-%</code> criteria and calls <code>enqueue_verification</code> for each.</td>
+        <td><code>verification_jobs</code>: one row per criterion, each pinned to criterion version/text and <code>1111…/2222…</code>.</td>
+      </tr>
+      <tr>
+        <td>6</td><td>Worker claims job for <code>UNI-7/AC-2</code>.</td>
+        <td><code>claim_verification_job</code> → <code>runJob</code> → criterion guard → <code>ensureEvidence</code>.</td>
+        <td>Job <code>queued → running</code>, attempts +1.</td>
+      </tr>
+      <tr>
+        <td>7</td><td>Evidence missing for this head.</td>
+        <td>criterion→Ticket→TRACKS→PR at head; <code>analysis_targets</code> check; clone/fetch; <code>analyse</code>; <code>publish_analysis</code>.</td>
+        <td><code>nodes</code> (Commit, CodeSymbol, TestCase), <code>edges</code> (<code>PART_OF</code>, <code>IMPLEMENTS</code>, <code>COVERS</code>), snapshots.</td>
+      </tr>
+      <tr>
+        <td>8</td><td>Graph walk.</td>
+        <td><code>GraphEvidenceProvider.load</code> with 3 hops, revision scoping, deterministic ordering.</td>
+        <td>Read-only. Summary: ruleApplicable true, supporting edges = Ticket→Criterion, freshness CURRENT.</td>
+      </tr>
+      <tr>
+        <td>9</td><td>Packet build.</td>
+        <td><code>assemble</code> → <code>packetHash</code> + <code>promptHash</code> → render → <code>insertContextPacket</code>.</td>
+        <td><code>context_packets</code> (immutable, admitted + omitted manifest).</td>
+      </tr>
+      <tr>
+        <td>10</td><td>Model pass 1.</td>
+        <td>Scope instruction + packet → Ollama.</td>
+        <td><code>verifier_passes</code> pass 1 (raw output, parsedOk, stopReason null).</td>
+      </tr>
+      <tr>
+        <td>11</td><td>Model pass 2.</td>
+        <td>Verify instruction + same packet → status e.g. <code>SUPPORTED</code>, 3 cited spans.</td>
+        <td><code>verifier_passes</code> pass 2.</td>
+      </tr>
+      <tr>
+        <td>12</td><td>Critic decision.</td>
+        <td>Decisive + 3 citations &gt; weak threshold (1), not PARTIAL, no missing evidence → skip pass 3. Stop <code>VERIFIED</code>.</td>
+        <td>No pass-3 row.</td>
+      </tr>
+      <tr>
+        <td>13</td><td>Gate.</td>
+        <td>Schema ok; 3/3 citations resolve with matching SHA-256; rule applies; links eligible; freshness CURRENT; confidence 1.0 ≥ 0.55 → <code>PASSED</code>.</td>
+        <td>In-memory only; returns <code>GatedVerdict</code>.</td>
+      </tr>
+      <tr>
+        <td>14</td><td>Publish.</td>
+        <td><code>complete_verification_job</code> in one transaction.</td>
+        <td><code>verdicts</code>, <code>findings</code> (severity low for SUPPORTED), older verdict-findings on AC-2 superseded, job <code>succeeded</code>.</td>
+      </tr>
+      <tr>
+        <td>15</td><td>Reviewer opens the conflict/verification detail.</td>
+        <td>Reads finding + verdict + packet manifest + pass log. Every citation resolves to the exact bytes the model saw.</td>
+        <td>Read-only.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box ok">
+    <strong>What “the PR connects to the ticket” actually means in the graph.</strong> One edge: <code>PullRequest(acme/shop#48) -TRACKS-&gt; Ticket(UNI-7)</code>, <code>source_class = observed</code>, confidence 1, resolver <code>explicit-reference</code>, metadata <code>{ key, foundIn: ["title","branch","commit:…"], eventId }</code>. The criterion reaches code by <code>Ticket -REFERENCES-&gt; Criterion</code> and <code>PullRequest -IMPLEMENTS-&gt; CodeSymbol/TestCase</code>. The design reaches the ticket by <code>DesignConstraint -CONSTRAINS-&gt; Ticket</code>. There is no direct PR↔criterion edge, and there is no separate “verification run” table beyond the job/packet/verdict chain.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="failures">
+  <h2>13 · Failure and replay matrix</h2>
+  <p class="sub">The cases that decide whether this is a toy or a system.</p>
+
+  <table>
+    <thead><tr><th>Situation</th><th>Behaviour</th><th>Where enforced</th></tr></thead>
+    <tbody>
+      <tr><td>Vendor retries a webhook</td><td>Event insert collides on workspace+tool+delivery; the linker returns <code>duplicate_event</code>. No second edge, no second job.</td><td>00035, 00037</td></tr>
+      <tr><td>Jira delivers an older edit after a newer one</td><td>Recorded as an event but cannot overwrite a newer Ticket/Requirement version or restore old criteria; an NFR relabel is not undone.</td><td>00038</td></tr>
+      <tr><td>GitHub delivers an older PR delivery after a newer one</td><td>Reported <code>stale: true</code>; assignee/file/scope side effects are skipped, enqueue is skipped. The PR node is not rewound.</td><td>00048, pipeline.ts:306–338</td></tr>
+      <tr><td>PR names a key before the ticket exists</td><td><code>unknown_key</code>; key preserved on <code>events.references</code>. Ticket ingestion finds those events and inserts the missing <code>TRACKS</code> edge (<code>resolvedLater: true</code>). <strong>It does not enqueue at that moment</strong> — the RPC's criterion fan-out ran before the edge existed. The next PR delivery or a later criterion edit queues the work.</td><td>pipeline.ts:110–144, 00036 L134–161</td></tr>
+      <tr><td>Reviewer dismissed a link, then a new webhook mentions it again</td><td>The dismissed row still holds the <code>(from,to,type)</code> slot; insert does nothing and the outcome says <code>already_linked</code> with <code>linkState = dismissed</code>. No silent revival.</td><td>00010 partial unique index, 00037 step 4</td></tr>
+      <tr><td>Criterion edited while a job is running</td><td>Enqueue creates a new job for the new revision; the old job cancels at completion if version/text differ. Both packets/pass logs are retained.</td><td>00039 claim/complete</td></tr>
+      <tr><td>Criterion retired while a job is running</td><td>Queued jobs cancelled at retirement; a running job cancels at completion (<code>valid_to</code> check). No verdict is published.</td><td>00036 L118–132, 00039 L69–100</td></tr>
+      <tr><td>No acceptance criteria on the ticket</td><td>Ticket node, no Criterion nodes, no jobs. The absence is never papered over by inventing a criterion.</td><td>criteria.ts, 00036</td></tr>
+      <tr><td>No <code>analysis_targets</code> row for the repo</td><td>Enrichment returns <code>no-target</code>; the job still builds a packet from whatever the graph has, and the gate will usually abstain if code evidence is absent. The run is recorded, never silent.</td><td>enrich.ts:315–316</td></tr>
+      <tr><td>Clone / fetch / analysis throws</td><td>Job ends <code>failed</code> with the error as <code>last_error</code>; no verdict is written.</td><td>runner.ts:183–205</td></tr>
+      <tr><td>Model process down</td><td>Abstention + <code>MODEL_UNAVAILABLE</code>, job may still succeed with an INSUFFICIENT_EVIDENCE verdict (the loop returns a valid abstention). No stub fallback.</td><td>loop.ts:158–189, 242–272</td></tr>
+      <tr><td>Model returns prose or extra fields</td><td><code>MALFORMED_OUTPUT</code>; raw value passed to the gate, which rejects it as <code>INSUFFICIENT_EVIDENCE</code> with <code>gateOutcome = REJECTED</code>. Nothing is coerced.</td><td>loop.ts, gate.ts:147–169</td></tr>
+      <tr><td>Model cites a span not in the packet, or quotes different bytes</td><td>Citation dropped; reason <code>INVALID_CITATION</code>; status downgraded to <code>INSUFFICIENT_EVIDENCE</code>; <code>reviewRequired</code>.</td><td>gate.ts:180–212</td></tr>
+      <tr><td>Source is stale (<code>checkpoints.source_stale</code>)</td><td>The gate fails <code>freshness</code> and downgrades. No decisive verdict from a source reconciliation knows is behind.</td><td>gate.ts:231–239</td></tr>
+      <tr><td>Workspace has never been checked</td><td>Freshness is <code>UNKNOWN</code>; a verdict may pass but <code>reviewRequired = true</code>. Nobody can claim freshness that was never observed.</td><td>graph/nodes.ts:192–213</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="rules">
+  <h2>14 · The deterministic rules running beside verification</h2>
+  <p class="sub">Not the model. These are SQL/TypeScript checks with grace periods, idempotency keys and routing.</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <h4>Rule 1 · design drift</h4>
+      <p>On a PR merge, write <code>PullRequest -IMPLEMENTS-&gt; DesignConstraint</code> with <code>metadata.designVersion</code> and <code>mergedAt</code>. Later, if the design's current version differs, the grace period passed, the Figma checkpoint is current, and the two snapshot hashes differ → finding <code>design_version_drift</code>.</p>
+      <p class="meta">pipeline.ts:507–656. Key: <code>RULE_1:version:pr:design:afterHash</code>.</p>
+    </div>
+    <div class="card">
+      <h4>Rule 2 · workflow mismatch</h4>
+      <p>For each active <code>TRACKS</code> link: PR merged but ticket not Done, or ticket Done but PR still open. Grace period from <code>rules.grace_period_hours</code>; the Jira project must be <code>CURRENT</code>. Finding <code>workflow_state_inconsistency</code>.</p>
+      <p class="meta">pipeline.ts:370–489. Key: <code>RULE_2:version:pr:ticket:case</code>.</p>
+    </div>
+    <div class="card">
+      <h4>Rule 3 · file overlap</h4>
+      <p>Records the files each open PR changes; two active PRs touching the same file (outside a configured ignore set) produce an overlap finding. Re-evaluated on every PR delivery and swept on the poll loop.</p>
+      <p class="meta">rule3-overlap.ts. Key: <code>RULE_3:…</code>.</p>
+    </div>
+  </div>
+
+  <p>All three use the same delivery machinery: insert a finding keyed by <code>idempotency_key</code> (unique), then <code>routeAndDeliver</code> — or record it as unroutable. Replay finds the existing row by key and retries routing, so a crash between insert and routing does not lose the notification.</p>
+  <p>Each rule has a grace period because a state mismatch may be transient (someone is about to merge or update the ticket). A poll loop pass (<code>rulesPass()</code>) re-evaluates links whose grace period may have expired while nothing was arriving; without the loop, a finding that becomes due between events is never raised.</p>
+  <div class="src">apps/web/scripts/poll-loop.ts:24–140</div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="files">
+  <h2>15 · Source index</h2>
+  <p class="sub">Read these in order if you want to re-derive the whole path.</p>
+
+  <table>
+    <thead><tr><th>Concern</th><th>File</th><th>Read for</th></tr></thead>
+    <tbody>
+      <tr><td>Webhook entry</td><td><a href="apps/web/src/app/api/webhooks/%5Bprovider%5D/%5BworkspaceId%5D/route.ts">route.ts</a></td><td>Signature, size cap, dedupe, provider branch.</td></tr>
+      <tr><td>Vendor mapping</td><td><a href="apps/web/src/lib/integrations/adapters.ts">adapters.ts</a></td><td>Payload → event envelope; delivery ids.</td></tr>
+      <tr><td>Ingestion pipeline</td><td><a href="apps/web/src/lib/integrations/pipeline.ts">pipeline.ts</a></td><td>Jira ingest, PR processing, enqueue, Rules 1/2.</td></tr>
+      <tr><td>Criteria parser</td><td><a href="apps/web/src/lib/integrations/criteria.ts">criteria.ts</a></td><td>Custom field vs description section; ADF/wiki/markdown.</td></tr>
+      <tr><td>Jira issue reduction</td><td><a href="apps/web/src/lib/integrations/jira-issue.ts">jira-issue.ts</a></td><td>kind, version, status category, Figma refs.</td></tr>
+      <tr><td>Figma projection</td><td><a href="apps/web/src/lib/integrations/figma-design.ts">figma-design.ts</a> · <a href="apps/web/src/lib/integrations/figma-poll.ts">figma-poll.ts</a></td><td>URL parsing, frame facts, baseline/version polling.</td></tr>
+      <tr><td>Figma graph sync</td><td><a href="apps/web/src/lib/integrations/figma-sync.ts">figma-sync.ts</a></td><td>Upsert, snapshot, CONSTRAINS, retirement, drift check.</td></tr>
+      <tr><td>Jira key extraction</td><td><a href="packages/contracts/src/jira-keys.ts">jira-keys.ts</a></td><td>The regex and the four text sources.</td></tr>
+      <tr><td>PR linker (TS half)</td><td><a href="apps/worker/src/linking/link-pull-request.ts">link-pull-request.ts</a></td><td>Contract and the four outcomes.</td></tr>
+      <tr><td>PR linker (SQL half)</td><td><a href="supabase/migrations/00037_workspace_event_identity.sql">00037</a> · <a href="supabase/migrations/00015_link_pull_request_event.sql">00015</a></td><td>Event + PR node + TRACKS in one transaction.</td></tr>
+      <tr><td>Jira ingestion RPC</td><td><a href="supabase/migrations/00036_ingest_jira_issue.sql">00036</a></td><td>Ticket/NFR, criteria diff, fan-out enqueue.</td></tr>
+      <tr><td>Queue + RPCs</td><td><a href="supabase/migrations/00013_verification_queue.sql">00013</a> · <a href="supabase/migrations/00017_reverification_new_job.sql">00017</a> · <a href="supabase/migrations/00039_verification_criterion_revision.sql">00039</a></td><td>Claim, enqueue, complete, cancellation.</td></tr>
+      <tr><td>Worker orchestration</td><td><a href="apps/worker/src/runner.ts">runner.ts</a></td><td>Claim → run → gate → persist; failure path.</td></tr>
+      <tr><td>Evidence enrichment</td><td><a href="apps/worker/src/analyser/enrich.ts">enrich.ts</a></td><td>Graph→git bridge, target allow-list, clone/fetch.</td></tr>
+      <tr><td>Analyser</td><td><a href="apps/worker/src/analyser/analyse.ts">analyse.ts</a> · <a href="apps/worker/src/analyser/payloads.ts">payloads.ts</a></td><td>Changed symbols, hunks, tests, coverage, graph shape.</td></tr>
+      <tr><td>Retrieval</td><td><a href="apps/worker/src/packet/providers/graph.ts">providers/graph.ts</a></td><td>3-hop walk, revision pinning, slot sources.</td></tr>
+      <tr><td>Packet</td><td><a href="apps/worker/src/packet/assemble.ts">assemble.ts</a> · <a href="apps/worker/src/packet/builder.ts">builder.ts</a> · <a href="apps/worker/src/packet/render.ts">render.ts</a></td><td>Budgets, manifest, hashes, rendered text.</td></tr>
+      <tr><td>Model loop</td><td><a href="apps/worker/src/verifier/loop.ts">loop.ts</a> · <a href="apps/worker/src/verifier/prompts.ts">prompts.ts</a></td><td>Scope/verify/critic, stop reasons, strict schemas.</td></tr>
+      <tr><td>Model transport</td><td><a href="apps/worker/src/model/ollama.ts">ollama.ts</a> · <a href="apps/worker/src/config.ts">config.ts</a></td><td>Ollama chat call, fixed model and settings.</td></tr>
+      <tr><td>Gate</td><td><a href="packages/contracts/src/gate.ts">gate.ts</a></td><td>The five checks and the downgrade invariant.</td></tr>
+      <tr><td>Gate inputs</td><td><a href="apps/worker/src/verifier/gateInputs.ts">gateInputs.ts</a> · <a href="packages/contracts/src/graph.ts">graph.ts</a></td><td>Eligibility, confidence floor, freshness.</td></tr>
+      <tr><td>Persistence</td><td><a href="apps/worker/src/verifier/persist.ts">persist.ts</a> · <a href="supabase/migrations/00039_verification_criterion_revision.sql">00039</a></td><td>Packet/pass inserts; atomic verdict + finding.</td></tr>
+      <tr><td>Freshness</td><td><a href="apps/web/src/lib/integrations/checkpoints.ts">checkpoints.ts</a></td><td>Watermarks, stale flags, recovery.</td></tr>
+      <tr><td>Poll loop</td><td><a href="apps/web/scripts/poll-loop.ts">poll-loop.ts</a></td><td>Reconcile, poll, rule sweeps.</td></tr>
+      <tr><td>Narrative docs</td><td><a href="docs/INTEGRATIONS.md">INTEGRATIONS.md</a> · <a href="docs/HANDOFF_JIRA_FIGMA.md">HANDOFF_JIRA_FIGMA.md</a></td><td>Operational setup; note the handoff predates some code changes.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>Two places where documentation is behind the code.</strong> <a href="docs/HANDOFF_JIRA_FIGMA.md">HANDOFF_JIRA_FIGMA.md</a> says tokens and secrets are stored as plain text — true, but <code>INTEGRATIONS.md</code> still claims AES-256-GCM; <code>packages/contracts/src/secret-box.ts</code> is the authority, and it is currently the identity function. The handoff also describes Figma as “polling, no webhooks”; the webhook route accepts <code>FILE_VERSION_UPDATE</code> / <code>DEV_MODE_STATUS_UPDATE</code> and records them, but design projection still happens only on the poll path.
+  </div>
+</section>
+
+<footer style="border-top:1px solid var(--line);padding-top:18px;margin-top:40px;color:#6f859a;font-size:12.5px">
+  Built from the repository at <code>/home/abdullah/repos/fyp</code>. Line references are to the files as they exist in this checkout and may drift after edits. Open this file from the repo root so relative links resolve.
+</footer>
+
+</main>
+</div>
+</body>
+</html>
