@@ -83,6 +83,27 @@ model provider, budgets, poll interval, analysis settings — is hardcoded in
 `src/config.ts` (`WORKER_SETTINGS`), so a run's inputs are a recorded decision
 in git rather than a shell export. Change a value there, commit, redeploy.
 
+## Watch it (internal UI)
+
+`npm run dev` also serves a read-only page at <http://127.0.0.1:4310/>
+(`MONITOR_SETTINGS` in `src/config.ts`). It shows:
+
+- **Worker**: model, provider, uptime, the last queue poll, fixed settings.
+- **Current job**: each stage as it is reached (claim, criterion, repository
+  analysis, evidence, packet, verifier passes, gate, persisted), with the
+  inputs (job row, criterion, enrichment result, evidence by slot, packet
+  manifest and rendered prompt) and outputs (every model call's prompt and raw
+  reply as it happens, pass records, gate checks, the stored verdict).
+- **Queue**: queued and running jobs from the database.
+- **Run by this process**: the full traces of the last 25 jobs, kept in memory.
+- **Job history**: finished jobs from the database; click one for its passes,
+  verdict, packet and finding.
+
+It answers GET only and runs `select`s only. The worker uses the service-role
+key, so the server binds to `127.0.0.1`; from another machine use a tunnel
+(`ssh -L 4310:127.0.0.1:4310 <host>`), never a public port. Files:
+`src/monitor/` (state, model observer, server) and `ui/` (plain HTML, CSS, JS).
+
 ## Run it as a service
 
 `./deploy/install.sh` installs this worker as the `unify-worker` systemd unit.
