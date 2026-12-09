@@ -7,20 +7,28 @@ import { Icon } from "@/components/ui/icon";
 import { Panel } from "@xyflow/react";
 import { GraphCanvas } from "./graph-canvas";
 import { eligibilityStyle, kindIcon, kindTone, toneClasses } from "./graph-styles";
-import { layeredLayout } from "./layout";
+import { connectedGroups, groupedLayout, hideKinds } from "./clusters";
 import type { EdgeRelation, ExplorerEdge, ExplorerGraph, ExplorerNode } from "@/lib/domain/graph";
 import type { GraphNodeKind, LinkEligibility } from "@/lib/types";
 
 const RELATIONS: EdgeRelation[] = ["SATISFIES", "REFERENCES", "IMPLEMENTS", "VERIFIES", "CONSTRAINS", "TRIGGERS"];
 
 const SOURCE_FILTERS: { id: string; label: string; kinds: GraphNodeKind[] }[] = [
-  { id: "github", label: "GitHub PRs & Code", kinds: ["pr", "code", "test"] },
+  { id: "github", label: "GitHub PRs & Tests", kinds: ["pr", "test"] },
   { id: "figma", label: "Figma Frames", kinds: ["design"] },
   { id: "jira", label: "Jira Tickets", kinds: ["requirement"] },
   { id: "finding", label: "Findings", kinds: ["finding"] },
 ];
 
-const ALL_KINDS: GraphNodeKind[] = ["requirement", "code", "test", "design", "pr", "finding"];
+/**
+ * Code symbols are not drawn: there are many of them and they say little on
+ * their own. The links that pass through them are kept as direct edges
+ * between their neighbours (`hideKinds`), so a pull request and its tests
+ * still read as connected.
+ */
+const ALL_KINDS: GraphNodeKind[] = ["requirement", "test", "design", "pr", "finding"];
+
+type ViewMode = "all" | "group";
 
 function toggle<T>(set: Set<T>, value: T): Set<T> {
   const next = new Set(set);
@@ -29,14 +37,15 @@ function toggle<T>(set: Set<T>, value: T): Set<T> {
   return next;
 }
 
-function countFor(graph: ExplorerGraph, kinds: GraphNodeKind[]): number {
-  return graph.nodes.filter((node) => kinds.includes(node.kind)).length;
+function countFor(nodes: ExplorerNode[], kinds: GraphNodeKind[]): number {
+  return nodes.filter((node) => kinds.includes(node.kind)).length;
 }
 
 /**
- * `/graph` — the relationship explorer: a pan-and-zoom canvas laid out as the
- * evidence chain (ticket → criteria → change → code → tests), a collapsible
- * filter column and a slide-in detail panel.
+ * `/graph` — the relationship explorer. Nodes that are linked to each other
+ * are drawn together in one framed group (one per connected chain), each laid
+ * out as the evidence chain (ticket → criteria → design → change → tests →
+ * findings). "One group" shows a single chain on its own.
  */
 export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
   const [showFilters, setShowFilters] = useState(true);
@@ -48,46 +57,74 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
   const [linkMode, setLinkMode] = useState(false);
   const [linkSource, setLinkSource] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>("all");
+  const [groupId, setGroupId] = useState<string | null>(null);
+
+  /** The graph as drawn: code symbols removed, their links bridged. */
+  const base = useMemo(() => hideKinds(graph.nodes, edges), [graph.nodes, edges]);
 
   /** Nodes carrying (or touching) a finding — what "Show Only Conflicts" keeps. */
   const conflictNeighbours = useMemo(() => {
-    const ids = new Set(graph.nodes.filter((node) => node.findingId).map((node) => node.id));
-    for (const edge of graph.edges) {
+    const ids = new Set(base.nodes.filter((node) => node.findingId).map((node) => node.id));
+    for (const edge of base.edges) {
       if (ids.has(edge.from)) ids.add(edge.to);
       if (ids.has(edge.to)) ids.add(edge.from);
     }
     return ids;
-  }, [graph]);
+  }, [base]);
 
-  const visibleNodes = useMemo(
+  const filteredNodes = useMemo(
     () =>
-      graph.nodes.filter(
+      base.nodes.filter(
         (node) =>
           enabledKinds.has(node.kind) && (!conflictsOnly || conflictNeighbours.has(node.id)),
       ),
-    [graph, enabledKinds, conflictsOnly, conflictNeighbours],
+    [base, enabledKinds, conflictsOnly, conflictNeighbours],
   );
 
-  const visibleNodeIds = useMemo(
-    () => new Set(visibleNodes.map((node) => node.id)),
-    [visibleNodes],
+  const filteredEdges = useMemo(() => {
+    const ids = new Set(filteredNodes.map((node) => node.id));
+    return base.edges.filter(
+      (edge) => enabledRelations.has(edge.label) && ids.has(edge.from) && ids.has(edge.to),
+    );
+  }, [base, enabledRelations, filteredNodes]);
+
+  /** Connected chains of what the filters leave, biggest and most conflicted first. */
+  const groups = useMemo(
+    () => connectedGroups(filteredNodes, filteredEdges),
+    [filteredNodes, filteredEdges],
+  );
+  const groupOf = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const group of groups) for (const id of group.nodeIds) map.set(id, group.id);
+    return map;
+  }, [groups]);
+
+  const activeGroup =
+    viewMode === "group" ? (groups.find((group) => group.id === groupId) ?? groups[0] ?? null) : null;
+
+  const visibleNodes = useMemo(() => {
+    if (viewMode === "all") return filteredNodes;
+    const ids = new Set(activeGroup?.nodeIds ?? []);
+    return filteredNodes.filter((node) => ids.has(node.id));
+  }, [viewMode, filteredNodes, activeGroup]);
+
+  const visibleEdges = useMemo(() => {
+    if (viewMode === "all") return filteredEdges;
+    const ids = new Set(visibleNodes.map((node) => node.id));
+    return filteredEdges.filter((edge) => ids.has(edge.from) && ids.has(edge.to));
+  }, [viewMode, filteredEdges, visibleNodes]);
+
+  const { positions, frames } = useMemo(
+    () => groupedLayout(visibleNodes, visibleEdges, activeGroup ? [activeGroup] : groups),
+    [visibleNodes, visibleEdges, activeGroup, groups],
   );
 
-  const visibleEdges = useMemo(
-    () =>
-      edges.filter(
-        (edge) =>
-          enabledRelations.has(edge.label) &&
-          visibleNodeIds.has(edge.from) &&
-          visibleNodeIds.has(edge.to),
-      ),
-    [edges, enabledRelations, visibleNodeIds],
-  );
-
-  const positions = useMemo(
-    () => layeredLayout(visibleNodes, visibleEdges),
-    [visibleNodes, visibleEdges],
-  );
+  function focusGroup(id: string) {
+    setGroupId(id);
+    setViewMode("group");
+    if (selectedId && groupOf.get(selectedId) !== id) setSelectedId(null);
+  }
 
   const selected = visibleNodes.find((node) => node.id === selectedId) ?? null;
 
@@ -96,7 +133,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
     for (const edge of visibleEdges) {
       if (edge.from !== selected.id && edge.to !== selected.id) continue;
       const otherId = edge.from === selected.id ? edge.to : edge.from;
-      const other = graph.nodes.find((node) => node.id === otherId);
+      const other = base.nodes.find((node) => node.id === otherId);
       if (other) selectedRelations.push({ edge, other });
     }
   }
@@ -163,7 +200,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
             <h3 className="font-headline-sm text-headline-sm text-on-surface">Graph Filters</h3>
             <span className="flex items-center gap-2">
               <span className="font-mono-code text-micro-label text-on-surface-variant">
-                {visibleNodes.length}/{graph.nodes.length}
+                {visibleNodes.length}/{base.nodes.length}
               </span>
               <button
                 onClick={() => setShowFilters(false)}
@@ -173,6 +210,73 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
                 <Icon name="left_panel_close" className="text-[16px]" />
               </button>
             </span>
+          </div>
+
+          <div>
+            <span className="text-label-caps text-on-surface-variant mb-2 block">View</span>
+            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60">
+              {(
+                [
+                  ["all", "All groups"],
+                  ["group", "One group"],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  onClick={() => {
+                    if (mode === "group") focusGroup(groupId ?? (selectedId ? groupOf.get(selectedId) : undefined) ?? groups[0]?.id ?? "");
+                    else setViewMode("all");
+                  }}
+                  className={`py-1.5 rounded-md text-body-sm font-bold transition-colors ${
+                    viewMode === mode
+                      ? "bg-primary-container text-on-primary-container"
+                      : "text-on-surface-variant hover:text-on-surface"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-micro-label text-muted leading-relaxed">
+              Linked nodes are boxed together. Click a box&apos;s title, or a group below, to see it on its own.
+            </p>
+          </div>
+
+          <div>
+            <span className="text-label-caps text-on-surface-variant mb-2 flex items-center justify-between">
+              <span>Groups</span>
+              <span className="font-mono-code text-micro-label text-muted">{groups.length}</span>
+            </span>
+            <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+              {groups.length === 0 ? (
+                <p className="text-micro-label text-muted">No nodes match the filters.</p>
+              ) : null}
+              {groups.map((group) => {
+                const active = activeGroup?.id === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    onClick={() => focusGroup(group.id)}
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
+                      active
+                        ? "bg-primary-container text-on-primary-container"
+                        : "hover:bg-surface-variant text-on-surface"
+                    }`}
+                    title={group.subtitle ? `${group.title} · ${group.subtitle}` : group.title}
+                  >
+                    <Icon
+                      name={group.unlinked ? "link_off" : "hub"}
+                      className={`text-[14px] shrink-0 ${group.conflicts ? "text-error" : "text-on-surface-variant"}`}
+                    />
+                    <span className="flex-1 min-w-0 truncate text-body-sm">{group.title}</span>
+                    <span className="shrink-0 font-mono-code text-micro-label text-muted">
+                      {group.nodeIds.length}
+                    </span>
+                    {group.conflicts ? <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-error" /> : null}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>
@@ -204,7 +308,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
                       </span>
                     </span>
                     <span className="font-mono-code text-micro-label text-muted">
-                      {countFor(graph, filter.kinds)}
+                      {countFor(base.nodes, filter.kinds)}
                     </span>
                   </label>
                 );
@@ -301,6 +405,8 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
           nodes={visibleNodes}
           edges={visibleEdges}
           positions={positions}
+          frames={frames}
+          onFrameClick={viewMode === "all" ? focusGroup : undefined}
           selectedId={selected?.id ?? null}
           markedId={linkSource}
           onSelect={(id) => {
@@ -308,7 +414,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
               if (!linkMode) setSelectedId(null);
               return;
             }
-            const node = graph.nodes.find((entry) => entry.id === id);
+            const node = base.nodes.find((entry) => entry.id === id);
             if (node) void handleNodeClick(node);
           }}
         >
@@ -322,6 +428,42 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
                   <Icon name="tune" className="text-[16px]" />
                   Filters
                 </button>
+              ) : null}
+              {activeGroup ? (
+                <span className="flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg bg-surface-container/90 border border-primary/50 backdrop-blur text-body-sm text-on-surface">
+                  <Icon name="center_focus_strong" className="text-[16px] text-primary" />
+                  <span className="max-w-[240px] truncate font-bold">{activeGroup.title}</span>
+                  <span className="font-mono-code text-micro-label text-muted">
+                    {groups.indexOf(activeGroup) + 1}/{groups.length}
+                  </span>
+                  <button
+                    title="Previous group"
+                    onClick={() => {
+                      const i = groups.indexOf(activeGroup);
+                      focusGroup(groups[(i - 1 + groups.length) % groups.length]!.id);
+                    }}
+                    className="p-0.5 rounded hover:bg-surface-container-high text-muted hover:text-on-surface"
+                  >
+                    <Icon name="chevron_left" className="text-[16px]" />
+                  </button>
+                  <button
+                    title="Next group"
+                    onClick={() => {
+                      const i = groups.indexOf(activeGroup);
+                      focusGroup(groups[(i + 1) % groups.length]!.id);
+                    }}
+                    className="p-0.5 rounded hover:bg-surface-container-high text-muted hover:text-on-surface"
+                  >
+                    <Icon name="chevron_right" className="text-[16px]" />
+                  </button>
+                  <button
+                    title="Back to all groups"
+                    onClick={() => setViewMode("all")}
+                    className="p-0.5 rounded hover:bg-surface-container-high text-muted hover:text-on-surface"
+                  >
+                    <Icon name="close" className="text-[16px]" />
+                  </button>
+                </span>
               ) : null}
               <span className="hidden md:inline px-2 py-1 rounded bg-surface-container/80 border border-outline-variant/40 backdrop-blur font-mono-code text-micro-label text-muted">
                 Scroll to pan · Ctrl/⌘ + scroll to zoom · drag nodes · hover to trace links
@@ -418,6 +560,16 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
                   </p>
                 </section>
 
+                {viewMode === "all" && groupOf.get(selected.id) ? (
+                  <button
+                    onClick={() => focusGroup(groupOf.get(selected.id)!)}
+                    className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-primary/50 text-primary text-body-sm font-bold hover:bg-primary-container/30 transition-colors"
+                  >
+                    <Icon name="center_focus_strong" className="text-[16px]" />
+                    Show only this node&apos;s group
+                  </button>
+                ) : null}
+
                 <section>
                   <h4 className="text-label-caps text-on-surface-variant mb-3">
                     Relationships ({selectedRelations.length})
@@ -444,6 +596,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
                                 edge.eligibility === "unconfirmed"
                                   ? " · not decisive"
                                   : ""}
+                                {edge.via ? ` · via ${edge.via.join(", ")}` : ""}
                               </p>
                             </div>
                           </div>
