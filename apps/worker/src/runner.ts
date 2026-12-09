@@ -9,6 +9,7 @@ import { buildPacket } from "./packet/builder.js";
 import type { EvidenceProvider } from "./packet/provider.js";
 import { gateInputsFrom } from "./verifier/gateInputs.js";
 import { runVerifierLoop } from "./verifier/loop.js";
+import { safely, type WorkerMonitor } from "./monitor/state.js";
 import {
   finishJob,
   insertContextPacket,
@@ -45,6 +46,8 @@ export interface RunnerDeps {
   model: ModelClient;
   provider: EvidenceProvider;
   logger?: (message: string, fields?: Record<string, unknown>) => void;
+  /** Read-only observer for the internal worker UI; absent in tests and scripts. */
+  monitor?: WorkerMonitor;
 }
 
 export interface JobOutcome {
@@ -72,6 +75,11 @@ export async function claimJob(client: SupabaseClient): Promise<JobRow | null> {
 export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome> {
   const { client, config, model, provider } = deps;
   const log = deps.logger ?? (() => {});
+  const mon = deps.monitor;
+  const note = (fn: (m: WorkerMonitor) => void) => {
+    if (mon) safely(() => fn(mon));
+  };
+  note((m) => m.startJob(job.id, job));
   let packetId: string | null = null;
   let verdictId: string | null = null;
   let findingId: string | null = null;
@@ -80,8 +88,10 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
 
   try {
     const criterion = await loadCriterion(client, job.criterion_node_id);
+    note((m) => m.stage("criterion_loaded", { criterion, jobCriterionVersion: job.criterion_version, jobCriterionText: job.criterion_text }));
     if (criterion.version !== job.criterion_version || criterion.text !== job.criterion_text) {
       await finishJob(client, job.id, "cancelled", null, "criterion changed before verification");
+      note((m) => m.endJob("cancelled", null, "criterion changed before verification"));
       return { jobId: job.id, criterionNodeId: criterion.id, state: "cancelled", packetId: null,
         verdictId: null, status: null, gateOutcome: null, stopReason: null, findingId: null, passes: 0 };
     }
@@ -93,6 +103,7 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
     if (config.analysisEnabled) {
       const enrichment = await ensureEvidence({ client, config, logger: (m, f) => log(m, f) }, job, criterion);
       log("evidence enrichment", { jobId: job.id, ...enrichment });
+      note((m) => m.stage("evidence_enrichment", enrichment));
     }
 
     const bundle = await provider.load({
@@ -104,6 +115,7 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
       headCommit: job.head_commit,
     });
 
+    note((m) => m.stage("evidence_loaded", { provider: provider.name, summary: bundle.summary, sources: bundle.sources }));
     const built = buildPacket({
       packetId: randomUUID(),
       criterion: {
@@ -119,6 +131,13 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
     });
     packetId = built.packet.id;
     await insertContextPacket(client, built.packet);
+    note((m) => m.stage("packet_built", {
+      packet: built.packet,
+      itemIds: built.itemIds,
+      contentHashes: built.contentHashes,
+      contentById: built.contentById,
+      promptText: built.promptText,
+    }));
 
     const loop = await runVerifierLoop({
       model,
@@ -129,6 +148,13 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
     });
     passes = loop.passCount;
     stopReason = loop.stopReason;
+    note((m) => m.stage("verifier_loop", {
+      passCount: loop.passCount,
+      stopReason: loop.stopReason,
+      output: loop.output,
+      gateInput: loop.gateInput,
+      passes: loop.passes,
+    }));
     await insertPasses(client, job.id, loop.passes);
 
     const policy = await loadLinkPolicy(client, criterion.workspaceId);
@@ -146,9 +172,12 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
       stopReason: loop.stopReason,
     });
 
+    note((m) => m.stage("gate", { inputs, policy, result }));
     const completion = await completeVerificationJob(client, job.id, result.verdict, criterion.externalId);
+    note((m) => m.stage("persisted", completion));
     if (completion.state === "cancelled") {
       log("verification cancelled", { jobId: job.id, reason: "criterion changed or retired" });
+      note((m) => m.endJob("cancelled", completion, "criterion changed or retired"));
       return { jobId: job.id, criterionNodeId: criterion.id, state: "cancelled", packetId,
         verdictId: null, status: null, gateOutcome: null, stopReason, findingId: null, passes };
     }
@@ -168,7 +197,7 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
       model: model.describe().modelId,
     });
 
-    return {
+    const succeeded: JobOutcome = {
       jobId: job.id,
       criterionNodeId: criterion.id,
       state: "succeeded",
@@ -180,9 +209,12 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
       findingId,
       passes,
     };
+    note((m) => m.endJob("succeeded", succeeded));
+    return succeeded;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     log("verification failed", { jobId: job.id, error: message, stopReason });
+    note((m) => m.endJob("failed", { stopReason, packetId, verdictId, findingId, passes }, message));
     await finishJob(client, job.id, "failed", stopReason, message).catch((finishError) => {
       log("could not mark job failed", {
         jobId: job.id,
@@ -207,7 +239,14 @@ export async function runJob(deps: RunnerDeps, job: JobRow): Promise<JobOutcome>
 
 /** Claim and run one job; `null` when the queue is empty. */
 export async function claimAndRun(deps: RunnerDeps): Promise<JobOutcome | null> {
-  const job = await claimJob(deps.client);
+  let job: JobRow | null;
+  try {
+    job = await claimJob(deps.client);
+  } catch (error) {
+    if (deps.monitor) safely(() => deps.monitor!.loopError(error instanceof Error ? error.message : String(error)));
+    throw error;
+  }
+  if (deps.monitor) safely(() => deps.monitor!.claimAttempt(job !== null));
   if (!job) return null;
   return runJob(deps, job);
 }
