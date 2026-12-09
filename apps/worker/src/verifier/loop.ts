@@ -113,6 +113,22 @@ function safeExtract(text: string): Extracted {
   }
 }
 
+/** Repeat the packet header for test-run spans instead of letting the model infer their display fields. */
+function normalizeTestRunCitations(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const record = value as Record<string, unknown>;
+  if (!Array.isArray(record.evidence)) return value;
+  record.evidence = record.evidence.map((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+    const citation = entry as Record<string, unknown>;
+    if (typeof citation.spanId !== "string" || !citation.spanId.includes(":test-run:") || !citation.spanId.endsWith("#run")) {
+      return entry;
+    }
+    return { ...citation, file: "(test run)", symbol: null, startLine: null, endLine: null };
+  });
+  return record;
+}
+
 export async function runVerifierLoop(opts: LoopOptions): Promise<LoopResult> {
   const now = opts.now ?? Date.now;
   const uuid = opts.uuid ?? randomUUID;
@@ -258,8 +274,11 @@ export async function runVerifierLoop(opts: LoopOptions): Promise<LoopResult> {
   const verifyDuration = Math.max(0, now() - verifyStart);
   const verifyMeta = runMeta(descriptor, runId, new Date(verifyStart).toISOString(), verifyDuration);
   const verifyExtracted = safeExtract(verifyText);
+  const verifyNormalized = verifyExtracted.ok
+    ? normalizeTestRunCitations(verifyExtracted.value)
+    : verifyText;
   const verifyParsed = verifyExtracted.ok
-    ? modelOutputSchema.safeParse(verifyExtracted.value)
+    ? modelOutputSchema.safeParse(verifyNormalized)
     : null;
 
   if (!verifyParsed?.success) {
@@ -364,8 +383,11 @@ export async function runVerifierLoop(opts: LoopOptions): Promise<LoopResult> {
   const criticDuration = Math.max(0, now() - criticStart);
   const criticMeta = runMeta(descriptor, runId, new Date(criticStart).toISOString(), criticDuration);
   const criticExtracted = safeExtract(criticText);
+  const criticNormalized = criticExtracted.ok
+    ? normalizeTestRunCitations(criticExtracted.value)
+    : criticText;
   const criticParsed = criticExtracted.ok
-    ? modelOutputSchema.safeParse(criticExtracted.value)
+    ? modelOutputSchema.safeParse(criticNormalized)
     : null;
 
   if (!criticParsed?.success) {

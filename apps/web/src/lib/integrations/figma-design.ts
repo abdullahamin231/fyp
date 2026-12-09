@@ -19,7 +19,12 @@ export interface FigmaRef {
   nodeId: string | null;
 }
 
-const FIGMA_URL = /https?:\/\/(?:www\.)?figma\.com\/(?:file|design|proto|board)\/([A-Za-z0-9]{10,})(?:\/[^\s?#)\]]*)?(?:\?([^\s#)\]]*))?/g;
+/**
+ * Jira stores a pasted URL as a wiki link, often with display text:
+ * `[https://…?node-id=12-34|Checkout]`. The pipe is the link's separator,
+ * not part of the URL, so the captured query stops before the display text.
+ */
+const FIGMA_URL = /https?:\/\/(?:www\.)?figma\.com\/(?:file|design|proto|board)\/([A-Za-z0-9]{10,})(?:\/[^\s?#)|\]]*)?(?:\?([^\s#)|\]]*))?/g;
 
 /** Every Figma file/frame link in a piece of text, deduplicated, in order. */
 export function figmaRefsIn(value: string): FigmaRef[] {
