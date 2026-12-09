@@ -12,19 +12,34 @@
  * real model to the stub: if the configured provider is unavailable, jobs
  * finish `failed` with `MODEL_UNAVAILABLE`, which is the honest outcome.
  */
-import { loadConfig } from "./config.js";
+import { loadConfig, MONITOR_SETTINGS } from "./config.js";
 import { createServiceClient } from "./db.js";
 import { createModelClient } from "./model/index.js";
 import { GraphEvidenceProvider } from "./packet/providers/graph.js";
+import { observeModel } from "./monitor/observe-model.js";
+import { startMonitorServer } from "./monitor/server.js";
+import { WorkerMonitor } from "./monitor/state.js";
 import { pollForever } from "./runner.js";
 
 const config = loadConfig();
 const client = createServiceClient(config);
-const model = createModelClient(config);
+const monitor = new WorkerMonitor();
+// The monitor wrapper only records calls; the model behaves exactly as before.
+const model = observeModel(createModelClient(config), monitor);
 const provider = new GraphEvidenceProvider(client);
 
 const logger = (message: string, fields: Record<string, unknown> = {}) => {
   console.log(JSON.stringify({ at: new Date().toISOString(), message, ...fields }));
 };
 
-await pollForever({ client, config, model, provider, logger });
+const { serviceRoleKey: _key, gitToken: _git, encryptionKey: _enc, supabaseUrl, ...settings } = config;
+monitor.setWorker({
+  model: model.describe(),
+  provider: model.provider,
+  evidenceProvider: provider.name,
+  settings: { ...settings, supabaseHost: new URL(supabaseUrl).host },
+});
+if (MONITOR_SETTINGS.enabled) {
+  startMonitorServer({ client, monitor, port: MONITOR_SETTINGS.port, host: MONITOR_SETTINGS.host, logger });
+}
+await pollForever({ client, config, model, provider, logger, monitor });

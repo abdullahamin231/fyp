@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UNIFY worker (internal)</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <strong>UNIFY verification worker</strong>
+      <span class="muted">internal, read-only</span>
+    </div>
+    <div class="controls">
+      <span id="status" class="chip">loading…</span>
+      <label><input type="checkbox" id="auto" checked> auto-refresh</label>
+      <select id="interval">
+        <option value="1000">1 s</option>
+        <option value="2000" selected>2 s</option>
+        <option value="5000">5 s</option>
+      </select>
+      <button id="refresh" type="button">Refresh now</button>
+      <span id="updated" class="muted"></span>
+    </div>
+  </header>
+
+  <main>
+    <section id="worker-section">
+      <h2>Worker</h2>
+      <div id="worker"></div>
+    </section>
+
+    <section id="current-section">
+      <h2>Current job <span class="muted" id="current-sub"></span></h2>
+      <div id="current"></div>
+    </section>
+
+    <section id="queue-section">
+      <h2>Queue <span class="muted" id="queue-count"></span></h2>
+      <div id="queue"></div>
+    </section>
+
+    <section id="recent-section">
+      <h2>Run by this process <span class="muted">(full traces, kept in memory, newest first)</span></h2>
+      <div id="recent"></div>
+    </section>
+
+    <section id="history-section">
+      <h2>Job history <span class="muted">(database)</span></h2>
+      <div class="controls">
+        <select id="history-state">
+          <option value="">all finished</option>
+          <option value="succeeded">succeeded</option>
+          <option value="failed">failed</option>
+          <option value="cancelled">cancelled</option>
+        </select>
+        <select id="history-limit">
+          <option>25</option><option selected>50</option><option>100</option><option>250</option>
+        </select>
+      </div>
+      <div id="history"></div>
+    </section>
+
+    <section id="detail-section" hidden>
+      <h2>Selected job <span class="muted" id="detail-sub"></span> <button id="detail-close" type="button">Close</button></h2>
+      <div id="detail"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -70,6 +70,17 @@ export const WORKER_SETTINGS = {
   analysisTestTimeoutMs: 600_000,
 } as const;
 
+/**
+ * The internal worker UI (src/monitor). Read-only, and bound to localhost
+ * because the worker holds the service-role key. Not part of `Config`: it
+ * changes nothing about how a job runs.
+ */
+export const MONITOR_SETTINGS = {
+  enabled: true,
+  host: "127.0.0.1",
+  port: 4310,
+} as const;
+
 /** Secrets only. `.env` (gitignored) holds the values; nothing else does. */
 const secretSchema = z.object({
   supabaseUrl: z.string().url(),
