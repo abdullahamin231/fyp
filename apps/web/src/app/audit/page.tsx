@@ -3,6 +3,8 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Icon } from "@/components/ui/icon";
 import { AuditConsole } from "@/components/audit/audit-console";
 import { loadAuditTrail } from "@/lib/data/audit";
+import { StatCard } from "@/components/ui/stat-card";
+
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,15 @@ export default async function AuditPage() {
           </div>
         </div>
       </div>
+      <div className="max-w-xs">
+        <StatCard
+          label="Total Audit Events"
+          value={trail.total.toLocaleString("en-US")}
+          hint="All records visible to you"
+          icon="receipt_long"
+        />
+      </div>
+    
 
       <AuditConsole events={trail.events} actors={trail.actors} total={trail.total} />
 
