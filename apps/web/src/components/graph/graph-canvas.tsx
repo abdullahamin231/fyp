@@ -239,6 +239,12 @@ function LinkPath({ id, source, target, data }: EdgeProps<LinkEdge>) {
 }
 
 const nodeTypes = { card: NodeCard, frame: GroupFrameBox };
+/**
+ * One shared empty list. A `= []` default would be a new array on every
+ * render, which re-runs the layout effect, which re-renders: an endless
+ * update loop on screens that pass no frames (the artifact explorer).
+ */
+const NO_FRAMES: GroupFrame[] = [];
 const edgeTypes = { link: LinkPath };
 
 function CanvasControls({ position, onReset }: { position: PanelPosition; onReset: () => void }) {
@@ -314,7 +320,7 @@ function Canvas({
   controlsPosition = "bottom-left",
   minimapPosition = "bottom-right",
   minimap = true,
-  frames = [],
+  frames = NO_FRAMES,
   onFrameClick,
   children,
 }: GraphCanvasProps) {
