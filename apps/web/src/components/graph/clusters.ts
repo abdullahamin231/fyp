@@ -317,3 +317,37 @@ export function groupedLayout(
   }
   return { positions, frames };
 }
+
+/**
+ * Finds the group the viewer had open after the data changed. Group ids are
+ * the smallest node id in the group, so a new node can change a group's id;
+ * when the id is gone, the group sharing the most nodes with the old one is
+ * the same chain. Falls back to the selected node's group, then the first.
+ */
+export function pickGroup(
+  groups: NodeGroup[],
+  id: string | null,
+  previousMembers: readonly string[],
+  selectedId: string | null,
+): NodeGroup | null {
+  const byId = groups.find((group) => group.id === id);
+  if (byId) return byId;
+  if (previousMembers.length) {
+    const members = new Set(previousMembers);
+    let best: NodeGroup | null = null;
+    let bestOverlap = 0;
+    for (const group of groups) {
+      const overlap = group.nodeIds.filter((nodeId) => members.has(nodeId)).length;
+      if (overlap > bestOverlap) {
+        best = group;
+        bestOverlap = overlap;
+      }
+    }
+    if (best) return best;
+  }
+  if (selectedId) {
+    const withSelected = groups.find((group) => group.nodeIds.includes(selectedId));
+    if (withSelected) return withSelected;
+  }
+  return groups[0] ?? null;
+}

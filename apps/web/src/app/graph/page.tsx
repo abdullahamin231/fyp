@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { Icon } from "@/components/ui/icon";
 import { RelationshipExplorer } from "@/components/graph/relationship-explorer";
+import { GraphRefreshButton } from "@/components/graph/refresh-button";
 import { graphStats } from "@/lib/domain/graph";
 import { loadExplorerGraph } from "@/lib/data/graph";
 
@@ -31,6 +32,7 @@ export default async function GraphExplorerPage() {
           <span className="px-2 py-1 rounded bg-surface-container-high border border-outline-variant text-micro-label font-mono-code">
             {stats.edges} Edges
           </span>
+          <GraphRefreshButton />
           <Link
             href="/graph/artifacts"
             className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant px-2.5 py-1.5 font-body-sm text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"

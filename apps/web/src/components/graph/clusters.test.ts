@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExplorerEdge, ExplorerNode } from "@/lib/domain/graph";
 import type { GraphNodeKind, LinkEligibility } from "@/lib/types";
-import { connectedGroups, groupedLayout, hideKinds } from "./clusters";
+import { connectedGroups, groupedLayout, hideKinds, pickGroup } from "./clusters";
 
 function node(id: string, kind: GraphNodeKind, kindLabel: string, finding = false): ExplorerNode {
   return {
@@ -124,5 +124,27 @@ describe("groupedLayout", () => {
     const one = groupedLayout(shown.nodes, shown.edges, [groups[1]!]);
     expect(one.frames).toHaveLength(1);
     expect([...one.positions.keys()].sort()).toEqual([...groups[1]!.nodeIds].sort());
+  });
+});
+
+describe("pickGroup", () => {
+  const group = (id: string, nodeIds: string[]) => ({
+    id, title: id, subtitle: "", nodeIds, edgeCount: 0, conflicts: 0, unlinked: false,
+  });
+  const groups = [group("A", ["A", "B"]), group("C", ["C", "D", "E"])];
+
+  it("keeps the group by id", () => {
+    expect(pickGroup(groups, "C", [], null)?.id).toBe("C");
+  });
+
+  it("finds the same chain after its id changed", () => {
+    // Was "D" (members D, E); a new node "C" joined and became the smallest id.
+    expect(pickGroup(groups, "D", ["D", "E"], null)?.id).toBe("C");
+  });
+
+  it("falls back to the selected node's group, then the first", () => {
+    expect(pickGroup(groups, "gone", [], "B")?.id).toBe("A");
+    expect(pickGroup(groups, "gone", ["zzz"], null)?.id).toBe("A");
+    expect(pickGroup([], "gone", [], null)).toBeNull();
   });
 });

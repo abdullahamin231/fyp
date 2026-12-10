@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { Panel } from "@xyflow/react";
 import { GraphCanvas } from "./graph-canvas";
 import { eligibilityStyle, kindIcon, kindTone, toneClasses } from "./graph-styles";
-import { connectedGroups, groupedLayout, hideKinds } from "./clusters";
+import { connectedGroups, groupedLayout, hideKinds, pickGroup } from "./clusters";
 import type { EdgeRelation, ExplorerEdge, ExplorerGraph, ExplorerNode } from "@/lib/domain/graph";
 import type { GraphNodeKind, LinkEligibility } from "@/lib/types";
 
@@ -59,6 +59,20 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("all");
   const [groupId, setGroupId] = useState<string | null>(null);
+  /** Nodes of the open group when it was picked, to find it again after a refresh. */
+  const [groupMembers, setGroupMembers] = useState<string[]>([]);
+
+  /*
+   * A refresh (router.refresh) keeps this component mounted, so filters, the
+   * open group and the selection survive it; only the data is swapped in.
+   * Edges live in state (manual links are added locally), so take the new
+   * ones when the server sends a new graph.
+   */
+  const [syncedEdges, setSyncedEdges] = useState(graph.edges);
+  if (syncedEdges !== graph.edges) {
+    setSyncedEdges(graph.edges);
+    setEdges(graph.edges);
+  }
 
   /** The graph as drawn: code symbols removed, their links bridged. */
   const base = useMemo(() => hideKinds(graph.nodes, edges), [graph.nodes, edges]);
@@ -101,7 +115,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
   }, [groups]);
 
   const activeGroup =
-    viewMode === "group" ? (groups.find((group) => group.id === groupId) ?? groups[0] ?? null) : null;
+    viewMode === "group" ? pickGroup(groups, groupId, groupMembers, selectedId) : null;
 
   const visibleNodes = useMemo(() => {
     if (viewMode === "all") return filteredNodes;
@@ -122,6 +136,7 @@ export function RelationshipExplorer({ graph }: { graph: ExplorerGraph }) {
 
   function focusGroup(id: string) {
     setGroupId(id);
+    setGroupMembers(groups.find((group) => group.id === id)?.nodeIds ?? []);
     setViewMode("group");
     if (selectedId && groupOf.get(selectedId) !== id) setSelectedId(null);
   }
